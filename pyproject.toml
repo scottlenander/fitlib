@@ -92,16 +92,19 @@ source_modules = [
     "fitlib.metadata",
     "fitlib.sync",
     "fitlib.services",
+    "fitlib.desktop",
 ]
 forbidden_modules = ["fitlib.store.local", "fitlib.store.memory", "sqlite3"]
 # Going through fitlib.store.factory is the intended route to a backend.
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
-name = "Layers: models <- metrics <- ingest <- analysis | sync <- services <- api <- cli"
+name = "Layers: models <- metrics <- ingest <- analysis | sync <- services <- api <- desktop <- cli"
 type = "layers"
 layers = [
     "fitlib.cli",
+    # The desktop launcher: only the CLI uses it; it uses the API's build id.
+    "fitlib.desktop",
     "fitlib.api",
     "fitlib.services",
     "fitlib.analysis | fitlib.sync",
