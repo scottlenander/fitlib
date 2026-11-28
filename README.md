@@ -223,6 +223,45 @@ http://localhost:5173/, with `/api` sent to the server). After changing the API,
 `npm run api:types` in `web/` to regenerate `web/src/api/schema.d.ts`; CI fails if it's out of
 date.
 
+### Desktop app (macOS)
+
+`Fitlib.app` starts fitlib in the background and opens it, so you don't need a terminal.
+Install it from the fitlib folder, then drag it from Finder to the Dock:
+
+```bash
+uv run fitlib app install      # ~/Applications/Fitlib.app ; --dest, --port (default 8000)
+```
+
+The first time you open it, macOS asks whether to open an app from an unidentified
+developer; once you allow it, it opens without asking. Each click:
+
+1. **Rebuilds the browser app** if its sources changed (after a `git pull`), with a
+   notification; `npm ci` runs first when the package lock changed. If the build fails, a
+   dialog says so (with "Open log") and fitlib isn't started, so an old browser app never
+   runs against a newer server. Python packages are brought up to date by `uv run`.
+2. **Reuses fitlib** if it's already running the same code, **restarts it** if it runs older
+   code (a notification says so), or starts it. A fitlib started in a terminal with older
+   code is left alone, with a dialog saying to stop it there. Another program on the port is
+   reported too.
+3. **Opens it in the browser.** If the update changed fitlib's calculations, the server
+   updates the rides in the background, with progress in the library.
+
+**Quit** is in the app's header (it asks first). From a terminal:
+
+```bash
+uv run fitlib app status       # running? from which code? where's the log?
+uv run fitlib app stop         # the same as Quit
+uv run fitlib app start        # what the app runs; --no-browser, --port
+uv run fitlib app uninstall    # removes Fitlib.app; the library is kept
+```
+
+The server's log is `~/Library/Logs/fitlib/fitlib.log` (the previous run's is `fitlib.log.1`)
+and the app's own is `launcher.log` beside it; `~/.fitlib/app.json` records the server it
+started. The app holds the full paths to the fitlib folder, `uv` and Node (apps opened from
+the Dock don't see your shell's `PATH`), so run `fitlib app install` again after moving the
+folder or switching Node versions. The app runs fitlib from its source folder; with fitlib
+installed as a package, use `fitlib serve --open`.
+
 ### Web API
 
 Interactive docs are at `/docs`. Everything is under `/api`, and every figure is in SI units
@@ -488,7 +527,8 @@ search find rides by their new names (with the start time).
 | `fitlib/services/` | The tasks the browser app and the command line share: `rides.py` (finding, listing, samples, maps, similar rides, route progress, editing, deleting), `compare.py`, `bikes.py` (bikes, the default timeline and backfill), `athlete.py`, `importing.py` (hash, dedupe, analyse in worker processes, store), `recompute.py` (rebuild rides from their raw files when calculations change), `deleting.py` (rides with their streams and original files), `watching.py` (watched folders: which files, settling, scans, and the background watcher the server runs); `context.py` loads the athlete's values and the bikes once for showing many rides; `errors.py` the requests a person can fix |
 | `fitlib/sync/` | Optional encrypted backup: `crypto.py` (sealed objects, object names, the passphrase keyfile), `keys.py` (Keychain), `engine.py` (setup, push, status, restore) |
 | `fitlib/api/` | FastAPI app: `app.py` builds it, `routers/` one per area (endpoints only), `schemas/` the request/response models and the code building them, one module per router, `errors.py` error responses, `security.py` refusing other sites and adding security headers, `static.py` the browser app's files |
-| `fitlib/cli/` | The `fitlib` command: `rides`, `bikes`, `athlete`, `timezone`, `trends`, `watch`, `sync` and `serve` commands, shared `common` helpers and `output` printing |
+| `fitlib/desktop/` | The desktop launcher: `webbuild.py` (rebuild the browser app when its sources' fingerprint changes), `server.py` (find, start and stop the background server), `launch.py` (what a click does), `notify.py` (notifications and dialogs), `bundle.py` (write and remove `Fitlib.app`), `paths.py`, and the app's `icon.png` |
+| `fitlib/cli/` | The `fitlib` command: `rides`, `bikes`, `athlete`, `timezone`, `trends`, `watch`, `sync`, `serve` and `app` (the desktop launcher) commands, shared `common` helpers and `output` printing |
 | `web/` | The browser app (React, Vite, TanStack Query, ECharts, Leaflet for maps): one folder per feature in `src/` holding its page and components (`library/`, `ride/`, `compare/`, `trends/`, `map/`, `bikes/`, `settings/`, `imports/`), the shell in `app/`, shared parts in `shared/` (e.g. `format.ts`, units and figures as `display.py`) and `charts/`, and `src/api/` (`client.ts` for requests and errors, one module of types and hooks per resource; `schema.d.ts` is generated). ESLint keeps `api/`, `shared/` and `charts/` from importing a feature |
 | `tests/e2e/` | Playwright tests for the browser app; conventions in `.claude/skills/playwright-tests/` |
 
@@ -677,6 +717,19 @@ date.
   each ride once; compare's checks (2 to 4 rides, no repeats, offered smoothing, distance only
   when every ride has it); bike names tidied, partial bike changes, the default timeline;
   the athlete today; removing entries that aren't there.
+- **Desktop launcher** (`tests/unit/desktop/`): the browser app's fingerprint (sources,
+  lock, config and `index.html` count; tests and `node_modules` don't), building only when
+  it changed, `npm ci` only for a new lock or missing packages, a failed install or build
+  leaving no stamp and keeping the end of npm's output; real servers started (waiting for
+  health, recording the state, the last log kept), found, stopped through the API, a server
+  from a terminal and another program on the port left alone, a server failing to start
+  reported with its log; each click's outcome (start, reuse, rebuild and restart, an old
+  server from a terminal, another program, a failed build or start); messages reaching
+  osascript as arguments only, and "Open log"; `Fitlib.app`'s Info.plist, its script run
+  with a fake uv (spaces in every path), Node's and uv's folders kept as linked (not the
+  versioned folders behind them), the icon on macOS, reinstalling, and another app's folder
+  never replaced or removed; `fitlib app` start, stop, status, install and uninstall;
+  `python -m fitlib`.
 - **Recompute** (`tests/unit/services/test_recompute.py`): outdated rides brought up to date with metadata
   kept; streams rewritten; a Zwift ride dated 1989 repaired (its time zone from its name); a Zwift ride without distance
   given it; missing raw files reported; stopping between rides; rides deleted before or
