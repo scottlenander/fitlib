@@ -135,10 +135,11 @@ def find_uv() -> Path | None:
 
     Returns:
         Its full path: the one running this command (``$UV``, set by ``uv run``), else the
-        first on ``PATH``; ``None`` if there's none.
+        first on ``PATH``; ``None`` if there's none. Links are kept as they are, so an
+        upgrade (Homebrew's versioned folders) doesn't leave the app pointing at an old uv.
     """
     found = os.environ.get("UV") or shutil.which("uv")
-    return Path(found).resolve() if found else None
+    return Path(found).absolute() if found else None
 
 
 @desktop_app.command(
@@ -167,8 +168,10 @@ def app_install(port: PortOption = DEFAULT_PORT, dest: DestOption = DEFAULT_DEST
     uv = find_uv()
     if uv is None:
         raise fail("uv wasn't found. Install it, then run this again.")
+    # The folder npm is found in holds node too; npm's link target (inside node_modules)
+    # doesn't.
     npm = shutil.which("npm")
-    node_dir = Path(npm).resolve().parent if npm else None
+    node_dir = Path(npm).absolute().parent if npm else None
     folder = dest.expanduser()
     folder.mkdir(parents=True, exist_ok=True)
     try:

@@ -76,14 +76,14 @@ def launch_script(root: Path, uv: Path, node_dir: Path | None, port: int) -> str
 # Written by `fitlib app install`. Starts fitlib and opens it in the browser.
 export PATH={q(path)}
 if [ ! -x {q(str(uv))} ] || [ ! -d {q(str(root))} ]; then
-  /usr/bin/osascript -e 'on run argv' \
-    -e 'display dialog (item 1 of argv) with title "fitlib" buttons {{"OK"}} with icon caution' \
+  /usr/bin/osascript -e 'on run argv' \\
+    -e 'display dialog (item 1 of argv) with title "fitlib" buttons {{"OK"}} with icon caution' \\
     -e 'end run' -- {q(gone)}
   exit 1
 fi
 mkdir -p {q(str(log.parent))}
 cd {q(str(root))} || exit 1
-exec {q(str(uv))} run --project {q(str(root))} \
+exec {q(str(uv))} run --project {q(str(root))} \\
   fitlib app start --gui --port {port} >> {q(str(log))} 2>&1
 """
 

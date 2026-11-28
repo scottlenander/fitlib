@@ -211,6 +211,39 @@ def test_install_and_uninstall_from_the_command_line(
     assert removed.output.strip() == "Removed Fitlib.app."
 
 
+def test_install_keeps_the_links_to_node_and_uv(
+    places: dict[str, Path], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+):
+    """The app uses the folders npm and uv are found in, not where their links point.
+
+    npm is a link into ``node_modules`` (where there's no ``node``), and Homebrew's uv a link
+    into a versioned folder that goes on the next upgrade.
+
+    Given: ``bin/npm`` and ``bin/uv`` as links to files in versioned folders, ``bin`` on PATH.
+    Expect: the script's PATH and uv are the ``bin`` folder's, not the link targets'.
+    """
+    real = tmp_path / "Cellar" / "1.0"
+    real.mkdir(parents=True)
+    for name in ("npm-cli.js", "uv"):
+        (real / name).write_text(FAKE_UV)
+        (real / name).chmod(0o755)
+    links = tmp_path / "bin"
+    links.mkdir()
+    (links / "npm").symlink_to(real / "npm-cli.js")
+    (links / "uv").symlink_to(real / "uv")
+    monkeypatch.setattr(desktop_cli.sys, "platform", "darwin")
+    monkeypatch.delenv("UV", raising=False)
+    monkeypatch.setenv("PATH", f"{links}:/usr/bin:/bin")
+
+    result = runner.invoke(cli, ["app", "install", "--dest", str(places["dest"])])
+    script = (places["dest"] / APP_NAME / "Contents" / "MacOS" / "fitlib").read_text()
+
+    assert result.exit_code == 0, result.output
+    assert f"export PATH={links}:{links}:" in script
+    assert f"exec {links / 'uv'} run" in script
+    assert str(real) not in script, "the app should not point at the versioned folder"
+
+
 def test_install_is_for_macos_only(places: dict[str, Path], monkeypatch: pytest.MonkeyPatch):
     """On other systems the app can't be installed, and the message says what to use.
 
