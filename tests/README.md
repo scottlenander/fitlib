@@ -209,8 +209,8 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
   start); messages reaching osascript as arguments only, and "Open log"; `Fitlib.app`'s Info.plist,
   its script run with a fake uv (spaces in every path), Node's and uv's folders kept as linked (not
   the versioned folders behind them), the icon on macOS, reinstalling, and another app's folder
-  never replaced or removed; `fitlib app` start, stop, status, install and uninstall; `python -m
-  fitlib`.
+  never replaced or removed; `fitlib app` start, stop, status, install and uninstall;
+  `python -m fitlib`.
 - **Recompute** (`tests/unit/services/test_recompute.py`): outdated rides brought up to date with
   metadata kept; streams rewritten; a Zwift ride dated 1989 repaired (its time zone from its name);
   a Zwift ride without distance given it; missing raw files reported; stopping between rides; rides
