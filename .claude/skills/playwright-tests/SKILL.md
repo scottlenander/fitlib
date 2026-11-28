@@ -36,7 +36,7 @@ The app side: one folder per feature in `web/src/` (`library/`, `ride/`, `compar
 3. **Add or extend page objects** before writing the spec. A spec should not contain raw locators except for a one-off check built from page object pieces.
 4. **Write the spec** with `test.step`s (template in [reference.md](reference.md)).
 5. **Run the checks** in "Verify" below.
-6. **Update the docs** if you added a spec or changed what's covered: "What's tested" in the README, and the shortcut list there if you added a `TestData` method.
+6. **Update the docs** if you added a spec or changed what's covered: "What's tested" in `tests/README.md`, and the shortcut list there (under "E2E mode") if you added a `TestData` method.
 
 ## Rules for specs
 
@@ -130,5 +130,5 @@ Work out *which* kind of failure it is before changing anything. Don't "fix" a t
 - [ ] New locators follow the order above; any new `data-testid` is in the component.
 - [ ] Rides claimed in `libs/constants.ts` if the test changes them; counts leave out claimed rides.
 - [ ] Lint, typecheck, format check and the touched specs pass, twice in a row.
-- [ ] README "What's tested" updated if coverage changed.
+- [ ] "What's tested" in `tests/README.md` updated if coverage changed.
 - [ ] Port 3200 is free.

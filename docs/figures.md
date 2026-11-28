@@ -1,0 +1,92 @@
+# How figures are worked out
+
+## Training figures
+
+FTP-based figures (IF, TSS, W/kg, zone times) are **worked out when shown**, from figures stored
+per ride (NP, best efforts, seconds at each watt and bpm) and the athlete history in effect on
+the ride's date. Changing your FTP history applies everywhere immediately, with no recompute.
+
+**Estimated FTP.** For rides before your first FTP entry, FTP is estimated as 0.95 × the best
+20 minutes in the six weeks up to the ride, and marked as estimated.
+
+**TSS from heart rate.** Rides without power get a TSS from heart rate: each riding second adds
+(heart rate ÷ threshold heart rate)², and an hour at threshold scores 100, as an hour at FTP
+does. It's worked out from the seconds stored at each bpm. The threshold heart rate is the
+first of:
+
+1. The one **set** in the athlete history on the ride's date.
+2. **From your rides:** the FTP on that day (set or estimated) times your heart rate per watt,
+   √(Σ seconds × HR² ÷ Σ seconds × NP²), over your rides with power and heart rate of 20
+   minutes or more in the 90 days up to it (at least 3 of them). This is the threshold at
+   which those rides' heart-rate TSS adds up to their power TSS, so rides with and without
+   power count on the same scale.
+3. **Estimated from your age** that year: 90 % of 208 − 0.7 × age (Tanaka's age-predicted
+   maximum).
+
+The ride page says which ("from your rides", "estimated from age"), and a TSS from a threshold
+that wasn't set is starred. With none of them, the ride has no TSS. Rides with power always use
+power TSS; heart rate is used only when there's no FTP to compare with.
+
+## Trends
+
+Trends use the figures stored per ride, never the 1 Hz samples, so they're quick over years of
+rides. Rides count on their **local date**; date ranges are local dates, both ends included.
+Left out, a range ends today.
+
+- **Volume:** rides, moving time, distance, climbing, work (kJ) and TSS per week (Monday to
+  Sunday) or month. The first week or month is widened back to its start; empty ones show as
+  zeros. Default: 12 weeks or 12 months.
+- **Fitness, fatigue and form:** fitness (CTL) is an exponentially weighted average of daily
+  TSS over 42 days, fatigue (ATL) over 7 days, and form (TSB) is yesterday's fitness minus
+  fatigue. They're built up from your first ride, so a day's values don't depend on the range
+  shown. Default: 90 days.
+- **TSS** is the same as on each ride: from power and the FTP set on its date, or estimated;
+  for rides without power, from heart rate. Rides with neither add 0 and are counted, so you
+  can see what's missing.
+- **FTP over time:** at the end of each week or month, the FTP set in the athlete history and
+  the estimate (0.95 × the best 20 minutes in the six weeks up to that day). Default: a year.
+- **Efficiency:** Normalized Power ÷ average heart rate (W per bpm) for each ride with power
+  and heart rate lasting at least 20 minutes; higher means more power for the same heart rate.
+  Shown with the ride's decoupling. Default: a year.
+- **Best efforts by period:** the best power or heart rate at each duration from 1 s to 2 h,
+  with the ride each came from. Default: 42 days.
+- **Route progress:** every ride on the same route as a ride, oldest first.
+
+## Dates and time zones
+
+Dates and times are shown on the rider's clock. A ride's time zone comes from the first of:
+
+1. **The file's own local time** (Garmin devices).
+2. **The file's name**, when it is the local start time, as Zwift names files
+   (`2026-04-29-07-23-09.fit`). It's used only when it is within 5 minutes of a real time
+   zone's reading of the ride's start, so renamed files and wrong clocks are ignored. Daylight
+   saving comes out right, as each file has the clock it was ridden on.
+3. **The library's default time zone**, set on the Settings page or with `fitlib timezone`. It
+   follows daylight saving for each ride's date. Changing it updates the rides that use it at
+   once; if a ride moves to another day, its default bike may differ ("Apply defaults to
+   existing rides" on the Bikes page brings it in line).
+4. Otherwise UTC, marked "UTC".
+
+The ride page (and `fitlib show`) says which of these a ride's time came from, with a link to
+Settings when it's the default or UTC; the library marks UTC dates.
+
+FTP, weight and default bikes apply by the ride's date on that clock.
+
+## Ride names
+
+Rides you haven't named are named after their source and local start time, so rides on the same
+day can be told apart: `Zwift 2026-11-15 07:23`, `Garmin indoor 2025-08-19 20:30`, or
+`Ride 2025-08-11 02:00 UTC` for another device with no time zone. Searching finds rides by these
+names (e.g. `2026-11-15`).
+
+## Zwift worlds
+
+Zwift records positions on Earth: London, New York, Paris and the other city worlds sit on the
+real city, and the made-up ones on small Pacific islands (Watopia on Teanu, in the Solomon
+Islands). A Zwift ride's **world** is the one whose area holds its start point, from the world
+areas in [zwift-data](https://github.com/andipaetzold/zwift-data) (MIT).
+
+It shows on the ride page, in the library's Source column ("Zwift (Watopia)") and in
+`fitlib show`, and the library's **World** filter (`fitlib list --world`) finds a world's
+rides. Zwift's route names aren't shown: no public data has the routes' paths to match a ride
+to.

@@ -5,7 +5,7 @@ import { expect, type APIRequestContext } from '@playwright/test'
 // Quick set-up and clean-up through the e2e-only routes (src/fitlib/api/routers/e2e.py,
 // on only when scripts/e2e-server runs). Use these to get to a known starting point;
 // anything a spec is testing must still go through the UI, and every change made here is
-// also tested in the UI somewhere (see the README).
+// also tested in the UI somewhere (see tests/README.md, "E2E mode").
 //
 //   test('...', async ({ page, request }) => {
 //     const testData = new TestData(request)

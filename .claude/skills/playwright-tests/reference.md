@@ -121,7 +121,7 @@ Keep the existing classes; the id is added beside them. Ids stay in production.
 
 1. Add a route to `make_router` in `src/fitlib/api/routers/e2e.py`, with an API test in `tests/api/test_e2e.py` (including the "absent outside e2e mode" case).
 2. Add a method to `TestData` in `libs/testData.ts`.
-3. Make sure some test makes the same change through the UI, and add it to the shortcut list in the README.
+3. Make sure some test makes the same change through the UI, and add it to the shortcut list in `tests/README.md` (under "E2E mode").
 
 ## Adding a page to the accessibility scan
 
