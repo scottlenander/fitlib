@@ -7,6 +7,7 @@ are for developers. Importing this package registers every command on ``app``.
 from fitlib.cli import (  # noqa: F401 - registers commands
     athlete,
     bikes,
+    desktop,
     rides,
     serve,
     sync,
