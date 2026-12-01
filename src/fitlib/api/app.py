@@ -19,6 +19,7 @@ from fitlib.api.routers import (
     bikes,
     compare,
     e2e,
+    goals,
     health,
     imports,
     records,
@@ -125,6 +126,7 @@ def create_app(
     api.include_router(imports.router)
     api.include_router(settings.router)
     api.include_router(trends.router)
+    api.include_router(goals.router)
     api.include_router(watch_routes.router)
     api.include_router(worlds.router)
     if allow_quit:

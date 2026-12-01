@@ -347,6 +347,79 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/goals': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Get Goals
+     * @description List the goals with how each is going this week or month.
+     *
+     *     Args:
+     *         stores: The library's stores.
+     *
+     *     Returns:
+     *         Each goal's amount so far, its last 12 periods and its streak.
+     */
+    get: operations['get_goals_api_goals_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/goals/{period}/{measure}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Put Goal
+     * @description Set a goal, replacing any for the same period and measure; it starts this period.
+     *
+     *     Args:
+     *         stores: The library's stores.
+     *         period: ``week`` or ``month``.
+     *         measure: ``time``, ``distance``, ``climbing``, ``tss`` or ``rides``.
+     *         body: The target, in seconds, metres, TSS or rides.
+     *
+     *     Returns:
+     *         Every goal, with this one.
+     *
+     *     Raises:
+     *         BadTarget: The target is 0 or less, or more than could be ridden (a 422).
+     */
+    put: operations['put_goal_api_goals__period___measure__put']
+    post?: never
+    /**
+     * Delete Goal
+     * @description Remove a goal.
+     *
+     *     Args:
+     *         stores: The library's stores.
+     *         period: ``week`` or ``month``.
+     *         measure: What it counts.
+     *
+     *     Returns:
+     *         An empty response.
+     *
+     *     Raises:
+     *         GoalNotFound: There is no such goal (a 404).
+     */
+    delete: operations['delete_goal_api_goals__period___measure__delete']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/health': {
     parameters: {
       query?: never
@@ -1811,6 +1884,76 @@ export interface components {
       /** Start Lon */
       start_lon: number
     }
+    /**
+     * GoalMeasure
+     * @description What a goal counts in a week or month.
+     * @enum {string}
+     */
+    GoalMeasure: 'time' | 'distance' | 'climbing' | 'tss' | 'rides'
+    /**
+     * GoalOut
+     * @description A goal and how it's going.
+     *
+     *     Attributes:
+     *         period: ``week`` (from Monday) or ``month``.
+     *         measure: ``time`` (moving), ``distance``, ``climbing``, ``tss`` or ``rides``.
+     *         target: Seconds, metres, TSS or rides.
+     *         since: The first day of the period it was set in; earlier periods aren't judged.
+     *         start: The first day of the current week or month.
+     *         amount: How much has been ridden this period so far.
+     *         met: Whether this period's target is already reached.
+     *         history: Up to 12 finished periods since it started, oldest first.
+     *         streak: Periods met in a row up to now; the current one counts once it's met.
+     */
+    GoalOut: {
+      /** Amount */
+      amount: number
+      /** History */
+      history: components['schemas']['PeriodResultOut'][]
+      /**
+       * Measure
+       * @enum {string}
+       */
+      measure: 'time' | 'distance' | 'climbing' | 'tss' | 'rides'
+      /** Met */
+      met: boolean
+      /**
+       * Period
+       * @enum {string}
+       */
+      period: 'week' | 'month'
+      /**
+       * Since
+       * Format: date
+       */
+      since: string
+      /**
+       * Start
+       * Format: date
+       */
+      start: string
+      /** Streak */
+      streak: number
+      /** Target */
+      target: number
+    }
+    /**
+     * Goals
+     * @description Every goal, measured today.
+     *
+     *     Attributes:
+     *         today: The local date they were measured on.
+     *         items: Weekly goals first, then monthly, each by measure.
+     */
+    Goals: {
+      /** Items */
+      items: components['schemas']['GoalOut'][]
+      /**
+       * Today
+       * Format: date
+       */
+      today: string
+    }
     /** HTTPValidationError */
     HTTPValidationError: {
       /** Detail */
@@ -2005,6 +2148,32 @@ export interface components {
      * @enum {string}
      */
     OffsetSource: 'device' | 'file_name' | 'default' | 'none'
+    /**
+     * Period
+     * @description How volume, FTP and goals are grouped: weeks from Monday, or calendar months.
+     * @enum {string}
+     */
+    Period: 'week' | 'month'
+    /**
+     * PeriodResultOut
+     * @description One finished week or month against a goal.
+     *
+     *     Attributes:
+     *         start: Its first day.
+     *         amount: How much was ridden.
+     *         met: Whether it reached the target.
+     */
+    PeriodResultOut: {
+      /** Amount */
+      amount: number
+      /** Met */
+      met: boolean
+      /**
+       * Start
+       * Format: date
+       */
+      start: string
+    }
     /**
      * RecomputeProgress
      * @description How far the server's background recompute has got.
@@ -2557,6 +2726,17 @@ export interface components {
       name: string
       /** Rides */
       rides: number
+    }
+    /**
+     * TargetIn
+     * @description A goal's target.
+     *
+     *     Attributes:
+     *         target: Seconds of moving time, metres of distance or climbing, TSS, or rides.
+     */
+    TargetIn: {
+      /** Target */
+      target: number
     }
     /**
      * ThresholdSource
@@ -3237,6 +3417,92 @@ export interface operations {
         content: {
           'application/json': components['schemas']['Comparison']
         }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  get_goals_api_goals_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Goals']
+        }
+      }
+    }
+  }
+  put_goal_api_goals__period___measure__put: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        period: components['schemas']['Period']
+        measure: components['schemas']['GoalMeasure']
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TargetIn']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Goals']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  delete_goal_api_goals__period___measure__delete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        period: components['schemas']['Period']
+        measure: components['schemas']['GoalMeasure']
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
       }
       /** @description Validation Error */
       422: {

@@ -168,7 +168,7 @@ type = "layers"
 containers = ["fitlib.services"]
 layers = [
     "compare | records",
-    "rides | bikes | athlete | watching",
+    "rides | bikes | athlete | watching | goals",
     "importing | recompute | deleting | context",
     "errors",
 ]
