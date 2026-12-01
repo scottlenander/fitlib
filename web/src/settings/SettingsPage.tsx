@@ -1,4 +1,5 @@
 import { usePageTitle } from '../app/usePageTitle'
+import { GoalsSettings } from '../goals/GoalsSettings'
 import { AthleteSection } from './AthleteSection'
 import { DisplaySwitches } from './DisplaySwitches'
 import { TimeZoneSection } from './TimeZoneSection'
@@ -22,6 +23,7 @@ export function SettingsPage() {
       <TimeZoneSection />
       <WatchedFolders />
       <AthleteSection />
+      <GoalsSettings />
     </>
   )
 }

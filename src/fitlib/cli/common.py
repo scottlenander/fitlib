@@ -45,6 +45,11 @@ app = typer.Typer(
 )
 athlete_app = typer.Typer(help="FTP, weight and max heart rate over time.", no_args_is_help=True)
 app.add_typer(athlete_app, name="athlete")
+goals_app = typer.Typer(
+    help="Weekly and monthly targets for time, distance, climbing, TSS or rides.",
+    no_args_is_help=True,
+)
+app.add_typer(goals_app, name="goals")
 bikes_app = typer.Typer(help="Bikes, and which bike rides get by default.", no_args_is_help=True)
 app.add_typer(bikes_app, name="bikes")
 

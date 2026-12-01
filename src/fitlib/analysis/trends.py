@@ -15,7 +15,7 @@ from fitlib.analysis.similar import similar_routes
 from fitlib.analysis.training import AthleteProfile, athlete_profile, threshold_hr_on
 from fitlib.metrics import load
 from fitlib.metrics.load import TssSource
-from fitlib.models import CurveBest, Ride, TrendRow
+from fitlib.models import CurveBest, Period, Ride, TrendRow
 from fitlib.store.interfaces import CatalogStore, RideCatalog
 
 # Fitness (CTL) and fatigue (ATL): exponentially weighted averages of daily TSS over these.
@@ -31,13 +31,6 @@ ROUTE_PROGRESS_CANDIDATES = 500
 # Local times lie between UTC-12 and UTC+14, so a local date range covers these UTC margins.
 _EARLIEST_OFFSET = timedelta(hours=-12)
 _LATEST_OFFSET = timedelta(hours=14)
-
-
-class Period(StrEnum):
-    """How volume and FTP are grouped."""
-
-    WEEK = "week"
-    MONTH = "month"
 
 
 class View(StrEnum):

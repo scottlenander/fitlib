@@ -7,9 +7,12 @@ and one say on whether it belongs to this computer only (left out of backups).
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import date
 
+from fitlib.models import Goal, GoalMeasure, Period
 from fitlib.store.interfaces import SettingsStore
 
 
@@ -77,10 +80,54 @@ def _number(key: str, machine_local: bool = False) -> Setting[int]:
     return Setting(key, int, str, machine_local)
 
 
+def _goals_from(text: str) -> list[Goal]:
+    """Read goals stored as JSON.
+
+    Args:
+        text: The stored text.
+
+    Returns:
+        The goals, in the order stored.
+    """
+    return [
+        Goal(
+            period=Period(g["period"]),
+            measure=GoalMeasure(g["measure"]),
+            target=float(g["target"]),
+            since=date.fromisoformat(g["since"]),
+        )
+        for g in json.loads(text)
+    ]
+
+
+def _goals_to(goals: list[Goal]) -> str:
+    """Store goals as JSON.
+
+    Args:
+        goals: The goals.
+
+    Returns:
+        The text to store.
+    """
+    return json.dumps(
+        [
+            {
+                "period": g.period.value,
+                "measure": g.measure.value,
+                "target": g.target,
+                "since": g.since.isoformat(),
+            }
+            for g in goals
+        ]
+    )
+
+
 # The IANA time zone for rides whose file doesn't say where they were ridden.
 DEFAULT_TIME_ZONE = _text("default_time_zone")
 # The rider's year of birth, for a threshold heart rate estimated from age.
 BIRTH_YEAR = _number("birth_year")
+# Weekly and monthly riding targets; they travel with backups.
+GOALS: Setting[list[Goal]] = Setting("goals", _goals_from, _goals_to)
 # The library's own id, a random UUID; travels with backups, naming the library's copy.
 LIBRARY_ID = _text("library_id")
 # The folder this computer backs up to.
@@ -90,6 +137,14 @@ SYNC_GENERATION = _number("sync_generation", machine_local=True)
 # This computer's id, a random UUID, telling its pushes from another computer's.
 SYNC_DEVICE = _text("sync_device", machine_local=True)
 
-SETTINGS = (DEFAULT_TIME_ZONE, BIRTH_YEAR, LIBRARY_ID, SYNC_REMOTE, SYNC_GENERATION, SYNC_DEVICE)
+SETTINGS = (
+    DEFAULT_TIME_ZONE,
+    BIRTH_YEAR,
+    GOALS,
+    LIBRARY_ID,
+    SYNC_REMOTE,
+    SYNC_GENERATION,
+    SYNC_DEVICE,
+)
 # Keys of the settings backups leave out.
 MACHINE_LOCAL = frozenset(s.key for s in SETTINGS if s.machine_local)

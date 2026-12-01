@@ -821,3 +821,64 @@ div.notice {
   padding-left: 1.25rem;
   line-height: 1.6;
 }
+
+/* Goals on Trends: a bar for this period, then a mark per past period (filled: met). */
+.goals {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.goals li[data-testid='goal'] p {
+  margin: 0.25rem 0;
+}
+
+.goals progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  max-width: 32rem;
+  height: 10px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.goals progress::-webkit-progress-bar {
+  background: var(--surface);
+}
+
+.goals progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 4px;
+}
+
+.goals progress::-moz-progress-bar {
+  background: var(--accent);
+  border-radius: 4px;
+}
+
+.goal-met {
+  color: var(--muted);
+}
+
+.goal-history {
+  list-style: none;
+  padding: 0;
+  margin: 0.25rem 0;
+  display: flex;
+  gap: 4px;
+}
+
+.goal-history li {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 2px solid var(--accent);
+}
+
+.goal-history li.met {
+  background: var(--accent);
+}

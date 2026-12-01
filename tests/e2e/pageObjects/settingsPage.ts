@@ -17,6 +17,7 @@ export type AthleteValues = {
 // the form to add one, Scan now (once there's a folder) and the latest files table (once a
 // file that wasn't already in the library has been found).
 // The history table only appears once there is an entry.
+// Goals: the table of goals set (only once there is one), each with Remove, and the form.
 export class SettingsPage {
   readonly page: Page
   readonly header: Header
@@ -68,6 +69,17 @@ export class SettingsPage {
   // cleared."
   readonly birthYearNotice: Locator
   readonly birthYearError: Locator
+  readonly goals: Locator
+  readonly goalsTable: Locator
+  readonly goalForm: Locator
+  readonly goalPeriod: Locator
+  readonly goalMeasure: Locator
+  // "Target (hours)", "Target (mi)", ...: the unit follows the measure and display units.
+  readonly goalTarget: Locator
+  readonly setGoalButton: Locator
+  // "Set the weekly riding time goal: 8 h."
+  readonly goalNotice: Locator
+  readonly goalError: Locator
 
   constructor(page: Page) {
     this.page = page
@@ -113,6 +125,15 @@ export class SettingsPage {
     this.saveBirthYear = this.birthYearForm.getByRole('button', { name: 'Save year of birth' })
     this.birthYearNotice = this.birthYearForm.getByTestId('form-notice')
     this.birthYearError = this.birthYearForm.getByTestId('form-error')
+    this.goals = page.getByRole('region', { name: 'Goals', exact: true })
+    this.goalsTable = this.goals.getByRole('table', { name: 'Your goals' })
+    this.goalForm = page.getByTestId('goal-form')
+    this.goalPeriod = this.goalForm.getByLabel('Period')
+    this.goalMeasure = this.goalForm.getByLabel('Measure')
+    this.goalTarget = this.goalForm.getByLabel(/^Target/)
+    this.setGoalButton = this.goalForm.getByRole('button', { name: 'Set goal' })
+    this.goalNotice = this.goalForm.getByTestId('form-notice')
+    this.goalError = this.goalForm.getByTestId('form-error')
   }
 
   async goto() {
@@ -124,6 +145,25 @@ export class SettingsPage {
     return this.history
       .getByRole('row')
       .filter({ has: this.page.getByRole('rowheader', { name: from, exact: true }) })
+  }
+
+  // Sets a goal through the form, e.g. ('Each week', 'Riding time', '8').
+  async setGoal(period: string, measure: string, target: string) {
+    await this.goalPeriod.selectOption({ label: period })
+    await this.goalMeasure.selectOption({ label: measure })
+    await this.goalTarget.fill(target)
+    await this.setGoalButton.click()
+  }
+
+  // A goal's row, by its name ("Weekly riding time").
+  goal(name: string): Locator {
+    return this.goalsTable
+      .getByRole('row')
+      .filter({ has: this.page.getByRole('rowheader', { name, exact: true }) })
+  }
+
+  removeGoal(name: string): Locator {
+    return this.goals.getByRole('button', { name: `Remove the ${name} goal`, exact: true })
   }
 
   // A watched folder's row, by its path.

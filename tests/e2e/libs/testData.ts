@@ -72,6 +72,17 @@ export class TestData {
     this.check(response.ok(), 'PUT /api/settings/timezone', response.status())
   }
 
+  // Removes every goal (the goals spec owns them).
+  async clearGoals() {
+    const response = await this.request.get('/api/goals')
+    this.check(response.ok(), 'GET /api/goals', response.status())
+    const { items } = (await response.json()) as { items: { period: string; measure: string }[] }
+    for (const { period, measure } of items) {
+      const removed = await this.request.delete(`/api/goals/${period}/${measure}`)
+      this.check(removed.ok(), `DELETE /api/goals/${period}/${measure}`, removed.status())
+    }
+  }
+
   // Stops watching the temp folders a watched folders test left behind (one that failed
   // before its clean-up): their names start with `prefix`.
   async stopWatchingLeftovers(prefix: string) {

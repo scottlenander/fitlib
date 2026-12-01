@@ -27,6 +27,9 @@ are at [`/docs`](http://localhost:8000/docs) while it runs.
 | `GET /api/trends/fitness` | `since`/`until`: per day `tss`, `fitness` (CTL), `fatigue` (ATL), `form` (TSB); `rides_without_tss` |
 | `GET /api/trends/ftp` | `period`, `since`/`until`: per week or month, the set `ftp` and the `estimated` FTP on its last day |
 | `GET /api/trends/efficiency` | `since`/`until`: per ride with power and HR (≥ 20 min), `efficiency` (NP / HR), `np`, `avg_hr`, `decoupling_pct`, `indoor` |
+| `GET /api/goals` | Each goal (`period`: `week` or `month`; `measure`: `time`, `distance`, `climbing`, `tss` or `rides`; `target` in seconds, metres, TSS or rides; `since`) with this period's `start`, `amount` and `met`, its last 12 finished periods (`history`: `start`, `amount`, `met`) and `streak`; `today` |
+| `PUT /api/goals/{period}/{measure}` | `{"target": 28800}`: set a goal, replacing one for the same period and measure, from the current week or month; 422 for a target of 0 or less or more than could be ridden. Returns every goal |
+| `DELETE /api/goals/{period}/{measure}` | Remove a goal (204; 404 if there's none) |
 | `GET /api/trends/curve` | `kind=power\|hr`, `since`/`until`: the best value at each duration with its `ride_id` and `start` |
 | `GET /api/watch` | Watched folders (`state`: watching, missing, error, or stopped with `--no-watch`; `files` found), the latest files that weren't already in the library (`outcome`, `detail`, `ride_id`), files `waiting` to settle, and `last_import` |
 | `POST /api/watch/folders`, `DELETE /api/watch/folders?path=` | Watch a folder (`{"path": "~/Documents/Zwift/Activities"}`; 422 for a path that isn't a folder or holds the library, 409 if watched) or stop watching it |

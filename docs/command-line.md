@@ -133,6 +133,21 @@ uv run fitlib bikes backfill --dry-run      # then without --dry-run
     bike came from a default, so adding an older dated default later moves those rides. A
     bike you set with `edit --bike` is never changed.
 
+## Goals
+
+```bash
+uv run fitlib goals set week time 8h        # 8 hours of riding each week (also 90m, 1h30m)
+uv run fitlib goals set month distance 400  # in your display units: mi or km
+uv run fitlib goals set week rides 3        # also climbing (ft or m) and tss
+uv run fitlib goals show                    # this week's and month's amounts, streaks
+uv run fitlib goals remove week rides
+```
+
+- **goals set** sets a weekly or monthly target, replacing one for the same period and
+  measure. It starts from the current week or month (see [Goals](figures.md#goals)).
+- **goals show** lists each goal with this period's amount, how much of the target is done,
+  the streak and how many of the last 12 periods were met; `--units` overrides the config.
+
 ## Athlete
 
 ```bash

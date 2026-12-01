@@ -7,7 +7,7 @@
 | [Desktop app (macOS)](desktop-app.md) | Installing `Fitlib.app`, what a click does, quitting, logs |
 | [The browser app](browser-app.md) | Every page: library, ride, compare, trends, import, bikes, settings |
 | [The command line](command-line.md) | Every command, grouped by task |
-| [How figures are worked out](figures.md) | Training figures, trends, dates and time zones, Zwift worlds |
+| [How figures are worked out](figures.md) | Training figures, trends, goals, records, dates and time zones, Zwift worlds |
 | [Configuration and watched folders](configuration.md) | The config file, units, importing new rides on their own |
 | [Encrypted backup](backup.md) | Keeping an encrypted copy on a USB drive, NAS or synced folder |
 | [Your data and security](data-and-security.md) | What's stored where, upgrading, how the server protects the library |

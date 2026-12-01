@@ -8,6 +8,7 @@ from fitlib.cli import (  # noqa: F401 - registers commands
     athlete,
     bikes,
     desktop,
+    goals,
     rides,
     serve,
     sync,

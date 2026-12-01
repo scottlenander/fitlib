@@ -85,6 +85,7 @@ export const NEW_RIDE_KEYS = [
   'rides',
   'ride',
   'trends',
+  'goals',
   'route-progress',
   'records',
   'similar',

@@ -9,6 +9,7 @@ import {
   useVolume,
 } from '../api/trends'
 import { usePageTitle } from '../app/usePageTitle'
+import { GoalsSection } from '../goals/GoalsSection'
 import { ShowTable } from '../shared/ShowTable'
 import { Stats } from '../shared/Stats'
 import * as f from '../shared/format'
@@ -48,6 +49,7 @@ export function TrendsPage() {
   return (
     <>
       <h1>Trends</h1>
+      <GoalsSection />
       <Controls state={state} range={range} onChange={update} />
       {span.isError && <p role="alert">Couldn't load the library: {span.error.message}</p>}
       {!valid && (

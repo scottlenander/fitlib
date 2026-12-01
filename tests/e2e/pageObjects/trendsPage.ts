@@ -16,6 +16,8 @@ export class TrendsPage {
   // "Mon 18 Aug 2025 to Sun 31 Aug 2025. …"
   readonly rangeText: Locator
   readonly summary: Stats
+  // At the top, only when goals are set: one item per goal.
+  readonly goals: Locator
   readonly error: Locator
   readonly fitness: Locator
   readonly fitnessChart: Locator
@@ -50,6 +52,7 @@ export class TrendsPage {
     this.groupBy = controls.getByRole('combobox', { name: /^Group by/ })
     this.rangeText = page.getByTestId('trends-range')
     this.summary = new Stats(page, 'trends-summary')
+    this.goals = page.getByRole('region', { name: 'Goals', exact: true })
     this.error = page.getByTestId('form-error')
 
     this.fitness = page.getByRole('region', { name: 'Fitness and fatigue', exact: true })
@@ -75,6 +78,16 @@ export class TrendsPage {
     this.bestAgainst = this.best.getByRole('combobox', { name: /^Against/ })
     this.bestChart = this.best.getByTestId('best-curve-chart')
     this.bestTable = this.best.getByRole('table')
+  }
+
+  // One goal, by its name ("Weekly riding time").
+  goal(name: string): Locator {
+    return this.goals.getByTestId('goal').filter({ hasText: `${name}:` })
+  }
+
+  // A goal's bar for this period, named "<goal>: 25 % done".
+  goalBar(name: string): Locator {
+    return this.goals.getByRole('progressbar', { name: new RegExp(`^${name}: `) })
   }
 
   // Opens the page, with URL parameters such as { since: '2025-08-18', until: '2025-08-31' }.

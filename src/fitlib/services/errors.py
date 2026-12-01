@@ -161,3 +161,30 @@ class AthleteEntryNotFound(NotFound):
             day: The date, ``YYYY-MM-DD``.
         """
         super().__init__(f"No athlete entry on {day}.")
+
+
+class GoalNotFound(NotFound):
+    """No goal for a period and measure."""
+
+    def __init__(self, period: str, measure: str) -> None:
+        """Say which goal is missing.
+
+        Args:
+            period: ``week`` or ``month``.
+            measure: What the goal would count.
+        """
+        super().__init__(f"There is no {period}ly {measure} goal.")
+
+
+class BadTarget(ServiceError):
+    """A goal's target that is zero or less, or more than could be ridden."""
+
+    def __init__(self, measure: str, most: float) -> None:
+        """Say what a target has to be.
+
+        Args:
+            measure: What the goal counts.
+            most: The largest target allowed, in the goal's stored unit.
+        """
+        unit = {"time": " seconds", "distance": " m", "climbing": " m"}.get(measure, "")
+        super().__init__(f"A {measure} target must be more than 0 and at most {most:g}{unit}.")

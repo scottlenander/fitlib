@@ -67,6 +67,16 @@ export function speedValue(mps: number, units: Units): number {
   return units === 'imperial' ? (mps * 3600) / METRES_PER_MILE : mps * 3.6
 }
 
+// A distance typed in miles or kilometres, in metres.
+export function metresFromDistance(value: number, units: Units): number {
+  return units === 'imperial' ? value * METRES_PER_MILE : value * 1000
+}
+
+// A height typed in feet or metres, in metres.
+export function metresFromElevation(value: number, units: Units): number {
+  return units === 'imperial' ? value / FEET_PER_METRE : value
+}
+
 export function elevationValue(metres: number, units: Units): number {
   return units === 'imperial' ? metres * FEET_PER_METRE : metres
 }

@@ -70,6 +70,9 @@ shows a page saying how to build one.
 
 ## Trends (`/trends`)
 
+- **Goals** (when any are set), above everything else and not tied to the range: each goal's
+  amount this week or month against its target, with a bar, a mark for each of its last 12
+  weeks or months (filled: met), and its streak. See [Goals](figures.md#goals).
 - A range (6 weeks, 3 months, 6 months, 1 year, all, or From/To dates) and weeks or months,
   kept in the URL.
 - Summary figures: fitness, fatigue and form on the last day, TSS in the range, set and
@@ -115,6 +118,9 @@ changed).
   library, linked to their rides. See [Watched folders](configuration.md#watched-folders).
 - **Athlete:** the history (FTP, weight in your units, max and threshold heart rate from a date
   on) and the year of birth. Today's estimated threshold heart rate is shown when none is set.
+- **Goals:** the goals set, each with **Remove**, and **Set a goal**: each week or month;
+  riding time (in hours), distance (mi or km), climbing (ft or m), TSS or rides; and a target.
+  Setting a goal for the same period and measure replaces it.
 
 ## On every page
 

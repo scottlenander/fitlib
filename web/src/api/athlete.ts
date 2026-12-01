@@ -16,7 +16,16 @@ export function useSetAthlete() {
     mutationFn: ({ from, values }: { from: string; values: AthleteValues }) =>
       request<AthleteEntry>(`/api/athlete/${from}`, json('PUT', values)),
     onSuccess: () =>
-      invalidate('athlete', 'ride', 'rides', 'trends', 'route-progress', 'compare', 'similar'),
+      invalidate(
+        'athlete',
+        'ride',
+        'rides',
+        'trends',
+        'goals',
+        'route-progress',
+        'compare',
+        'similar',
+      ),
   })
 }
 
@@ -27,7 +36,16 @@ export function useSetBirthYear() {
     mutationFn: (year: number | null) =>
       request<Athlete>('/api/athlete/birth-year', json('PUT', { birth_year: year })),
     onSuccess: () =>
-      invalidate('athlete', 'ride', 'rides', 'trends', 'route-progress', 'compare', 'similar'),
+      invalidate(
+        'athlete',
+        'ride',
+        'rides',
+        'trends',
+        'goals',
+        'route-progress',
+        'compare',
+        'similar',
+      ),
   })
 }
 
@@ -36,6 +54,15 @@ export function useDeleteAthlete() {
   return useMutation({
     mutationFn: (from: string) => request<void>(`/api/athlete/${from}`, { method: 'DELETE' }),
     onSuccess: () =>
-      invalidate('athlete', 'ride', 'rides', 'trends', 'route-progress', 'compare', 'similar'),
+      invalidate(
+        'athlete',
+        'ride',
+        'rides',
+        'trends',
+        'goals',
+        'route-progress',
+        'compare',
+        'similar',
+      ),
   })
 }
