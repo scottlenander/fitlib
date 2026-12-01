@@ -73,8 +73,9 @@ test('a ride dropped into a watched folder is imported, announced and opened', a
   })
 
   await test.step('The new ride is announced, and opens', async () => {
+    // It is fastest on the Arras loop when other specs' Arras rides are in the library.
     await expect(settings.newRides.root).toHaveText(
-      '1 new ride imported from a watched folder. Open it Dismiss',
+      /^1 new ride imported from a watched folder\. (New best: fastest on its route\. )?Open it Dismiss$/,
     )
     await expectNoViolations(page)
     await settings.newRides.open.click()

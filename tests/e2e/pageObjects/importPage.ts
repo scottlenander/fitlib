@@ -14,6 +14,8 @@ export class ImportPage {
   // "Imported 1, already in library 0, skipped 0, failed 0."
   readonly summary: Locator
   readonly imported: Locator
+  // Library bests the imported rides hold: "<ride name>: 5 min power 270 W, ...".
+  readonly newBests: Locator
   readonly duplicates: Locator
   readonly skipped: Locator
   readonly failed: Locator
@@ -30,6 +32,7 @@ export class ImportPage {
     this.importButton = page.getByRole('button', { name: 'Import', exact: true })
     this.summary = page.getByTestId('import-summary')
     this.imported = page.getByTestId('imported-files')
+    this.newBests = page.getByTestId('new-bests')
     this.duplicates = page.getByTestId('duplicate-files')
     this.skipped = page.getByTestId('skipped-files')
     this.failed = page.getByTestId('failed-files')
