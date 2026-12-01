@@ -1,7 +1,7 @@
 // Goals in words, and targets as typed.
 import { describe, expect, test } from 'vitest'
 import type { Goal } from '../api/goals'
-import { goalAmount, goalName, progressText, recordText, targetValue } from './goalText'
+import { goalAmount, goalName, goalPhrase, progressText, recordText, targetValue } from './goalText'
 
 function goal(overrides: Partial<Goal> = {}): Goal {
   return {
@@ -23,6 +23,7 @@ const week = (start: string, met: boolean) => ({ start, amount: 0, met })
 test('names', () => {
   expect(goalName(goal())).toBe('Weekly riding time')
   expect(goalName(goal({ period: 'month', measure: 'tss' }))).toBe('Monthly TSS')
+  expect(goalPhrase(goal({ period: 'month', measure: 'tss' }))).toBe('monthly TSS')
 })
 
 test.each([

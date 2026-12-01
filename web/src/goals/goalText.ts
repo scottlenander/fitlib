@@ -23,9 +23,15 @@ const NAMES: Record<GoalMeasure, string> = {
   rides: 'rides',
 }
 
+// "weekly riding time", "monthly TSS", for the middle of a sentence.
+export function goalPhrase(goal: Pick<Goal, 'period' | 'measure'>): string {
+  return `${goal.period === 'week' ? 'weekly' : 'monthly'} ${NAMES[goal.measure]}`
+}
+
 // "Weekly riding time", "Monthly distance".
 export function goalName(goal: Pick<Goal, 'period' | 'measure'>): string {
-  return `${goal.period === 'week' ? 'Weekly' : 'Monthly'} ${NAMES[goal.measure]}`
+  const phrase = goalPhrase(goal)
+  return phrase[0]!.toUpperCase() + phrase.slice(1)
 }
 
 // "8 h", "45 min", "5 h 20 min".
