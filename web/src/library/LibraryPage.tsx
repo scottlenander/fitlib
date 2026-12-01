@@ -60,20 +60,19 @@ export function LibraryPage() {
       )}
       {page && (
         <>
-          <p data-testid="ride-count" aria-live="polite">
-            {page.total === 0
-              ? 'No rides found.'
-              : `Showing ${page.offset + 1}–${page.offset + page.items.length} of ${page.total} ${page.total === 1 ? 'ride' : 'rides'}`}
+          <div className="ride-count-line">
+            <p data-testid="ride-count" aria-live="polite">
+              {page.total === 0
+                ? 'No rides found.'
+                : `Showing ${page.offset + 1}–${page.offset + page.items.length} of ${page.total} ${page.total === 1 ? 'ride' : 'rides'}`}
+            </p>
             {page.total > 0 && (
-              <>
-                {' · '}
-                {/* Every ride matching the search and filters, not just this page. */}
-                <a href={exportUrl(query, units)} download data-testid="export-link">
-                  Export CSV
-                </a>
-              </>
+              // Every ride matching the search and filters, not just this page.
+              <a href={exportUrl(query, units)} download>
+                Export CSV
+              </a>
             )}
-          </p>
+          </div>
           {page.total === 0 && !hasFilters(state) && (
             <p>
               Your library is empty. <Link to="/import">Import some rides</Link>.
