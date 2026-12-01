@@ -44,7 +44,10 @@ test('progress this period', () => {
   expect(progressText(goal(), 'imperial')).toBe('5 h 20 min of 8 h this week')
   expect(
     progressText(goal({ period: 'month', measure: 'rides', amount: 2, target: 12 }), 'metric'),
-  ).toBe('2 rides of 12 rides this month')
+  ).toBe('2 of 12 rides this month')
+  expect(progressText(goal({ measure: 'tss', amount: 120.4, target: 450 }), 'metric')).toBe(
+    '120 of 450 TSS this week',
+  )
 })
 
 describe('record', () => {

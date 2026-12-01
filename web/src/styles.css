@@ -835,10 +835,29 @@ div.notice {
 }
 
 .goals progress {
+  appearance: none;
+  display: block;
   width: 100%;
   max-width: 32rem;
-  height: 0.75rem;
-  accent-color: var(--accent);
+  height: 10px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.goals progress::-webkit-progress-bar {
+  background: var(--surface);
+}
+
+.goals progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 4px;
+}
+
+.goals progress::-moz-progress-bar {
+  background: var(--accent);
+  border-radius: 4px;
 }
 
 .goal-met {

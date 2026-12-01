@@ -59,10 +59,13 @@ export function goalAmount(measure: GoalMeasure, value: number, units: f.Units):
   }
 }
 
-// "5 h 20 min of 8 h this week".
+// "5 h 20 min of 8 h this week", "2 of 12 rides this month".
 export function progressText(goal: Goal, units: f.Units): string {
-  const amount = goalAmount(goal.measure, goal.amount, units)
   const target = goalAmount(goal.measure, goal.target, units)
+  const amount =
+    goal.measure === 'rides' || goal.measure === 'tss'
+      ? String(Math.round(goal.amount))
+      : goalAmount(goal.measure, goal.amount, units)
   return `${amount} of ${target} this ${goal.period}`
 }
 

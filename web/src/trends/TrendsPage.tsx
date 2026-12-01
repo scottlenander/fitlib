@@ -49,6 +49,7 @@ export function TrendsPage() {
   return (
     <>
       <h1>Trends</h1>
+      <GoalsSection />
       <Controls state={state} range={range} onChange={update} />
       {span.isError && <p role="alert">Couldn't load the library: {span.error.message}</p>}
       {!valid && (
@@ -89,7 +90,6 @@ function Trends({ state, range, first, onChange }: TrendsProps) {
 
   return (
     <>
-      <GoalsSection />
       <p className="hint" data-testid="trends-range">
         {f.day(range.since)} to {f.day(range.until)}. Fitness, fatigue, form and FTP are as on{' '}
         {f.day(range.until)}.
