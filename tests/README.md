@@ -174,6 +174,12 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
   leaving out rides outside the range by local date; route progress; an empty library; default
   ranges and a backwards range refused. The store's trend rows and best curve by period are in the
   catalog contract tests.
+- **Export** (`tests/unit/services/test_export.py`): headers carrying the units; a ride's row
+  (its local date and time, figures as plain numbers, TSS from power with the estimated FTP);
+  metric and missing values; tags joined and typed text that looks like a formula guarded; the
+  guard itself; the file's BOM and CRLF ends, read back the same; every page of a long list in
+  the list's order; a selection in the order picked, each once, refused with a ride gone; an
+  empty export with only the header.
 - **Goals** (`tests/unit/analysis/test_goals.py`, `tests/unit/services/test_goals.py`): each
   measure's amount equal to the week's total in Trends; a ride late on Sunday in UTC counted on
   its local Monday; a monthly goal across a month end; the streak (counting the current period
@@ -273,9 +279,11 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
   with `--clear`, every `trends` view, a backwards range and an empty period, `progress` on the
   loop, alone and without GPS, `show` listing a ride's records and `import` the new bests (none
   when nothing is new), `goals` set, shown (in metric too), removed and refused, with targets
-  typed as hours, minutes, miles, kilometres, feet or metres, `serve` with and without `--no-watch`,
-  and `watch` add, scan, list and remove, refusals, files still being written, and nothing watched),
-  **config** and **display formatting** (both unit systems).
+  typed as hours, minutes, miles, kilometres, feet or metres, `export` to standard output (one Zwift
+  ride, in metric) and to a file (longest first, refused without `--force`, a bad world leaving the
+  file alone), `serve` with and without `--no-watch`, and `watch` add, scan, list and remove,
+  refusals, files still being written, and nothing watched), **config** and **display formatting**
+  (both unit systems).
 
 ### API tests
 
@@ -311,7 +319,9 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
   without GPS, unknown rides); and records (a ride's power bests, a route record naming the ride it
   beat, none, unknown rides, new bests among every fixture ride, bad requests refused); goals
   (none, set, listed from this Monday and the 1st, replaced, removed, a missing goal's 404, and
-  bad targets, periods and measures refused).
+  bad targets, periods and measures refused); export (the same rides and order as the list, the
+  content type and file name, metric, a selection in order, a ride gone giving a 404 listing it,
+  bad filters, units and selections refused).
 
 ### Browser app unit tests
 
@@ -330,7 +340,7 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
   words (titles, values in both unit systems, what each beat or was beaten by, the new-bests
   notice); goals in words (names, amounts in both unit systems, progress, the record of past
   periods) and targets as typed (hours, mi or km, ft or m; zero, negative, unreadable and part
-  rides refused).
+  rides refused); the library's export link (filters, sort and units, no paging).
 
 ### Browser tests
 
@@ -358,6 +368,9 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
   - *Records*: the intervals ride's four power records up from the Zwift ride, marked in Best
     efforts, linking to the Zwift ride, which is the longest; a ride holding none has no Records
     section.
+  - *Export* (18 to 31 Aug, read-only): Export CSV downloads the three rides there, newest
+    first, in miles; in metric, with two rides a page, still all three, in km; two rides picked
+    and exported, in the order picked. Accessibility scan with the selection bar.
   - *Goals* (owns the library's goals, cleared first and removed at the end): a zero target
     refused; a weekly riding time goal set in Settings from this Monday, then replaced (not
     added); a monthly distance goal typed in miles beside it; both on Trends with this period's

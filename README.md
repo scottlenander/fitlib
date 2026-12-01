@@ -9,7 +9,7 @@ you can read, in the browser or on the command line.
 - **Records:** best power, longest ride and fastest on a route, with a notice when a new ride
   sets one.
 - **Find and compare:** search and filter the library, find rides on the same route or with a
-  similar effort, and overlay 2 to 4 rides.
+  similar effort, overlay 2 to 4 rides, and export any list of rides as CSV.
 - **Trends and goals:** volume, fitness and fatigue, FTP, efficiency and best efforts over
   time, and weekly or monthly targets with streaks.
 - **Hands-off importing:** point it at Zwift's Activities folder or a Garmin, and new rides

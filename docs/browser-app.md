@@ -41,6 +41,8 @@ Older links to the library at `/` with a search or filters in them still open it
   power, dates, minimum riding time, tag, bike, effort and Zwift world. Columns sort, and
   results come in pages. All of it is kept in the URL, so reloads, the back button and links
   keep the view.
+- **Export CSV** (beside the count) downloads every ride matching the search and filters, not
+  just the page shown, in the list's order (see [Exporting](#exporting-to-a-spreadsheet)).
 - TSS from heart rate (rides without power) is marked `HR`, and TSS from an estimated FTP or
   threshold heart rate `*` (see [Training figures](figures.md#training-figures)).
 - **Selecting rides:** tick rides from any page or filter, or every ride on a page with the
@@ -50,9 +52,21 @@ Older links to the library at `/` with a search or filters in them still open it
     each ride has them, and tags are added or taken off without touching a ride's other tags.
     Name and notes are edited on the ride's page.
   - **Delete**, after a confirmation.
+  - **Export** downloads just those rides as CSV, in the order picked.
 
   Selected rides deleted elsewhere since (another tab, the command line) are unselected when
   an edit or delete finds them gone, with nothing changed.
+
+### Exporting to a spreadsheet
+
+The CSV has one row per ride: date and start time on your clock and in UTC, name, source,
+Zwift world, indoor or outdoor, device, moving and elapsed time (`h:mm:ss`), distance,
+climbing and speeds in your units (named in each header, e.g. "Distance (mi)"), power, NP, IF,
+TSS and where it came from, the FTP used, W/kg, work, VI, heart rate, cadence, decoupling,
+bike, tags, effort, notes, the ride id and its file. Cells are plain numbers, missing values
+are empty, and the file is UTF-8 with a byte-order mark so Excel shows accents. Text you typed
+that starts like a formula (`=`, `+`, `-`, `@`) gets a leading `'`, so a spreadsheet never
+runs it.
 
 ## Ride (`/rides/<id>`)
 
