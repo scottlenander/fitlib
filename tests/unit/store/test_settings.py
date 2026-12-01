@@ -3,15 +3,18 @@
 from __future__ import annotations
 
 import ast
+from datetime import date
 from pathlib import Path
 
 import pytest
 
 import fitlib
+from fitlib.models import Goal, GoalMeasure, Period
 from fitlib.store.memory import MemoryCatalog
 from fitlib.store.settings import (
     BIRTH_YEAR,
     DEFAULT_TIME_ZONE,
+    GOALS,
     LIBRARY_ID,
     MACHINE_LOCAL,
     SETTINGS,
@@ -42,6 +45,28 @@ def test_values_round_trip_with_their_types():
     assert saved == (1980, "Europe/Paris")
     assert stored == "1980", "Settings should be stored as text, as before"
     assert BIRTH_YEAR.get(catalog) is None
+
+
+def test_goals_round_trip():
+    """Goals are stored as JSON and come back the same, in order.
+
+    Given: A weekly time goal of 8 h and a monthly distance goal of 600 km, saved.
+    Expect: The same goals back, with their enums, targets and start dates; an empty list
+    stays an empty list.
+    """
+    catalog = MemoryCatalog()
+    goals = [
+        Goal(Period.WEEK, GoalMeasure.TIME, 8 * 3600, date(2026, 11, 30)),
+        Goal(Period.MONTH, GoalMeasure.DISTANCE, 600_000.0, date(2026, 12, 1)),
+    ]
+
+    GOALS.set(catalog, goals)
+    back = GOALS.get(catalog)
+    GOALS.set(catalog, [])
+
+    assert back == goals
+    assert GOALS.get(catalog) == []
+    assert not GOALS.machine_local, "goals should travel with backups"
 
 
 def test_values_stored_before_read_the_same():

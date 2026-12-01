@@ -470,6 +470,41 @@ class CurveBest:
     rides: int
 
 
+class Period(StrEnum):
+    """How volume, FTP and goals are grouped: weeks from Monday, or calendar months."""
+
+    WEEK = "week"
+    MONTH = "month"
+
+
+class GoalMeasure(StrEnum):
+    """What a goal counts in a week or month."""
+
+    TIME = "time"
+    DISTANCE = "distance"
+    CLIMBING = "climbing"
+    TSS = "tss"
+    RIDES = "rides"
+
+
+@dataclass(frozen=True)
+class Goal:
+    """A target for each week or month.
+
+    Attributes:
+        period: Week or month.
+        measure: What it counts.
+        target: The amount to reach: seconds of moving time, metres of distance or
+            climbing, TSS, or rides.
+        since: The first day of the period it was set in; earlier periods aren't judged.
+    """
+
+    period: Period
+    measure: GoalMeasure
+    target: float
+    since: date
+
+
 class SortKey(StrEnum):
     """What the ride library can be sorted by."""
 
