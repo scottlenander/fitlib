@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { missingRides } from '../api/client'
+import { exportUrl, useExportSelected } from '../api/export'
 import { useRides } from '../api/rides'
 import { useHealth } from '../api/settings'
 import { usePageTitle } from '../app/usePageTitle'
@@ -19,7 +21,9 @@ import { useLibraryParams } from './useLibraryParams'
 export function LibraryPage() {
   usePageTitle('Library')
   const { state, update, sortBy } = useLibraryParams()
-  const rides = useRides(toQuery(state))
+  const query = toQuery(state)
+  const rides = useRides(query)
+  const exportSelected = useExportSelected()
   const health = useHealth()
   const { units } = useUnits()
   const selection = usePicked()
@@ -56,11 +60,19 @@ export function LibraryPage() {
       )}
       {page && (
         <>
-          <p data-testid="ride-count" aria-live="polite">
-            {page.total === 0
-              ? 'No rides found.'
-              : `Showing ${page.offset + 1}–${page.offset + page.items.length} of ${page.total} ${page.total === 1 ? 'ride' : 'rides'}`}
-          </p>
+          <div className="ride-count-line">
+            <p data-testid="ride-count" aria-live="polite">
+              {page.total === 0
+                ? 'No rides found.'
+                : `Showing ${page.offset + 1}–${page.offset + page.items.length} of ${page.total} ${page.total === 1 ? 'ride' : 'rides'}`}
+            </p>
+            {page.total > 0 && (
+              // Every ride matching the search and filters, not just this page.
+              <a href={exportUrl(query, units)} download>
+                Export CSV
+              </a>
+            )}
+          </div>
           {page.total === 0 && !hasFilters(state) && (
             <p>
               Your library is empty. <Link to="/import">Import some rides</Link>.
@@ -72,8 +84,25 @@ export function LibraryPage() {
               editing={editing}
               onEdit={() => setEditing(!editing)}
               onDelete={() => setDeleting(true)}
+              exporting={exportSelected.isPending}
+              onExport={() =>
+                exportSelected.mutate(
+                  { ids: selection.picked.map((p) => p.id), units },
+                  {
+                    onError: (error) => {
+                      const missing = missingRides(error)
+                      if (missing.length) notices.dropMissing(missing)
+                    },
+                  },
+                )
+              }
               onClear={selection.clear}
             />
+          )}
+          {exportSelected.isError && missingRides(exportSelected.error).length === 0 && (
+            <p role="alert" data-testid="export-error">
+              Couldn't export the rides: {exportSelected.error.message}
+            </p>
           )}
           {deleting && selection.picked.length > 0 && (
             <ConfirmDelete

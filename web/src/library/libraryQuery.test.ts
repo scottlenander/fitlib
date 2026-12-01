@@ -1,5 +1,6 @@
 // The library's URL state: reading it, writing it back and turning it into an API query.
 import { describe, expect, test } from 'vitest'
+import { exportUrl } from '../api/export'
 import {
   DEFAULT_LIMIT,
   fromParams,
@@ -103,5 +104,30 @@ describe('worlds and sources', () => {
     expect(withSource('garmin')).toEqual({ source: 'garmin', world: '' })
     expect(withSource('zwift')).toEqual({ source: 'zwift' })
     expect(withSource('')).toEqual({ source: '' })
+  })
+})
+
+describe('export link', () => {
+  test('every matching ride: the filters and sort, in the chosen units, no paging', () => {
+    const state = fromParams(
+      new URLSearchParams('q=zwift&source=zwift&tag=z2&sort=distance&dir=asc&page=3'),
+    )
+    const url = exportUrl(toQuery(state), 'metric')
+    const [path, search] = url.split('?')
+    const params = new URLSearchParams(search)
+    expect(path).toBe('/api/rides/export')
+    expect(params.get('q')).toBe('zwift')
+    expect(params.get('source')).toBe('zwift')
+    expect(params.getAll('tag')).toEqual(['z2'])
+    expect(params.get('sort')).toBe('distance')
+    expect(params.get('desc')).toBe('false')
+    expect(params.get('units')).toBe('metric')
+    expect(params.has('offset') || params.has('limit')).toBe(false)
+  })
+
+  test('no filters: just the default sort and the units', () => {
+    expect(exportUrl(toQuery(fromParams(new URLSearchParams())), 'imperial')).toBe(
+      '/api/rides/export?sort=start&desc=true&units=imperial',
+    )
   })
 })

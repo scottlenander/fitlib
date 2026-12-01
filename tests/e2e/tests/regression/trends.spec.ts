@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { LibraryPage } from '../../pageObjects/libraryPage'
 import { RidePage } from '../../pageObjects/ridePage'
 import { TrendsPage } from '../../pageObjects/trendsPage'
 import { RIDES } from '../../libs/constants'
@@ -162,7 +163,7 @@ test('a preset range ends today and is kept in the URL; a backwards range is ref
   yearAgo.setDate(yearAgo.getDate() - 364)
 
   await test.step('Open trends from the header: the last 3 months', async () => {
-    await page.goto('/')
+    await page.goto('/library')
     await trends.header.trendsLink.click()
     await expect(trends.heading).toBeVisible()
     await expect(trends.preset('3 months')).toBeChecked()
@@ -186,5 +187,38 @@ test('a preset range ends today and is kept in the URL; a backwards range is ref
     await expect(trends.fitness, {
       message: 'Nothing should be shown for a range that ends before it starts',
     }).toBeHidden()
+  })
+})
+
+test('opening the app shows Trends; an old library link still opens the library', async ({
+  page,
+}) => {
+  const trends = new TrendsPage(page)
+  const library = new LibraryPage(page)
+
+  await test.step('Open the app: Trends, first in the header', async () => {
+    await page.goto('/')
+    await expect(trends.heading).toBeVisible()
+    await expect(page).toHaveURL(/\/trends$/)
+    await expect(trends.header.nav.getByRole('link')).toHaveText([
+      'Trends',
+      'Library',
+      'Import',
+      'Bikes',
+      'Settings',
+    ])
+  })
+
+  await test.step('The app name leads back here', async () => {
+    await trends.header.libraryLink.click()
+    await expect(library.heading).toBeVisible()
+    await trends.header.brand.click()
+    await expect(trends.heading).toBeVisible()
+  })
+
+  await test.step('A library link from before, with a search, opens the library', async () => {
+    await page.goto('/?q=zwift')
+    await expect(page).toHaveURL(/\/library\?q=zwift$/)
+    await expect(library.search).toHaveValue('zwift')
   })
 })

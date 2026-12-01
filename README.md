@@ -9,7 +9,7 @@ you can read, in the browser or on the command line.
 - **Records:** best power, longest ride and fastest on a route, with a notice when a new ride
   sets one.
 - **Find and compare:** search and filter the library, find rides on the same route or with a
-  similar effort, and overlay 2 to 4 rides.
+  similar effort, overlay 2 to 4 rides, and export any list of rides as CSV.
 - **Trends and goals:** volume, fitness and fatigue, FTP, efficiency and best efforts over
   time, and weekly or monthly targets with streaks.
 - **Hands-off importing:** point it at Zwift's Activities folder or a Garmin, and new rides
@@ -48,15 +48,15 @@ uv run fitlib list             # the library, newest first
 uv run fitlib --help           # every command
 ```
 
-Then open the app: the library lists your rides, and each ride's page has its figures, charts,
-map and similar rides.
+Then open the app: it starts on Trends (with your goals), the library lists your rides, and each
+ride's page has its figures, charts, map and similar rides.
 
 ## Documentation
 
 | Guide | What's in it |
 |---|---|
 | [Desktop app (macOS)](docs/desktop-app.md) | Installing `Fitlib.app`, what a click does, quitting, logs |
-| [The browser app](docs/browser-app.md) | Every page: library, ride, compare, trends, import, bikes, settings |
+| [The browser app](docs/browser-app.md) | Every page: trends, library, ride, compare, import, bikes, settings |
 | [The command line](docs/command-line.md) | Every command, grouped by task |
 | [How figures are worked out](docs/figures.md) | Training figures, trends, dates and time zones, Zwift worlds |
 | [Configuration and watched folders](docs/configuration.md) | The config file, units, importing new rides on their own |

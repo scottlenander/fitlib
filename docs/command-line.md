@@ -40,6 +40,8 @@ uv run fitlib list --tag z2 --bike giant --min-rpe 6
 uv run fitlib show 3f2a9c                   # one ride
 uv run fitlib show 3f2a9c --units metric    # override the configured units once
 uv run fitlib tags                          # tags with their ride counts
+uv run fitlib export -o rides.csv           # every ride as CSV, for a spreadsheet
+uv run fitlib export --since 2025-01-01 --source zwift --units metric > zwift.csv
 ```
 
 - **list** filters by text (name, notes, tags, source, device, bike), dates (UTC), source,
@@ -56,6 +58,11 @@ uv run fitlib tags                          # tags with their ride counts
   - time in **power zones** (7 Coggan zones) and **heart-rate zones** (5 zones by % of max HR)
   - **best efforts** (5 s to 60 min) and laps
   - **records** the ride holds, with what they beat (see [Records](figures.md#records))
+
+- **export** writes every ride matching the same filters and `--sort` as `list` (no paging) as
+  CSV: to `-o FILE` (refusing to overwrite it without `--force`) or to standard output, then
+  says how many it wrote. The columns and format are in
+  [Exporting to a spreadsheet](browser-app.md#exporting-to-a-spreadsheet).
 
 [Training figures](figures.md#training-figures) explains how these are worked out.
 

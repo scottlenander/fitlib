@@ -6,12 +6,16 @@ the command line.
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+import io
+from collections.abc import Iterable
+from dataclasses import dataclass
+from datetime import UTC, date, datetime
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query, Response
 
-from fitlib.api.deps import StoresDep
+from fitlib.api.deps import ConfigDep, StoresDep
+from fitlib.api.schemas.export import CSV_RESPONSE, ExportSelection
 from fitlib.api.schemas.rides import (
     BulkDelete,
     BulkMetaPatch,
@@ -30,8 +34,9 @@ from fitlib.api.schemas.rides import (
     ride_map,
 )
 from fitlib.metadata import KEEP, MetaEdit, normalize_tags
-from fitlib.models import Filters, SortKey, Source
-from fitlib.services import rides
+from fitlib.models import Filters, SortKey, Source, Units
+from fitlib.services import export, rides
+from fitlib.services.context import RideView
 from fitlib.services.rides import STREAM_FIELDS
 
 router = APIRouter(prefix="/rides", tags=["rides"])
@@ -53,9 +58,24 @@ def _utc(moment: datetime | None) -> datetime | None:
     return moment.replace(tzinfo=UTC)
 
 
-@router.get("")
-def list_rides(
-    stores: StoresDep,
+@dataclass(frozen=True)
+class RideQuery:
+    """Which rides a list or an export covers, and in what order.
+
+    Attributes:
+        filters: What the rides must match.
+        world: Only Zwift rides in this world (by short name).
+        sort: What to sort by.
+        desc: Largest or newest first.
+    """
+
+    filters: Filters
+    world: str | None
+    sort: SortKey
+    desc: bool
+
+
+def ride_query(
     q: Annotated[
         str | None, Query(description="Words in name, notes, tags, bike or device.")
     ] = None,
@@ -78,13 +98,12 @@ def list_rides(
     ] = None,
     sort: SortKey = SortKey.START,
     desc: bool = True,
-    offset: Annotated[int, Query(ge=0)] = 0,
-    limit: Annotated[int, Query(ge=1, le=MAX_PAGE)] = 50,
-) -> RidePage:
-    """List rides matching every filter given, a page at a time.
+) -> RideQuery:
+    """Read the library's filters and sort from the query string.
+
+    Shared by the list and the export, so both cover the same rides.
 
     Args:
-        stores: The library's stores.
         q: Words to search for.
         since: Earliest start.
         until: Latest start (exclusive).
@@ -101,15 +120,9 @@ def list_rides(
         world: Only Zwift rides in this world (by short name).
         sort: What to sort by.
         desc: Largest or newest first.
-        offset: Matching rides to skip.
-        limit: Most rides to return.
 
     Returns:
-        The page of rides, with the total that match.
-
-    Raises:
-        UnknownWorld: ``world`` isn't a Zwift world (a 422).
-        WorldNeedsZwift: ``world`` with a source other than Zwift (a 422).
+        The filters and sort.
     """
     filters = Filters(
         text=q,
@@ -126,13 +139,107 @@ def list_rides(
         min_rpe=min_rpe,
         max_rpe=max_rpe,
     )
-    found = rides.list_rides(stores, filters, world, sort, desc, offset, limit)
+    return RideQuery(filters=filters, world=world, sort=sort, desc=desc)
+
+
+RideQueryDep = Annotated[RideQuery, Depends(ride_query)]
+
+
+@router.get("")
+def list_rides(
+    stores: StoresDep,
+    query: RideQueryDep,
+    offset: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=MAX_PAGE)] = 50,
+) -> RidePage:
+    """List rides matching every filter given, a page at a time.
+
+    Args:
+        stores: The library's stores.
+        query: The filters and sort, from the query string (see ``ride_query``).
+        offset: Matching rides to skip.
+        limit: Most rides to return.
+
+    Returns:
+        The page of rides, with the total that match.
+
+    Raises:
+        UnknownWorld: ``world`` isn't a Zwift world (a 422).
+        WorldNeedsZwift: ``world`` with a source other than Zwift (a 422).
+    """
+    found = rides.list_rides(
+        stores, query.filters, query.world, query.sort, query.desc, offset, limit
+    )
     return RidePage(
         items=[ride_item(view) for view in found.views],
         total=found.page.total,
         offset=found.page.offset,
         limit=found.page.limit,
     )
+
+
+def _csv(views: Iterable[RideView], units: Units) -> Response:
+    """Answer with rides as a CSV file to download.
+
+    Args:
+        views: The rides.
+        units: The units for distances, speeds and heights.
+
+    Returns:
+        The file, named for today.
+    """
+    out = io.StringIO(newline="")
+    export.write_csv(export.export_rows(views, units), out)
+    name = f"fitlib-rides-{date.today():%Y-%m-%d}.csv"
+    return Response(
+        out.getvalue().encode("utf-8"),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{name}"'},
+    )
+
+
+@router.get("/export", response_class=Response, responses=CSV_RESPONSE)
+def export_rides(
+    stores: StoresDep, config: ConfigDep, query: RideQueryDep, units: Units | None = None
+) -> Response:
+    """Export every ride matching the filters as CSV, in the list's order.
+
+    Takes the same filters and sort as the list, without paging.
+
+    Args:
+        stores: The library's stores.
+        config: The app's config, for the default units.
+        query: The filters and sort, from the query string (see ``ride_query``).
+        units: ``imperial`` or ``metric``; the config's if left out.
+
+    Returns:
+        The CSV file.
+
+    Raises:
+        UnknownWorld: ``world`` isn't a Zwift world (a 422).
+        WorldNeedsZwift: ``world`` with a source other than Zwift (a 422).
+    """
+    views = list(export.rides_to_export(stores, query.filters, query.world, query.sort, query.desc))
+    return _csv(views, units or config.units)
+
+
+@router.post("/export", response_class=Response, responses=CSV_RESPONSE)
+def export_selected(stores: StoresDep, config: ConfigDep, body: ExportSelection) -> Response:
+    """Export rides picked in the library as CSV, in the order given.
+
+    Args:
+        stores: The library's stores.
+        config: The app's config, for the default units.
+        body: The rides and the units.
+
+    Returns:
+        The CSV file.
+
+    Raises:
+        MissingRides: Some rides aren't in the library (a 404 listing them).
+    """
+    views = export.selected_rides(stores, body.ids)
+    return _csv(views, body.units or config.units)
 
 
 @router.get("/{ref}")

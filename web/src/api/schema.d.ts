@@ -519,22 +519,7 @@ export interface paths {
      *
      *     Args:
      *         stores: The library's stores.
-     *         q: Words to search for.
-     *         since: Earliest start.
-     *         until: Latest start (exclusive).
-     *         source: Only rides from this source.
-     *         indoor: Only indoor (true) or outdoor (false) rides.
-     *         min_duration_s: Shortest moving time.
-     *         max_duration_s: Longest moving time.
-     *         has_power: Only rides with (or without) power.
-     *         tag: Tags every ride must have.
-     *         bike_id: Only rides on this bike.
-     *         has_bike: Only rides with (or without) a bike.
-     *         min_rpe: Lowest perceived effort.
-     *         max_rpe: Highest perceived effort.
-     *         world: Only Zwift rides in this world (by short name).
-     *         sort: What to sort by.
-     *         desc: Largest or newest first.
+     *         query: The filters and sort, from the query string (see ``ride_query``).
      *         offset: Matching rides to skip.
      *         limit: Most rides to return.
      *
@@ -613,6 +598,56 @@ export interface paths {
      *         InvalidTag: A tag is empty, too long or has a comma (a 422).
      */
     post: operations['update_many_api_rides_bulk_meta_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/rides/export': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Export Rides
+     * @description Export every ride matching the filters as CSV, in the list's order.
+     *
+     *     Takes the same filters and sort as the list, without paging.
+     *
+     *     Args:
+     *         stores: The library's stores.
+     *         config: The app's config, for the default units.
+     *         query: The filters and sort, from the query string (see ``ride_query``).
+     *         units: ``imperial`` or ``metric``; the config's if left out.
+     *
+     *     Returns:
+     *         The CSV file.
+     *
+     *     Raises:
+     *         UnknownWorld: ``world`` isn't a Zwift world (a 422).
+     *         WorldNeedsZwift: ``world`` with a source other than Zwift (a 422).
+     */
+    get: operations['export_rides_api_rides_export_get']
+    put?: never
+    /**
+     * Export Selected
+     * @description Export rides picked in the library as CSV, in the order given.
+     *
+     *     Args:
+     *         stores: The library's stores.
+     *         config: The app's config, for the default units.
+     *         body: The rides and the units.
+     *
+     *     Returns:
+     *         The CSV file.
+     *
+     *     Raises:
+     *         MissingRides: Some rides aren't in the library (a 404 listing them).
+     */
+    post: operations['export_selected_api_rides_export_post']
     delete?: never
     options?: never
     head?: never
@@ -1724,6 +1759,19 @@ export interface components {
       np: number
       /** Ride Id */
       ride_id: string
+    }
+    /**
+     * ExportSelection
+     * @description Rides picked in the library, to export.
+     *
+     *     Attributes:
+     *         ids: The rides, by id or unique prefix, in the order to export them.
+     *         units: The units for distances, speeds and heights; the config's if left out.
+     */
+    ExportSelection: {
+      /** Ids */
+      ids: string[]
+      units?: components['schemas']['Units'] | null
     }
     /**
      * FileOutcome
@@ -3607,6 +3655,8 @@ export interface operations {
   list_rides_api_rides_get: {
     parameters: {
       query?: {
+        offset?: number
+        limit?: number
         /** @description Words in name, notes, tags, bike or device. */
         q?: string | null
         /** @description Starting at or after; UTC if no zone. */
@@ -3630,8 +3680,6 @@ export interface operations {
         world?: string | null
         sort?: components['schemas']['SortKey']
         desc?: boolean
-        offset?: number
-        limit?: number
       }
       header?: never
       path?: never
@@ -3712,6 +3760,93 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['BulkMetaResult']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  export_rides_api_rides_export_get: {
+    parameters: {
+      query?: {
+        units?: components['schemas']['Units'] | null
+        /** @description Words in name, notes, tags, bike or device. */
+        q?: string | null
+        /** @description Starting at or after; UTC if no zone. */
+        since?: string | null
+        /** @description Starting before; UTC if no zone. */
+        until?: string | null
+        source?: components['schemas']['Source'] | null
+        indoor?: boolean | null
+        /** @description Moving time at least. */
+        min_duration_s?: number | null
+        /** @description Moving time at most. */
+        max_duration_s?: number | null
+        has_power?: boolean | null
+        /** @description Rides having every one of these tags. */
+        tag?: string[]
+        bike_id?: string | null
+        has_bike?: boolean | null
+        min_rpe?: number | null
+        max_rpe?: number | null
+        /** @description Zwift rides in this world, e.g. watopia. */
+        world?: string | null
+        sort?: components['schemas']['SortKey']
+        desc?: boolean
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The rides as CSV: UTF-8 with a byte-order mark, a header row, then one row per ride. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'text/csv': string
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  export_selected_api_rides_export_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ExportSelection']
+      }
+    }
+    responses: {
+      /** @description The rides as CSV: UTF-8 with a byte-order mark, a header row, then one row per ride. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'text/csv': string
         }
       }
       /** @description Validation Error */

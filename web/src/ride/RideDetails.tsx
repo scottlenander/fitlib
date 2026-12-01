@@ -75,7 +75,7 @@ export function RideDetails({ ride }: { ride: RideDetail }) {
               onDeleted={() => {
                 forgetDeleted([ride.id])
                 const state: DeletedState = { deleted: ride.name }
-                void navigate('/', { state })
+                void navigate('/library', { state })
               }}
             />
           )}

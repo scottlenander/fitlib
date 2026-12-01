@@ -30,7 +30,8 @@ export default tseslint.config(
         {
           patterns: [
             {
-              regex: '^\\.\\./(app|library|ride|compare|trends|map|imports|bikes|settings)(/|$)',
+              regex:
+                '^\\.\\./(app|library|ride|compare|trends|goals|map|imports|bikes|settings)(/|$)',
               message: 'Shared code must not import from a feature folder or app/.',
             },
           ],

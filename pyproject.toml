@@ -167,7 +167,7 @@ name = "Inside services: compare | records <- request-level services <- workers 
 type = "layers"
 containers = ["fitlib.services"]
 layers = [
-    "compare | records",
+    "compare | records | export",
     "rides | bikes | athlete | watching | goals",
     "importing | recompute | deleting | context",
     "errors",

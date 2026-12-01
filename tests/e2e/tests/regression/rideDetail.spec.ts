@@ -153,6 +153,6 @@ test('a ride that does not exist says so', async ({ page }) => {
   await test.step('Not found, with a way back', async () => {
     await expect(ride.notFound).toBeVisible()
     await ride.backToLibrary.click()
-    await expect(page).toHaveURL(/\/$/)
+    await expect(page).toHaveURL(/\/library$/)
   })
 })

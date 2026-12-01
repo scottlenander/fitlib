@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Route, Routes } from 'react-router'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
 import { Layout } from './Layout'
 import { BikesPage } from '../bikes/BikesPage'
 import { ComparePage } from '../compare/ComparePage'
@@ -19,7 +19,8 @@ export function App() {
     <StoppedContext value={() => setStopped(true)}>
       <Routes>
         <Route element={<Layout />}>
-          <Route index element={<LibraryPage />} />
+          <Route index element={<Home />} />
+          <Route path="library" element={<LibraryPage />} />
           <Route path="rides/:id" element={<RidePage />} />
           <Route path="compare" element={<ComparePage />} />
           <Route path="trends" element={<TrendsPage />} />
@@ -31,4 +32,11 @@ export function App() {
       </Routes>
     </StoppedContext>
   )
+}
+
+// Opening the app shows Trends. An older link to the library at "/" (with its search or
+// filters in the address) goes to the library, keeping them.
+function Home() {
+  const { search } = useLocation()
+  return <Navigate to={search ? `/library${search}` : '/trends'} replace />
 }

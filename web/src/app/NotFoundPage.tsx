@@ -7,7 +7,7 @@ export function NotFoundPage() {
     <>
       <h1>Page not found</h1>
       <p>
-        There's nothing at this address. <Link to="/">Back to the library</Link>
+        There's nothing at this address. <Link to="/library">Back to the library</Link>
       </p>
     </>
   )

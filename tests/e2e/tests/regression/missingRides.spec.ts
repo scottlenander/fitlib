@@ -12,7 +12,7 @@ const GONE = { id: '00000000-0000-4000-8000-0000000000aa', name: 'A ride deleted
 
 // Puts rides in the library's selection, as if ticked earlier in this tab.
 async function selectStored(page: Page, picked: { id: string; name: string }[]) {
-  await page.goto('/')
+  await page.goto('/library')
   await page.evaluate(
     (value) => sessionStorage.setItem('fitlib.selection', value),
     JSON.stringify(picked),

@@ -31,28 +31,43 @@ export function shouldRetry(failures: number, error: unknown): boolean {
   return failures < 3
 }
 
+// The error a failed response describes: its detail as the message, and any missing rides.
+async function failure(response: Response): Promise<ApiError> {
+  let message = response.statusText
+  let missing: string[] = []
+  try {
+    const body = (await response.json()) as { detail?: unknown; missing?: unknown }
+    if (Array.isArray(body.missing))
+      missing = body.missing.filter((m): m is string => typeof m === 'string')
+    if (typeof body.detail === 'string') message = body.detail
+    // Validation errors: a list of problems, each with a message.
+    else if (Array.isArray(body.detail))
+      message = body.detail
+        .map((d: { msg?: string }) => (d.msg ?? '').replace(/^Value error, /, ''))
+        .join('; ')
+  } catch {
+    // Not JSON: keep the status text.
+  }
+  return new ApiError(response.status, message, missing)
+}
+
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, init)
-  if (!response.ok) {
-    let message = response.statusText
-    let missing: string[] = []
-    try {
-      const body = (await response.json()) as { detail?: unknown; missing?: unknown }
-      if (Array.isArray(body.missing))
-        missing = body.missing.filter((m): m is string => typeof m === 'string')
-      if (typeof body.detail === 'string') message = body.detail
-      // Validation errors: a list of problems, each with a message.
-      else if (Array.isArray(body.detail))
-        message = body.detail
-          .map((d: { msg?: string }) => (d.msg ?? '').replace(/^Value error, /, ''))
-          .join('; ')
-    } catch {
-      // Not JSON: keep the status text.
-    }
-    throw new ApiError(response.status, message, missing)
-  }
+  if (!response.ok) throw await failure(response)
   if (response.status === 204) return undefined as T
   return (await response.json()) as T
+}
+
+// A file the API answers with, and the name it suggests for it.
+export async function requestFile(
+  path: string,
+  init?: RequestInit,
+): Promise<{ blob: Blob; name: string }> {
+  const response = await fetch(path, init)
+  if (!response.ok) throw await failure(response)
+  const disposition = response.headers.get('Content-Disposition') ?? ''
+  const name = /filename="([^"]+)"/.exec(disposition)?.[1] ?? 'download'
+  return { blob: await response.blob(), name }
 }
 
 export const json = (method: string, body: unknown): RequestInit => ({

@@ -16,6 +16,8 @@ are at [`/docs`](http://localhost:8000/docs) while it runs.
 | `GET /api/health` | Status, version, ride count, how many rides have older figures, the background recompute's progress (`recompute`: `total`, `done`), `build` (which code the server runs) and `can_quit` |
 | `POST /api/app/quit` | Stops the server once it has answered (202). Only with `fitlib serve --allow-quit` |
 | `GET /api/rides` | The library: `q` text search, `since`/`until`, `source`, `indoor`, `min_duration_s`/`max_duration_s`, `has_power`, `tag` (repeat for all of several), `bike_id`, `has_bike`, `min_rpe`/`max_rpe`, `world` (Zwift rides in one world), `sort`, `desc`, `offset`, `limit` (≤ 200). Each ride says where its time zone came from (`time_zone_source`) and, for Zwift rides, its `zwift_world` |
+| `GET /api/rides/export` | Every ride matching the list's filters and sort (no paging) as CSV (`text/csv`, an attachment named `fitlib-rides-YYYY-MM-DD.csv`); `units=imperial\|metric`, the config's by default |
+| `POST /api/rides/export` | `{"ids": [...], "units": "metric"}` (1–500 rides, by id or prefix): those rides as CSV, in the order given; 404 listing any that aren't in the library |
 | `GET /api/zwift-worlds` | The Zwift worlds the `world` filter takes (`slug`, `name`) |
 | `GET /api/rides/{id}` | One ride (id or 4+ character prefix): summary, training figures, zones, power/HR curves, laps, location box, metadata |
 | `GET /api/rides/{id}/similar` | `kind=route` (default): rides covering ≥ 30 % of this ride's route, with `overlap` each way and `same_route`; `kind=effort`: the closest efforts with `similarity` (0–100). `limit` ≤ 50. `has_route` says whether the ride has positions |

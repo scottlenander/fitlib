@@ -12,12 +12,37 @@ The server listens on this computer only (127.0.0.1) and has no login, so don't 
 [Security](data-and-security.md#security-on-this-computer)). Without a build of `web/` it
 shows a page saying how to build one.
 
-## Library (`/`)
+## Trends (`/trends`)
+
+The page the app opens on (`/` leads here).
+
+- **Goals** (when any are set), above everything else and not tied to the range: each goal's
+  amount this week or month against its target, with a bar, a mark for each of its last 12
+  weeks or months (filled: met), and its streak. See [Goals](figures.md#goals).
+- A range (6 weeks, 3 months, 6 months, 1 year, all, or From/To dates) and weeks or months,
+  kept in the URL.
+- Summary figures: fitness, fatigue and form on the last day, TSS in the range, set and
+  estimated FTP.
+- **Fitness and fatigue** over daily TSS, with form below.
+- **Volume** bars: time, distance, climbing, TSS or rides.
+- **FTP**, set and estimated.
+- **Efficiency:** a dot per ride (outdoor and indoor) with its 28-day average; a dot opens its
+  ride.
+- **Best efforts,** power or heart rate, against the past year (by default), all time or the
+  period before.
+- Each chart's numbers are under **Show table**. [Trends](figures.md#trends) explains how each
+  is worked out.
+
+## Library (`/library`)
+
+Older links to the library at `/` with a search or filters in them still open it.
 
 - **Search** by name, notes, tags, bike or device, and **filter** by source, indoor or outdoor,
   power, dates, minimum riding time, tag, bike, effort and Zwift world. Columns sort, and
   results come in pages. All of it is kept in the URL, so reloads, the back button and links
   keep the view.
+- **Export CSV** (beside the count) downloads every ride matching the search and filters, not
+  just the page shown, in the list's order (see [Exporting](#exporting-to-a-spreadsheet)).
 - TSS from heart rate (rides without power) is marked `HR`, and TSS from an estimated FTP or
   threshold heart rate `*` (see [Training figures](figures.md#training-figures)).
 - **Selecting rides:** tick rides from any page or filter, or every ride on a page with the
@@ -27,9 +52,21 @@ shows a page saying how to build one.
     each ride has them, and tags are added or taken off without touching a ride's other tags.
     Name and notes are edited on the ride's page.
   - **Delete**, after a confirmation.
+  - **Export** downloads just those rides as CSV, in the order picked.
 
   Selected rides deleted elsewhere since (another tab, the command line) are unselected when
   an edit or delete finds them gone, with nothing changed.
+
+### Exporting to a spreadsheet
+
+The CSV has one row per ride: date and start time on your clock and in UTC, name, source,
+Zwift world, indoor or outdoor, device, moving and elapsed time (`h:mm:ss`), distance,
+climbing and speeds in your units (named in each header, e.g. "Distance (mi)"), power, NP, IF,
+TSS and where it came from, the FTP used, W/kg, work, VI, heart rate, cadence, decoupling,
+bike, tags, effort, notes, the ride id and its file. Cells are plain numbers, missing values
+are empty, and the file is UTF-8 with a byte-order mark so Excel shows accents. Text you typed
+that starts like a formula (`=`, `+`, `-`, `@`) gets a leading `'`, so a spreadsheet never
+runs it.
 
 ## Ride (`/rides/<id>`)
 
@@ -67,25 +104,6 @@ shows a page saying how to build one.
   ride with a route (real places, or one Zwift world) share it, and the others are listed.
 - A link naming rides deleted since leaves them out (the link is rewritten, and the page says
   how many).
-
-## Trends (`/trends`)
-
-- **Goals** (when any are set), above everything else and not tied to the range: each goal's
-  amount this week or month against its target, with a bar, a mark for each of its last 12
-  weeks or months (filled: met), and its streak. See [Goals](figures.md#goals).
-- A range (6 weeks, 3 months, 6 months, 1 year, all, or From/To dates) and weeks or months,
-  kept in the URL.
-- Summary figures: fitness, fatigue and form on the last day, TSS in the range, set and
-  estimated FTP.
-- **Fitness and fatigue** over daily TSS, with form below.
-- **Volume** bars: time, distance, climbing, TSS or rides.
-- **FTP**, set and estimated.
-- **Efficiency:** a dot per ride (outdoor and indoor) with its 28-day average; a dot opens its
-  ride.
-- **Best efforts,** power or heart rate, against the past year (by default), all time or the
-  period before.
-- Each chart's numbers are under **Show table**. [Trends](figures.md#trends) explains how each
-  is worked out.
 
 ## Import (`/import`)
 

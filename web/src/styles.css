@@ -882,3 +882,11 @@ div.notice {
 .goal-history li.met {
   background: var(--accent);
 }
+
+/* The library's ride count, with the Export CSV link beside it. */
+.ride-count-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1rem;
+}

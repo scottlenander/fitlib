@@ -47,7 +47,7 @@ export function NewRidesNotice() {
           {fresh.length === 1 && fresh[0]!.ride_id ? (
             <Link to={`/rides/${fresh[0]!.ride_id}`}>Open it</Link>
           ) : (
-            <Link to="/">Open the library</Link>
+            <Link to="/library">Open the library</Link>
           )}{' '}
           <button type="button" onClick={() => setSeen(current)}>
             Dismiss
