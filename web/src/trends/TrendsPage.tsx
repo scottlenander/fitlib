@@ -9,6 +9,7 @@ import {
   useVolume,
 } from '../api/trends'
 import { usePageTitle } from '../app/usePageTitle'
+import { GoalsSection } from '../goals/GoalsSection'
 import { ShowTable } from '../shared/ShowTable'
 import { Stats } from '../shared/Stats'
 import * as f from '../shared/format'
@@ -88,6 +89,7 @@ function Trends({ state, range, first, onChange }: TrendsProps) {
 
   return (
     <>
+      <GoalsSection />
       <p className="hint" data-testid="trends-range">
         {f.day(range.since)} to {f.day(range.until)}. Fitness, fatigue, form and FTP are as on{' '}
         {f.day(range.until)}.

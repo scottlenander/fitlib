@@ -58,6 +58,7 @@ export function useSetTimeZone() {
         'similar',
         'compare',
         'trends',
+        'goals',
         'route-progress',
         'records',
       ),

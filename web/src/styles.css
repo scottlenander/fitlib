@@ -821,3 +821,45 @@ div.notice {
   padding-left: 1.25rem;
   line-height: 1.6;
 }
+
+/* Goals on Trends: a bar for this period, then a mark per past period (filled: met). */
+.goals {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.goals li[data-testid='goal'] p {
+  margin: 0.25rem 0;
+}
+
+.goals progress {
+  width: 100%;
+  max-width: 32rem;
+  height: 0.75rem;
+  accent-color: var(--accent);
+}
+
+.goal-met {
+  color: var(--muted);
+}
+
+.goal-history {
+  list-style: none;
+  padding: 0;
+  margin: 0.25rem 0;
+  display: flex;
+  gap: 4px;
+}
+
+.goal-history li {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 2px solid var(--accent);
+}
+
+.goal-history li.met {
+  background: var(--accent);
+}
