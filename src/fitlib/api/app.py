@@ -21,6 +21,7 @@ from fitlib.api.routers import (
     e2e,
     health,
     imports,
+    records,
     rides,
     settings,
     tags,
@@ -116,6 +117,7 @@ def create_app(
     api = APIRouter(prefix="/api")
     api.include_router(health.router)
     api.include_router(rides.router)
+    api.include_router(records.router)
     api.include_router(compare.router)
     api.include_router(tags.router)
     api.include_router(bikes.router)
