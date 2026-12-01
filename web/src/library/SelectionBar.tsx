@@ -5,19 +5,23 @@ import { rideCount } from './bulkEdit'
 import { MAX_RIDES, MIN_RIDES, compareUrl } from '../compare/compare'
 import { MAX_SELECTED, type Picked } from './selection'
 
-// What's selected (from any page of the library): compare 2 to 4 rides, or edit them.
+// What's selected (from any page of the library): compare 2 to 4 rides, or edit, delete or
+// export them.
 type BarProps = {
   picked: Picked[]
   editing: boolean
   onEdit: () => void
   onDelete: () => void
+  onExport: () => void
+  exporting: boolean
   onClear: () => void
 }
 
-export function SelectionBar({ picked, editing, onEdit, onDelete, onClear }: BarProps) {
+export function SelectionBar(props: BarProps) {
+  const { picked, editing, onEdit, onDelete, onExport, exporting, onClear } = props
   const navigate = useNavigate()
   const count = picked.length
-  let status = `Tick ${MIN_RIDES} to ${MAX_RIDES} rides to compare them, or any number to edit or delete them together.`
+  let status = `Tick ${MIN_RIDES} to ${MAX_RIDES} rides to compare them, or any number to edit, delete or export them together.`
   if (count >= MAX_SELECTED) status = `${MAX_SELECTED} rides is the most you can select at once.`
   else if (count > MAX_RIDES)
     status = `${count} rides selected. Compare takes ${MIN_RIDES} to ${MAX_RIDES}.`
@@ -41,6 +45,9 @@ export function SelectionBar({ picked, editing, onEdit, onDelete, onClear }: Bar
           </button>
           <button type="button" onClick={onDelete}>
             Delete {rideCount(count)}
+          </button>
+          <button type="button" disabled={exporting} onClick={onExport}>
+            Export {rideCount(count)}
           </button>
           <button type="button" onClick={onClear}>
             Clear selection
