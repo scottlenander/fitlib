@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import replace
 from datetime import UTC, datetime
@@ -271,16 +272,18 @@ class _Rides(_Base):
             end: Latest ride start (inclusive).
 
         Returns:
-            One entry per duration any ride in the window has, shortest first. Ties go to the
-            earliest ride.
+            One entry per duration any ride in the window has, shortest first, with how many
+            rides have it. Ties go to the earliest ride.
         """
         best: dict[int, CurveBest] = {}
+        counts: Counter[int] = Counter()
         for ride in self.rides_starting_between(start, end):  # oldest first, so ties keep it
             curve = ride.summary.power_curve if kind == "power" else ride.summary.hr_curve
             for duration, value in curve:
+                counts[duration] += 1
                 if duration not in best or value > best[duration].value:
-                    best[duration] = CurveBest(duration, value, ride.id, ride.summary.start)
-        return [best[d] for d in sorted(best)]
+                    best[duration] = CurveBest(duration, value, ride.id, ride.summary.start, 0)
+        return [replace(best[d], rides=counts[d]) for d in sorted(best)]
 
     def add_ride(self, ride: Ride, route: Route = frozenset()) -> None:
         """Store a new ride, all or nothing.

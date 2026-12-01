@@ -624,21 +624,23 @@ class _Rides(_Base):
             end: Latest ride start (inclusive).
 
         Returns:
-            One entry per duration any ride in the window has, shortest first. Ties go to the
-            earliest ride.
+            One entry per duration any ride in the window has, shortest first, with how many
+            rides have it. Ties go to the earliest ride.
         """
         with self._lock:
             rows = self._db.execute(
-                "SELECT duration_s, value, ride_id, start_ts FROM ("
+                "SELECT duration_s, value, ride_id, start_ts, rides FROM ("
                 " SELECT c.duration_s, c.value, c.ride_id, r.start_ts, ROW_NUMBER() OVER ("
-                "  PARTITION BY c.duration_s ORDER BY c.value DESC, r.start_ts, r.id) AS n"
+                "  PARTITION BY c.duration_s ORDER BY c.value DESC, r.start_ts, r.id) AS n,"
+                " COUNT(*) OVER (PARTITION BY c.duration_s) AS rides"
                 " FROM ride_curves c JOIN rides r ON r.id = c.ride_id"
                 " WHERE c.kind = ? AND r.start_ts BETWEEN ? AND ?"
                 ") WHERE n = 1 ORDER BY duration_s",
                 (kind, _ts(start), _ts(end)),
             ).fetchall()
         return [
-            CurveBest(r["duration_s"], r["value"], r["ride_id"], _dt(r["start_ts"])) for r in rows
+            CurveBest(r["duration_s"], r["value"], r["ride_id"], _dt(r["start_ts"]), r["rides"])
+            for r in rows
         ]
 
     def tag_counts(self) -> list[tuple[str, int]]:

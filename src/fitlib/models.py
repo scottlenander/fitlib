@@ -460,12 +460,14 @@ class CurveBest:
         value: The best average power or heart rate over it.
         ride_id: The ride with that best (the earliest, if several tie).
         start: That ride's start (UTC).
+        rides: How many rides in the period have this duration.
     """
 
     duration_s: int
     value: float
     ride_id: str
     start: datetime
+    rides: int
 
 
 class SortKey(StrEnum):
