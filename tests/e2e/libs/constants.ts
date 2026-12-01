@@ -104,6 +104,7 @@ export const RIDES = {
     // The other specs only read figures the bike doesn't change.
     changes: true,
     usedBy: [
+      'regression/export.spec.ts',
       'regression/maps.spec.ts',
       'regression/similarRides.spec.ts',
       'regression/bikes.spec.ts',
@@ -118,6 +119,7 @@ export const RIDES = {
     date: '2025-08-23',
     changes: false,
     usedBy: [
+      'regression/export.spec.ts',
       'regression/phoneWidth.spec.ts',
       'regression/compare.spec.ts',
       'regression/similarRides.spec.ts',
@@ -140,6 +142,7 @@ export const RIDES = {
     date: '2025-08-24',
     changes: false,
     usedBy: [
+      'regression/export.spec.ts',
       'regression/phoneWidth.spec.ts',
       'regression/compare.spec.ts',
       'regression/similarRides.spec.ts',
