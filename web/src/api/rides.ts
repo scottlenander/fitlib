@@ -105,6 +105,7 @@ export function useDeleteRides() {
         'bikes',
         'trends',
         'route-progress',
+        'records',
         'similar',
         'compare',
         'watch',

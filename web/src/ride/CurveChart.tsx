@@ -1,18 +1,22 @@
 import { useMemo } from 'react'
+import type { RecordOut } from '../api/records'
 import type { CurvePoint } from '../api/rides'
 import * as f from '../shared/format'
+import { recordMark } from '../shared/records'
 import { EChart, type ChartOption } from '../charts/EChart'
 
 // Durations shown in the best-efforts table, as in `fitlib show`.
 const SHOWN = [5, 60, 300, 1200, 3600]
 
-type Props = { power: CurvePoint[]; hr: CurvePoint[] }
+type Props = { power: CurvePoint[]; hr: CurvePoint[]; records?: RecordOut[] }
 
-// Best average power and heart rate over each duration: a chart and a table of key ones.
-export function BestEfforts({ power, hr }: Props) {
+// Best average power and heart rate over each duration: a chart and a table of key ones,
+// marking the power records the ride holds.
+export function BestEfforts({ power, hr, records = [] }: Props) {
   const option = useMemo(() => curveOption(power, hr), [power, hr])
   const at = (curve: CurvePoint[], seconds: number) =>
     curve.find((p) => p.duration_s === seconds)?.value
+  const record = (seconds: number) => records.find((r) => r.duration_s === seconds)
   const rows = SHOWN.filter((s) => at(power, s) !== undefined || at(hr, s) !== undefined)
   return (
     <>
@@ -35,6 +39,7 @@ export function BestEfforts({ power, hr }: Props) {
             <th scope="col" className="num">
               Heart rate
             </th>
+            {records.length > 0 && <th scope="col">Record</th>}
           </tr>
         </thead>
         <tbody>
@@ -43,6 +48,7 @@ export function BestEfforts({ power, hr }: Props) {
               <th scope="row">{f.shortDuration(seconds)}</th>
               {power.length > 0 && <td className="num">{f.watts(at(power, seconds))}</td>}
               <td className="num">{f.bpm(at(hr, seconds))}</td>
+              {records.length > 0 && <td>{record(seconds) ? recordMark(record(seconds)!) : ''}</td>}
             </tr>
           ))}
         </tbody>

@@ -1,9 +1,11 @@
 import { lazy, Suspense, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { ApiError } from '../api/client'
+import { useRideRecords } from '../api/records'
 import { useRide, type RideDetail } from '../api/rides'
 import { useSettings } from '../api/settings'
 import { RideDetails } from './RideDetails'
+import { RideRecords } from './RideRecords'
 import { RideMapSection } from '../map/RideMapSection'
 import { RouteProgress } from './RouteProgress'
 import { ScrollBox } from '../shared/ScrollBox'
@@ -45,6 +47,7 @@ export function RidePage() {
 
 function Ride({ ride }: { ride: RideDetail }) {
   const { units } = useUnits()
+  const records = useRideRecords(ride.id).data?.items ?? []
   const t = ride.training
   const where = ride.indoor ? 'Indoor' : 'Outdoor'
 
@@ -124,6 +127,8 @@ function Ride({ ride }: { ride: RideDetail }) {
         <Stats stats={summary} testId="summary-stats" />
       </section>
 
+      <RideRecords ride={ride} records={records} />
+
       {training.length > 0 && (
         <section aria-labelledby="training-heading">
           <h2 id="training-heading">Training</h2>
@@ -147,7 +152,11 @@ function Ride({ ride }: { ride: RideDetail }) {
         <section aria-labelledby="efforts-heading">
           <h2 id="efforts-heading">Best efforts</h2>
           <Suspense fallback={<p>Loading chart…</p>}>
-            <BestEfforts power={ride.power_curve} hr={ride.hr_curve} />
+            <BestEfforts
+              power={ride.power_curve}
+              hr={ride.hr_curve}
+              records={records.filter((r) => r.kind === 'power')}
+            />
           </Suspense>
         </section>
       )}

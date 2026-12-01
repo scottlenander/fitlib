@@ -23,7 +23,7 @@ export function useImport() {
     // New rides change every list.
     onSuccess: () =>
       Promise.all(
-        ['rides', 'trends', 'route-progress'].map((key) =>
+        ['rides', 'trends', 'route-progress', 'records'].map((key) =>
           client.invalidateQueries({ queryKey: [key] }),
         ),
       ),
