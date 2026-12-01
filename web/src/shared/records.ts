@@ -54,3 +54,8 @@ export function newBestsText(rides: RideNewRecords[]): string | null {
   const items = rides[0]!.items
   return `New best${items.length > 1 ? 's' : ''}: ${items.map(recordShort).join(', ')}.`
 }
+
+// "5 min power 312 W, longest ride 50.0 mi": one ride's new bests with their values.
+export function bestsList(items: RecordOut[], units: f.Units): string {
+  return items.map((r) => `${recordShort(r)} ${recordValue(r.kind, r.value, units)}`).join(', ')
+}

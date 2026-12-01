@@ -2,6 +2,7 @@
 import { describe, expect, test } from 'vitest'
 import type { RecordOut, RecordRide, RideNewRecords } from '../api/records'
 import {
+  bestsList,
   newBestsText,
   recordDetail,
   recordMark,
@@ -96,4 +97,9 @@ describe('newBestsText', () => {
   test('several rides', () => {
     expect(newBestsText([ride([record()]), ride([record()])])).toBe('New bests in 2 rides.')
   })
+})
+
+test('a ride’s new bests with their values', () => {
+  const items = [record(), record({ kind: 'distance', duration_s: null, value: 80_000 })]
+  expect(bestsList(items, 'metric')).toBe('5 min power 312 W, longest ride 80.0 km')
 })
