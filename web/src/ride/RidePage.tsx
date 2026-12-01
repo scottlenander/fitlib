@@ -37,7 +37,7 @@ export function RidePage() {
         <h1>{notFound ? 'Ride not found' : "Couldn't load this ride"}</h1>
         <p role="alert">{ride.error.message}</p>
         <p>
-          <Link to="/">Back to the library</Link>
+          <Link to="/library">Back to the library</Link>
         </p>
       </>
     )

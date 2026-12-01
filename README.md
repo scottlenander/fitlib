@@ -48,15 +48,15 @@ uv run fitlib list             # the library, newest first
 uv run fitlib --help           # every command
 ```
 
-Then open the app: the library lists your rides, and each ride's page has its figures, charts,
-map and similar rides.
+Then open the app: it starts on Trends (with your goals), the library lists your rides, and each
+ride's page has its figures, charts, map and similar rides.
 
 ## Documentation
 
 | Guide | What's in it |
 |---|---|
 | [Desktop app (macOS)](docs/desktop-app.md) | Installing `Fitlib.app`, what a click does, quitting, logs |
-| [The browser app](docs/browser-app.md) | Every page: library, ride, compare, trends, import, bikes, settings |
+| [The browser app](docs/browser-app.md) | Every page: trends, library, ride, compare, import, bikes, settings |
 | [The command line](docs/command-line.md) | Every command, grouped by task |
 | [How figures are worked out](docs/figures.md) | Training figures, trends, dates and time zones, Zwift worlds |
 | [Configuration and watched folders](docs/configuration.md) | The config file, units, importing new rides on their own |

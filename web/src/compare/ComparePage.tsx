@@ -80,7 +80,8 @@ export function ComparePage() {
           {ids.length > MAX_RIDES
             ? `You can compare up to ${MAX_RIDES} rides at once. `
             : `Pick at least ${MIN_RIDES} rides to compare: `}
-          tick them in the <Link to="/">library</Link>, or use Compare under a ride's Similar rides.
+          tick them in the <Link to="/library">library</Link>, or use Compare under a ride's Similar
+          rides.
         </p>
       </>
     )

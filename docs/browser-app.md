@@ -12,7 +12,30 @@ The server listens on this computer only (127.0.0.1) and has no login, so don't 
 [Security](data-and-security.md#security-on-this-computer)). Without a build of `web/` it
 shows a page saying how to build one.
 
-## Library (`/`)
+## Trends (`/trends`)
+
+The page the app opens on (`/` leads here).
+
+- **Goals** (when any are set), above everything else and not tied to the range: each goal's
+  amount this week or month against its target, with a bar, a mark for each of its last 12
+  weeks or months (filled: met), and its streak. See [Goals](figures.md#goals).
+- A range (6 weeks, 3 months, 6 months, 1 year, all, or From/To dates) and weeks or months,
+  kept in the URL.
+- Summary figures: fitness, fatigue and form on the last day, TSS in the range, set and
+  estimated FTP.
+- **Fitness and fatigue** over daily TSS, with form below.
+- **Volume** bars: time, distance, climbing, TSS or rides.
+- **FTP**, set and estimated.
+- **Efficiency:** a dot per ride (outdoor and indoor) with its 28-day average; a dot opens its
+  ride.
+- **Best efforts,** power or heart rate, against the past year (by default), all time or the
+  period before.
+- Each chart's numbers are under **Show table**. [Trends](figures.md#trends) explains how each
+  is worked out.
+
+## Library (`/library`)
+
+Older links to the library at `/` with a search or filters in them still open it.
 
 - **Search** by name, notes, tags, bike or device, and **filter** by source, indoor or outdoor,
   power, dates, minimum riding time, tag, bike, effort and Zwift world. Columns sort, and
@@ -67,25 +90,6 @@ shows a page saying how to build one.
   ride with a route (real places, or one Zwift world) share it, and the others are listed.
 - A link naming rides deleted since leaves them out (the link is rewritten, and the page says
   how many).
-
-## Trends (`/trends`)
-
-- **Goals** (when any are set), above everything else and not tied to the range: each goal's
-  amount this week or month against its target, with a bar, a mark for each of its last 12
-  weeks or months (filled: met), and its streak. See [Goals](figures.md#goals).
-- A range (6 weeks, 3 months, 6 months, 1 year, all, or From/To dates) and weeks or months,
-  kept in the URL.
-- Summary figures: fitness, fatigue and form on the last day, TSS in the range, set and
-  estimated FTP.
-- **Fitness and fatigue** over daily TSS, with form below.
-- **Volume** bars: time, distance, climbing, TSS or rides.
-- **FTP**, set and estimated.
-- **Efficiency:** a dot per ride (outdoor and indoor) with its 28-day average; a dot opens its
-  ride.
-- **Best efforts,** power or heart rate, against the past year (by default), all time or the
-  period before.
-- Each chart's numbers are under **Show table**. [Trends](figures.md#trends) explains how each
-  is worked out.
 
 ## Import (`/import`)
 

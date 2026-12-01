@@ -342,7 +342,8 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
     of the rides with heart rate, opening one; fitness's table with that day's TSS; best power
     against the past year and the period before (with the difference), heart rate, opening the ride
     behind a best and back with choices kept; a preset from the header ending today, kept across a
-    reload; a backwards range refused.
+    reload; a backwards range refused; the app opening on Trends (first in the header, the app's
+    name leading back to it) and an old library link with a search opening the library.
   - *Library*: search and an empty result; each filter and filters combined; sorting both ways;
     paging, kept across a reload; the estimated-TSS mark; the World filter (Watopia finding the
     Zwift ride, shown as "Zwift (Watopia)", London nothing, Garmin clearing the world).

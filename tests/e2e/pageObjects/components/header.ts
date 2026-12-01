@@ -10,6 +10,8 @@ export const THEME_NAME = /^(Light|Dark) mode$/
 
 export class Header {
   readonly root: Locator
+  // The app's name, linking to its first page (Trends).
+  readonly brand: Locator
   readonly nav: Locator
   readonly libraryLink: Locator
   readonly trendsLink: Locator
@@ -28,6 +30,7 @@ export class Header {
 
   constructor(page: Page) {
     this.root = page.getByRole('banner')
+    this.brand = this.root.getByRole('link', { name: 'fitlib', exact: true })
     this.nav = page.getByRole('navigation', { name: 'Main' })
     this.libraryLink = this.nav.getByRole('link', { name: 'Library', exact: true })
     this.trendsLink = this.nav.getByRole('link', { name: 'Trends', exact: true })

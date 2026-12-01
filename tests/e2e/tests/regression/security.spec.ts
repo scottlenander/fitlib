@@ -43,7 +43,7 @@ test('every page works under the content security policy', async ({ page, reques
   const rideId = await new TestData(request).rideId(RIDE.file)
 
   await test.step('The app is served with the policy', async () => {
-    const response = await page.goto('/')
+    const response = await page.goto('/library')
     expect(response?.headers()['content-security-policy']).toContain("script-src 'self'")
     await expect(library.heading).toBeVisible()
   })

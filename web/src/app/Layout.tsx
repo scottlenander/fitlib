@@ -18,10 +18,8 @@ export function Layout() {
           fitlib
         </NavLink>
         <nav aria-label="Main">
-          <NavLink to="/" end>
-            Library
-          </NavLink>
           <NavLink to="/trends">Trends</NavLink>
+          <NavLink to="/library">Library</NavLink>
           <NavLink to="/import">Import</NavLink>
           <NavLink to="/bikes">Bikes</NavLink>
           <NavLink to="/settings">Settings</NavLink>

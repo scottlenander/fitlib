@@ -3,7 +3,7 @@ import { BulkEdit } from './components/bulkEdit'
 import { ConfirmDelete } from './components/confirmDelete'
 import { Header } from './components/header'
 
-// The ride library (/): search, filters, the rides table and paging. Filters, sort and
+// The ride library (/library): search, filters, the rides table and paging. Filters, sort and
 // page live in the URL, so goto() can open any state directly.
 export class LibraryPage {
   readonly page: Page
@@ -94,7 +94,7 @@ export class LibraryPage {
   // Opens the library, optionally with URL parameters: { since: '2025-08-10', limit: '2' }.
   async goto(params: Record<string, string> = {}) {
     const query = new URLSearchParams(params).toString()
-    await this.page.goto(query ? `/?${query}` : '/')
+    await this.page.goto(query ? `/library?${query}` : '/library')
   }
 
   async searchFor(text: string) {
