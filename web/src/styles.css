@@ -815,3 +815,9 @@ div.notice {
     top: 1rem;
   }
 }
+
+/* A ride's records, one per line. */
+.records {
+  padding-left: 1.25rem;
+  line-height: 1.6;
+}

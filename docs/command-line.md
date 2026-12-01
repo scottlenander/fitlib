@@ -22,6 +22,8 @@ uv run fitlib import ~/Documents/Zwift/Activities ~/Downloads/garmin_export.zip
   original is still archived.
 - Rides you deleted are skipped too (listed as "deleted before"); `--include-deleted` brings
   them back.
+- The report ends with **New bests in the library**: the [records](figures.md#records) the new
+  rides hold now (routes are checked only for up to 50 rides).
 - Exit code 1 means some files couldn't be read.
 
 To import new rides on their own while fitlib runs, see
@@ -53,6 +55,7 @@ uv run fitlib tags                          # tags with their ride counts
     power, its TSS from heart rate and the threshold heart rate used
   - time in **power zones** (7 Coggan zones) and **heart-rate zones** (5 zones by % of max HR)
   - **best efforts** (5 s to 60 min) and laps
+  - **records** the ride holds, with what they beat (see [Records](figures.md#records))
 
 [Training figures](figures.md#training-figures) explains how these are worked out.
 

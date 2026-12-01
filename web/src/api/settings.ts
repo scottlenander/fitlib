@@ -51,6 +51,15 @@ export function useSetTimeZone() {
     mutationFn: (timezone: string | null) =>
       request<TimeZoneChange>('/api/settings/timezone', json('PUT', { timezone })),
     onSuccess: () =>
-      invalidate('settings', 'ride', 'rides', 'similar', 'compare', 'trends', 'route-progress'),
+      invalidate(
+        'settings',
+        'ride',
+        'rides',
+        'similar',
+        'compare',
+        'trends',
+        'route-progress',
+        'records',
+      ),
   })
 }

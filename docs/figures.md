@@ -52,6 +52,26 @@ Left out, a range ends today.
   with the ride each came from. Default: 42 days.
 - **Route progress:** every ride on the same route as a ride, oldest first.
 
+## Records
+
+Records are worked out whenever they're shown, from figures already kept for each ride, so
+deleting, importing older rides or recomputing changes them with nothing to update.
+
+- **What has records:**
+  - **power** at 5 s, 1 min, 5 min, 20 min and 60 min
+  - the **longest ride**, by distance
+  - the **fastest on a route**, by average speed among rides on the same route (as in Route
+    progress). Speed rather than time, because rides on a loop may do different numbers of
+    laps.
+- **Two kinds:**
+  - **best ever:** the ride holds the best now
+  - **at the time:** it beat every ride before it. One beaten since says which ride beat it.
+- **Ties** go to the earlier ride: equalling a best isn't beating it.
+- **Enough rides first:** power and distance records need 5 other rides to compare with, so
+  the first rides of a new library aren't all records; a route record needs 1 other ride on
+  the route.
+- Heart rate has no records: a higher heart rate isn't an achievement.
+
 ## Dates and time zones
 
 Dates and times are shown on the rider's clock. A ride's time zone comes from the first of:

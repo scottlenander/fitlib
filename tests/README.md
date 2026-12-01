@@ -174,6 +174,13 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
   leaving out rides outside the range by local date; route progress; an empty library; default
   ranges and a backwards range refused. The store's trend rows and best curve by period are in the
   catalog contract tests.
+- **Records** (`tests/unit/analysis/test_records.py`, `tests/unit/services/test_records.py`):
+  best ever and at the time, and beaten since by a later ride; a tie isn't a record; five other
+  rides needed first; only the record durations the ride lasted; deleting the holder passing the
+  record on; the longest ride, skipping rides without distance; fastest on a route by speed, not
+  time; every record in order; the bests some rides hold now, oldest first, skipping unknown rides
+  and routes when there are too many. The store's count of rides per duration is in the catalog
+  contract tests.
 - **Comparing rides** (`tests/unit/analysis/test_compare.py`): lining up by time (rides ending
   early) and by distance (to the shortest ride); the time gap, between whole seconds and with a 60 s
   step at a stop; no distance refused; smoothing that flattens spikes but never fills a pause; only
@@ -257,7 +264,8 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
   time came from (device, file name, UTC, the default), `list --world` (unknown worlds and other
   sources refused), and `timezone` shown, set, cleared and refused for an unknown zone or a zone
   with `--clear`, every `trends` view, a backwards range and an empty period, `progress` on the
-  loop, alone and without GPS, `serve` with and without `--no-watch`, and `watch` add, scan, list
+  loop, alone and without GPS, `show` listing a ride's records and `import` the new bests (none
+  when nothing is new), `serve` with and without `--no-watch`, and `watch` add, scan, list
   and remove, refusals, files still being written, and nothing watched), **config** and **display
   formatting** (both unit systems).
 
@@ -291,8 +299,9 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
   naming their rides, an empty period, backwards ranges refused); watched folders (added as typed,
   listed, removed, refusals, a missing folder, Zwift's folder suggested until it's watched, a scan
   without the watcher, the server's watcher importing a new folder's ride and then one copied in,
-  and e2e mode keeping to the temp folder) and route progress (the loop oldest first, rides alone or
-  without GPS, unknown rides).
+  and e2e mode keeping to the temp folder); route progress (the loop oldest first, rides alone or
+  without GPS, unknown rides); and records (a ride's power bests, a route record naming the ride it
+  beat, none, unknown rides, new bests among every fixture ride, bad requests refused).
 
 ### Browser app unit tests
 
@@ -307,7 +316,9 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
   (blank fields left out, pounds to kilograms, a date and a value needed); the stacked charts'
   spacing and their time (minutes, shown as a clock) and distance axes; the trends page's URL state,
   preset and custom ranges, the comparison ranges for best efforts, the 28-day average, volume
-  figures in both unit systems, and date labels; moments shown on this computer's clock.
+  figures in both unit systems, and date labels; moments shown on this computer's clock; records in
+  words (titles, values in both unit systems, what each beat or was beaten by, the new-bests
+  notice).
 
 ### Browser tests
 
@@ -328,8 +339,12 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
     without a real local time (UTC; Zwift's 1989 date ignored); switching units, remembered across
     reloads and pages; an unknown ride; where the start time came from (the device, or the Zwift
     ride's file name), and the Zwift ride's world.
-  - *Import*: a new ride imported and opened from the results; duplicates, a run, an overlapping
-    recording and a broken file reported.
+  - *Import*: a new ride imported and opened from the results, listed as a new best (fastest on its
+    loop) and its page saying what it beat; duplicates, a run, an overlapping recording and a broken
+    file reported.
+  - *Records*: the intervals ride's four power records up from the Zwift ride, marked in Best
+    efforts, linking to the Zwift ride, which is the longest; a ride holding none has no Records
+    section.
   - *Ride edits*: every detail edited, shown on the ride and found in the library by name, tag, bike
     and effort; clearing details; a too-long tag refused with nothing saved; Cancel.
   - *Maps*: an outdoor ride's route on a plain background, named with its distance and
@@ -372,7 +387,8 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
     clearing returns it to UTC; on a computer in Tokyo, one click picks Asia/Tokyo. The Zwift ride
     is dated by its file name (in *Ride detail*).
   - *Watched folders*: a new temp folder watched through Settings; the extra ride dropped into it
-    imported once it settles, listed with its link, announced on the page, opened from the notice,
+    imported once it settles, listed with its link, announced on the page (with a new best when
+    other specs' rides share its loop), opened from the notice,
     and the notice dismissed; stopping watching keeps the ride. Scan now finding a broken file
     (listed) and a ride already in the library (not listed, not announced); on a phone, long paths
     wrap. Paths that aren't full, don't exist, or are outside the temp folder refused with the

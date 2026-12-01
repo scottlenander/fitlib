@@ -26,7 +26,15 @@ from fitlib.cli.common import (
     outdated_hint,
     tags_from,
 )
-from fitlib.cli.output import print_report, print_ride, print_tss_notes, section, tss_text
+from fitlib.cli.output import (
+    print_new_records,
+    print_records,
+    print_report,
+    print_ride,
+    print_tss_notes,
+    section,
+    tss_text,
+)
 from fitlib.ingest.scanner import scan
 from fitlib.ingest.summarize import METRICS_VERSION
 from fitlib.metadata import KEEP, MetaEdit
@@ -36,6 +44,7 @@ from fitlib.models import (
     SortKey,
     Source,
 )
+from fitlib.services import records as record_service
 from fitlib.services import rides as ride_service
 from fitlib.services.compare import MAX_RIDES, MIN_RIDES, compared_rides
 from fitlib.services.importing import Importer
@@ -95,6 +104,9 @@ def import_(
                 include_deleted=include_deleted,
             )
         print_report(report)
+        if report.imported:
+            found = record_service.new_records(s, [ride_id for _, ride_id in report.imported])
+            print_new_records(found, lib.units(None))
         outdated_hint(s.catalog)
 
     if report.failed:
@@ -239,7 +251,9 @@ def show(
         view = ride_service.ride_view(lib.stores, ride)
         chosen = lib.units(units)
         zone = default_zone(lib.stores.catalog)
+        found = record_service.ride_records(lib.stores, view.ride.id)
     print_ride(view, chosen, zone)
+    print_records(found, chosen)
 
 
 @app.command(help="List rides on the same route as a ride, or with a similar effort (--effort).")

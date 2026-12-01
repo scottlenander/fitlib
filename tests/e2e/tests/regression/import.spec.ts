@@ -28,9 +28,20 @@ test('importing a new ride adds it to the library', async ({ page, request }) =>
     )
   })
 
+  await test.step('It is the fastest on its loop, a new best in the library', async () => {
+    await expect(importPage.newBests).toHaveText([`${RIDE.name}: fastest on its route 20.4 mph`])
+  })
+
   await test.step('Open the new ride from the results', async () => {
     await importPage.imported.getByRole('link', { name: RIDE.file }).click()
     await expect(ride.heading).toHaveText(RIDE.name)
+  })
+
+  await test.step('Its page says what it beat', async () => {
+    // The six rides on the shared Nord loop; the 5 Aug ride was the fastest before it.
+    await expect(ride.recordLines).toHaveText([
+      `Fastest of 6 rides on this route: 20.4 mph in 30:00, up from 19.9 mph (${RIDES.INTERVALS.name})`,
+    ])
   })
 
   await test.step('It is in the library', async () => {

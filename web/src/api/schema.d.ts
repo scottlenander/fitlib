@@ -404,6 +404,35 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/records/new': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Post New Records
+     * @description Find which of some rides, e.g. those just imported, hold a library best now.
+     *
+     *     Route records are looked for only when there are at most 50 rides.
+     *
+     *     Args:
+     *         stores: The library's stores.
+     *         query: The rides' ids.
+     *
+     *     Returns:
+     *         The rides holding a best, with those records.
+     */
+    post: operations['post_new_records_api_records_new_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/rides': {
     parameters: {
       query?: never
@@ -619,6 +648,36 @@ export interface paths {
      *         InvalidTag: A tag is empty, too long or has a comma (a 422).
      */
     patch: operations['update_meta_api_rides__ref__meta_patch']
+    trace?: never
+  }
+  '/api/rides/{ref}/records': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Get Ride Records
+     * @description List the records a ride holds, now or when it was ridden.
+     *
+     *     Power records are for 5 s, 1, 5, 20 and 60 min. Power and distance records need 5 other
+     *     rides to compare with; a route record needs 1 other ride on the same route.
+     *
+     *     Args:
+     *         stores: The library's stores.
+     *         ref: The ride's id or a unique prefix.
+     *
+     *     Returns:
+     *         The records, with the rides they beat or were beaten by.
+     */
+    get: operations['get_ride_records_api_rides__ref__records_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
     trace?: never
   }
   '/api/rides/{ref}/route-progress': {
@@ -1916,6 +1975,31 @@ export interface components {
       tags?: string[] | null
     }
     /**
+     * NewRecordsOut
+     * @description The library bests some rides hold now.
+     *
+     *     Attributes:
+     *         rides: Each ride holding a best, oldest first.
+     *         routes_checked: Whether route records were looked for; not for more than 50 rides.
+     */
+    NewRecordsOut: {
+      /** Rides */
+      rides: components['schemas']['RideNewRecords'][]
+      /** Routes Checked */
+      routes_checked: boolean
+    }
+    /**
+     * NewRecordsQuery
+     * @description Rides to look for new bests among.
+     *
+     *     Attributes:
+     *         ids: The rides' full ids, e.g. those just imported. Unknown ones are skipped.
+     */
+    NewRecordsQuery: {
+      /** Ids */
+      ids: string[]
+    }
+    /**
      * OffsetSource
      * @description Where a ride's time zone (its offset from UTC) came from.
      * @enum {string}
@@ -1934,6 +2018,66 @@ export interface components {
       done: number
       /** Total */
       total: number
+    }
+    /**
+     * RecordOut
+     * @description A record a ride holds, now or when it was ridden.
+     *
+     *     Attributes:
+     *         kind: ``power`` (best average power over ``duration_s``), ``distance`` (the longest
+     *             ride) or ``route_speed`` (the fastest average speed on the ride's route).
+     *         duration_s: The power duration; ``null`` for other kinds.
+     *         value: Watts, metres, or metres per second.
+     *         best_ever: The ride holds the best now.
+     *         at_the_time: The ride beat every ride before it.
+     *         rides: How many rides were compared, this one included.
+     *         previous: The best before this ride, if any.
+     *         beaten_by: The best now, when a later ride has beaten this one.
+     */
+    RecordOut: {
+      /** At The Time */
+      at_the_time: boolean
+      beaten_by: components['schemas']['RecordRide'] | null
+      /** Best Ever */
+      best_ever: boolean
+      /** Duration S */
+      duration_s: number | null
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'power' | 'distance' | 'route_speed'
+      previous: components['schemas']['RecordRide'] | null
+      /** Rides */
+      rides: number
+      /** Value */
+      value: number
+    }
+    /**
+     * RecordRide
+     * @description Another ride a record is measured against, with its value.
+     *
+     *     Attributes:
+     *         id: The ride's id.
+     *         name: Its name.
+     *         start: Its start, UTC.
+     *         local_start: Its start on the rider's clock, if known.
+     *         value: Its value, in the record's unit.
+     */
+    RecordRide: {
+      /** Id */
+      id: string
+      /** Local Start */
+      local_start: string | null
+      /** Name */
+      name: string
+      /**
+       * Start
+       * Format: date-time
+       */
+      start: string
+      /** Value */
+      value: number
     }
     /**
      * RideDetail
@@ -2175,6 +2319,23 @@ export interface components {
       zwift_world: string | null
     }
     /**
+     * RideNewRecords
+     * @description The library bests one ride holds.
+     *
+     *     Attributes:
+     *         ride_id: The ride.
+     *         name: Its name.
+     *         items: Its best-ever records.
+     */
+    RideNewRecords: {
+      /** Items */
+      items: components['schemas']['RecordOut'][]
+      /** Name */
+      name: string
+      /** Ride Id */
+      ride_id: string
+    }
+    /**
      * RidePage
      * @description A page of rides.
      *
@@ -2193,6 +2354,18 @@ export interface components {
       offset: number
       /** Total */
       total: number
+    }
+    /**
+     * RideRecordsOut
+     * @description The records one ride holds.
+     *
+     *     Attributes:
+     *         items: Power (shortest first), then distance, then the route; empty when it holds
+     *             none.
+     */
+    RideRecordsOut: {
+      /** Items */
+      items: components['schemas']['RecordOut'][]
     }
     /**
      * RouteProgress
@@ -3132,6 +3305,39 @@ export interface operations {
       }
     }
   }
+  post_new_records_api_records_new_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NewRecordsQuery']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['NewRecordsOut']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
   list_rides_api_rides_get: {
     parameters: {
       query?: {
@@ -3368,6 +3574,37 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['RideDetail']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  get_ride_records_api_rides__ref__records_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        ref: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RideRecordsOut']
         }
       }
       /** @description Validation Error */

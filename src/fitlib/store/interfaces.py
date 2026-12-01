@@ -224,8 +224,8 @@ class RideCatalog(Protocol):
             end: Latest ride start (inclusive).
 
         Returns:
-            One entry per duration any ride in the window has, shortest first. Ties go to the
-            earliest ride.
+            One entry per duration any ride in the window has, shortest first, with how many
+            rides have it. Ties go to the earliest ride.
         """
         ...
 

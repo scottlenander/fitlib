@@ -8,7 +8,7 @@ import { SimilarRides } from './components/similarRides'
 import { Stats } from './components/stats'
 
 // One ride (/rides/:id): summary and training cards, Ride Stats charts (over time or
-// distance, zoomable), zones, best efforts, laps.
+// distance, zoomable), records, zones, best efforts, laps.
 // Sections only appear when the ride has the data (no power → no zones or power figures).
 export class RidePage {
   readonly page: Page
@@ -20,6 +20,10 @@ export class RidePage {
   // device.", or the default or UTC, with a link to Settings).
   readonly timeZoneNote: Locator
   readonly summary: Stats
+  // Records the ride holds, one line each: "Best ever 5 s power: 300 W, up from 200 W (...)".
+  // Only there when it holds any.
+  readonly records: Locator
+  readonly recordLines: Locator
   readonly training: Stats
   readonly details: Stats
   readonly statsHeading: Locator
@@ -65,6 +69,8 @@ export class RidePage {
     this.subtitle = page.getByTestId('ride-subtitle')
     this.timeZoneNote = page.getByTestId('time-zone-note')
     this.summary = new Stats(page, 'summary-stats')
+    this.records = page.getByRole('region', { name: 'Records' })
+    this.recordLines = this.records.getByTestId('record')
     this.training = new Stats(page, 'training-stats')
     this.details = new Stats(page, 'detail-stats')
     this.statsHeading = page.getByRole('heading', { name: 'Ride Stats', level: 2 })

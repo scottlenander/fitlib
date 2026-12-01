@@ -1,9 +1,14 @@
 import { useState, type DragEvent, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useImport, type ImportResult } from '../api/imports'
+import { useNewRecords } from '../api/records'
 import { usePageTitle } from '../app/usePageTitle'
+import { bestsList } from '../shared/records'
+import { useUnits } from '../shared/units'
 
 const ACCEPTED = /\.(fit|zip)$/i
+// The most rides the server looks for new bests among at once.
+const MAX_BEST_CHECK = 500
 
 export function ImportPage() {
   usePageTitle('Import rides')
@@ -116,6 +121,7 @@ function Results({ result, busy, onImportDeleted }: ResultsProps) {
           ))}
         </Outcomes>
       )}
+      {result.imported.length > 0 && <NewBests ids={result.imported.map((o) => o.detail)} />}
       {(
         [
           ['Already in library', 'duplicate-files', result.duplicates],
@@ -152,6 +158,32 @@ function Results({ result, busy, onImportDeleted }: ResultsProps) {
         </>
       )}
     </section>
+  )
+}
+
+// The library bests the imported rides hold now. A big import (a backfill) isn't checked:
+// each ride's page shows its records.
+function NewBests({ ids }: { ids: string[] }) {
+  const tooMany = ids.length > MAX_BEST_CHECK
+  const found = useNewRecords(tooMany ? [] : ids)
+  const { units } = useUnits()
+  if (tooMany) return <p>Records are shown on each ride's page.</p>
+  if (!found.data || found.data.rides.length === 0) return null
+  return (
+    <>
+      <Outcomes title="New bests in the library" testId="new-bests">
+        {found.data.rides.map((r) => (
+          <li key={r.ride_id}>
+            <Link to={`/rides/${r.ride_id}`}>{r.name}</Link>: {bestsList(r.items, units)}
+          </li>
+        ))}
+      </Outcomes>
+      {!found.data.routes_checked && (
+        <p className="muted">
+          Routes weren't checked for so many rides; each ride's page shows its route records.
+        </p>
+      )}
+    </>
   )
 }
 

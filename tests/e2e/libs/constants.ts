@@ -33,6 +33,7 @@ export const RIDES = {
     date: '2025-08-02',
     changes: false,
     usedBy: [
+      'regression/records.spec.ts',
       'regression/maps.spec.ts',
       'regression/compare.spec.ts',
       'smoke/libraryToRide.spec.ts',
@@ -48,6 +49,7 @@ export const RIDES = {
     date: '2025-08-05',
     changes: false,
     usedBy: [
+      'regression/records.spec.ts',
       'regression/maps.spec.ts',
       'regression/missingRides.spec.ts',
       'regression/security.spec.ts',
@@ -84,6 +86,7 @@ export const RIDES = {
     date: '2025-08-16',
     changes: false,
     usedBy: [
+      'regression/records.spec.ts',
       'regression/maps.spec.ts',
       'regression/missingRides.spec.ts',
       'regression/compare.spec.ts',

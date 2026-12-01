@@ -2,12 +2,14 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { NEW_RIDE_KEYS } from '../api/client'
+import { useNewRecords } from '../api/records'
 import { useWatch } from '../api/watch'
+import { newBestsText } from '../shared/records'
 
 // Under the header on every page: says when the server's watcher has imported new rides
 // since this page was opened, and refreshes the lists and charts they change. Rides imported
 // before the page loaded aren't "new". The status region is always there, so screen readers
-// announce the message when it appears.
+// announce the message when it appears. It also names the library bests the new rides hold.
 export function NewRidesNotice() {
   const watch = useWatch()
   const client = useQueryClient()
@@ -32,6 +34,8 @@ export function NewRidesNotice() {
           (f) => f.outcome === 'imported' && (seen === null || f.seen_at > seen),
         )
       : []
+  const ids = fresh.flatMap((f) => (f.ride_id ? [f.ride_id] : []))
+  const bests = newBestsText(useNewRecords(ids).data?.rides ?? [])
   return (
     <div role="status" className="new-rides">
       {fresh.length > 0 && (
@@ -39,6 +43,7 @@ export function NewRidesNotice() {
           {fresh.length === 1
             ? '1 new ride imported from a watched folder.'
             : `${fresh.length} new rides imported from watched folders.`}{' '}
+          {bests && <span data-testid="new-bests-notice">{bests} </span>}
           {fresh.length === 1 && fresh[0]!.ride_id ? (
             <Link to={`/rides/${fresh[0]!.ride_id}`}>Open it</Link>
           ) : (

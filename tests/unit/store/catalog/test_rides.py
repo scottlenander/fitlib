@@ -551,8 +551,8 @@ def test_best_curve_between(catalog: CatalogStore):
 
     Given: ride A (day 0) best at 5 s and tied at 1 min, ride B (day 3) best at 1 min (tie)
     and 20 min, ride C (day 60) better at everything but outside the window.
-    Expect: 5 s from A, 1 min from A (the earlier of the tie), 20 min from B; HR comes from
-    the HR curves.
+    Expect: 5 s from A, 1 min from A (the earlier of the tie), 20 min from B, each with the
+    number of rides in the window having that duration; HR comes from the HR curves.
     """
     a = make_ride(start=at(0), power_curve=((5, 900.0), (60, 400.0)), hr_curve=((5, 170.0),))
     b = make_ride(start=at(3), power_curve=((5, 800.0), (60, 400.0), (1200, 260.0)), hr_curve=())
@@ -569,4 +569,5 @@ def test_best_curve_between(catalog: CatalogStore):
         (1200, 260.0, b.id),
     ], "ties should go to the earlier ride"
     assert power[2].start == b.summary.start
+    assert [p.rides for p in power] == [2, 2, 1], "should count the rides inside the window only"
     assert [(h.duration_s, h.value, h.ride_id) for h in hr] == [(5, 170.0, a.id)]

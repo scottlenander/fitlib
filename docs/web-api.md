@@ -20,6 +20,8 @@ are at [`/docs`](http://localhost:8000/docs) while it runs.
 | `GET /api/rides/{id}` | One ride (id or 4+ character prefix): summary, training figures, zones, power/HR curves, laps, location box, metadata |
 | `GET /api/rides/{id}/similar` | `kind=route` (default): rides covering ≥ 30 % of this ride's route, with `overlap` each way and `same_route`; `kind=effort`: the closest efforts with `similarity` (0–100). `limit` ≤ 50. `has_route` says whether the ride has positions |
 | `GET /api/rides/{id}/route-progress` | Every ride on the same route as this one (itself included), oldest first, as list entries; `has_route` says whether it has positions |
+| `GET /api/rides/{id}/records` | The records the ride holds (`kind`: `power` with `duration_s`, `distance` or `route_speed`), each with `value`, `best_ever`, `at_the_time`, `rides` compared, and the `previous` best and the ride that has `beaten_by` it since (`id`, `name`, `start`, `local_start`, `value`) |
+| `POST /api/records/new` | `{"ids": [...]}` (1–500 ride ids, e.g. just imported; unknown ones skipped): the rides holding a library best now, oldest first, with those records; routes are checked only for up to 50 rides (`routes_checked`) |
 | `GET /api/trends/span` | The first and latest ride's local dates (`null` for an empty library) |
 | `GET /api/trends/volume` | `period=week\|month`, `since`/`until` (local dates): rides, `moving_s`, `distance_m`, `ascent_m`, `kj`, `tss` and `rides_without_tss` per week (from Monday) or month, empty ones included |
 | `GET /api/trends/fitness` | `since`/`until`: per day `tss`, `fitness` (CTL), `fatigue` (ATL), `form` (TSB); `rides_without_tss` |
