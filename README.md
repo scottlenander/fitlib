@@ -6,6 +6,8 @@ you can read, in the browser or on the command line.
 
 - **Your rides, summarised:** power, heart rate, NP, IF, TSS, zones, best efforts, laps,
   charts and a map, with FTP taken from your history on each ride's date.
+- **Records:** best power, longest ride and fastest on a route, with a notice when a new ride
+  sets one.
 - **Find and compare:** search and filter the library, find rides on the same route or with a
   similar effort, and overlay 2 to 4 rides.
 - **Trends:** volume, fitness and fatigue, FTP, efficiency and best efforts over time.

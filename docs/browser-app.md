@@ -34,6 +34,9 @@ shows a page saying how to build one.
 ## Ride (`/rides/<id>`)
 
 - Summary and training figures; time in power and heart-rate zones; best efforts; laps.
+- **Records** (when the ride holds any): its best power, longest distance or fastest time on
+  its route, each with the ride it beat or the ride that has beaten it since (a link). Best
+  efforts marks the power records. [Records](figures.md#records) explains what counts.
 - **Ride Stats:** power, heart rate, cadence, speed and altitude stacked on one axis, over
   **time** or **distance**. Zoom by dragging the bar's ends or scrolling; **Show whole ride**
   zooms back out.
@@ -85,7 +88,9 @@ shows a page saying how to build one.
 
 Choose or drop `.fit` and `.zip` files. The results list what was imported (with links), what
 was already in the library, skipped and failed, and rides you deleted, with **Import them
-anyway** to bring those back.
+anyway** to bring those back. **New bests in the library** lists the
+[records](figures.md#records) the imported rides hold now; for imports of more than 50 rides
+routes aren't checked, and over 500 rides each ride's page shows its records instead.
 
 ## Bikes (`/bikes`)
 
@@ -115,8 +120,8 @@ changed).
 
 - **New rides:** while a page is open, the app checks every 15 s (5 s on Settings; not while
   the tab is hidden) whether the server's watcher has imported rides. If it has, the library,
-  trends and ride pages refresh, and a notice says how many arrived, with a link (**Dismiss**
-  hides it).
+  trends and ride pages refresh, and a notice says how many arrived, and any new bests they
+  set, with a link (**Dismiss** hides it).
 - **Light or dark:** one button in the header (and in Settings) showing the mode in use, a sun
   or a moon, named in a hint on hover; clicking switches mode. The theme follows your system
   until you choose; units start from the [config](configuration.md). Both choices are
