@@ -174,6 +174,13 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
   leaving out rides outside the range by local date; route progress; an empty library; default
   ranges and a backwards range refused. The store's trend rows and best curve by period are in the
   catalog contract tests.
+- **Goals** (`tests/unit/analysis/test_goals.py`, `tests/unit/services/test_goals.py`): each
+  measure's amount equal to the week's total in Trends; a ride late on Sunday in UTC counted on
+  its local Monday; a monthly goal across a month end; the streak (counting the current period
+  only once met); periods before a goal started left out; 12 periods of history with the full
+  streak counted; weekly goals first; goals set from the current period, replaced and restarted,
+  removed, refused for impossible targets, and measured against the fixture rides. The setting's
+  JSON round trip is in `tests/unit/store/test_settings.py`.
 - **Records** (`tests/unit/analysis/test_records.py`, `tests/unit/services/test_records.py`):
   best ever and at the time, and beaten since by a later ride; a tie isn't a record; five other
   rides needed first; only the record durations the ride lasted; deleting the holder passing the
@@ -265,9 +272,10 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
   sources refused), and `timezone` shown, set, cleared and refused for an unknown zone or a zone
   with `--clear`, every `trends` view, a backwards range and an empty period, `progress` on the
   loop, alone and without GPS, `show` listing a ride's records and `import` the new bests (none
-  when nothing is new), `serve` with and without `--no-watch`, and `watch` add, scan, list
-  and remove, refusals, files still being written, and nothing watched), **config** and **display
-  formatting** (both unit systems).
+  when nothing is new), `goals` set, shown (in metric too), removed and refused, with targets
+  typed as hours, minutes, miles, kilometres, feet or metres, `serve` with and without `--no-watch`,
+  and `watch` add, scan, list and remove, refusals, files still being written, and nothing watched),
+  **config** and **display formatting** (both unit systems).
 
 ### API tests
 
@@ -301,7 +309,9 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
   without the watcher, the server's watcher importing a new folder's ride and then one copied in,
   and e2e mode keeping to the temp folder); route progress (the loop oldest first, rides alone or
   without GPS, unknown rides); and records (a ride's power bests, a route record naming the ride it
-  beat, none, unknown rides, new bests among every fixture ride, bad requests refused).
+  beat, none, unknown rides, new bests among every fixture ride, bad requests refused); goals
+  (none, set, listed from this Monday and the 1st, replaced, removed, a missing goal's 404, and
+  bad targets, periods and measures refused).
 
 ### Browser app unit tests
 
@@ -318,7 +328,9 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
   preset and custom ranges, the comparison ranges for best efforts, the 28-day average, volume
   figures in both unit systems, and date labels; moments shown on this computer's clock; records in
   words (titles, values in both unit systems, what each beat or was beaten by, the new-bests
-  notice).
+  notice); goals in words (names, amounts in both unit systems, progress, the record of past
+  periods) and targets as typed (hours, mi or km, ft or m; zero, negative, unreadable and part
+  rides refused).
 
 ### Browser tests
 
@@ -345,6 +357,11 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
   - *Records*: the intervals ride's four power records up from the Zwift ride, marked in Best
     efforts, linking to the Zwift ride, which is the longest; a ride holding none has no Records
     section.
+  - *Goals* (owns the library's goals, cleared first and removed at the end): a zero target
+    refused; a weekly riding time goal set in Settings from this Monday, then replaced (not
+    added); a monthly distance goal typed in miles beside it; both on Trends with this period's
+    progress and a named bar; both removed from Settings, leaving Trends without a Goals
+    section. Accessibility scans of both pages with goals.
   - *Ride edits*: every detail edited, shown on the ride and found in the library by name, tag, bike
     and effort; clearing details; a too-long tag refused with nothing saved; Cancel.
   - *Maps*: an outdoor ride's route on a plain background, named with its distance and

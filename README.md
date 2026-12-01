@@ -10,7 +10,8 @@ you can read, in the browser or on the command line.
   sets one.
 - **Find and compare:** search and filter the library, find rides on the same route or with a
   similar effort, and overlay 2 to 4 rides.
-- **Trends:** volume, fitness and fatigue, FTP, efficiency and best efforts over time.
+- **Trends and goals:** volume, fitness and fatigue, FTP, efficiency and best efforts over
+  time, and weekly or monthly targets with streaks.
 - **Hands-off importing:** point it at Zwift's Activities folder or a Garmin, and new rides
   arrive on their own.
 - **Local and private:** nothing leaves your computer, unless you set up an

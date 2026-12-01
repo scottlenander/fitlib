@@ -52,6 +52,19 @@ Left out, a range ends today.
   with the ride each came from. Default: 42 days.
 - **Route progress:** every ride on the same route as a ride, oldest first.
 
+## Goals
+
+- **Periods:** weeks start on Monday; months are calendar months. Rides count on their local
+  date, as in [Trends](#trends).
+- **Measures:** moving time, distance, climbing, TSS (from power, or heart rate for rides
+  without power) or the number of rides. One goal per period and measure, so up to 10 at once.
+- **When a goal starts:** at the start of the week or month it was set in. Earlier periods
+  aren't judged against it, and setting a new target starts it again, so past periods keep
+  the result they had.
+- **Met:** the amount reaches the target. The **streak** is the periods met in a row up to now;
+  the current one counts once it's met. The last 12 finished periods are shown met or missed.
+- Goals are kept in the library, so they're in [backups](backup.md).
+
 ## Records
 
 Records are worked out whenever they're shown, from figures already kept for each ride, so
