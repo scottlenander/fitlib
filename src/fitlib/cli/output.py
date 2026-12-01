@@ -18,6 +18,7 @@ from fitlib.models import (
 )
 from fitlib.services.context import RideView
 from fitlib.services.importing import ImportReport
+from fitlib.services.records import NewRecords, Record, RecordKind, RideRecords
 
 
 def print_report(report: ImportReport) -> None:
@@ -249,3 +250,106 @@ def print_laps(ride: Ride, units: Units) -> None:
         )
     section("Laps")
     out.print(laps)
+
+
+def _value(value: float, kind: RecordKind, units: Units) -> str:
+    match kind:
+        case RecordKind.POWER:
+            return display.watts(value)
+        case RecordKind.DISTANCE:
+            return display.distance(value, units)
+        case RecordKind.ROUTE_SPEED:
+            return display.speed(value, units)
+
+
+def _power_label(record: Record) -> str:
+    label = dict((s, label) for label, s in SHOWN_EFFORTS).get(record.duration_s or 0)
+    return f"{label} power"
+
+
+def _short(record: Record) -> str:
+    match record.kind:
+        case RecordKind.POWER:
+            return _power_label(record)
+        case RecordKind.DISTANCE:
+            return "longest ride"
+        case RecordKind.ROUTE_SPEED:
+            return "fastest on its route"
+
+
+def record_title(record: Record) -> str:
+    """Name a record, saying whether it's the best now or was the best then.
+
+    Args:
+        record: The record.
+
+    Returns:
+        For example ``"Best ever 5 min power"`` or ``"Longest ride at the time"``.
+    """
+    match record.kind, record.best_ever:
+        case RecordKind.POWER, True:
+            return f"Best ever {_power_label(record)}"
+        case RecordKind.POWER, False:
+            return f"Best {_power_label(record)} at the time"
+        case RecordKind.DISTANCE, True:
+            return "Longest ride ever"
+        case RecordKind.DISTANCE, False:
+            return "Longest ride at the time"
+        case RecordKind.ROUTE_SPEED, True:
+            return f"Fastest of {record.rides} rides on this route"
+        case _:
+            return "Fastest on this route at the time"
+
+
+def record_line(record: Record, rides: dict[str, Ride], units: Units) -> str:
+    """Describe a record in a sentence.
+
+    Args:
+        record: The record.
+        rides: The rides it mentions, by id, for their dates.
+        units: Units for distance and speed.
+
+    Returns:
+        For example ``"Best ever 5 min power: 312 W, up from 305 W (2025-08-12)"``.
+    """
+    line = f"{record_title(record)}: {_value(record.value, record.kind, units)}"
+    if record.beaten_by is not None:
+        beaten = rides[record.beaten_by.ride_id]
+        then = _value(record.beaten_by.value, record.kind, units)
+        return f"{line}; since beaten by {then} ({display.date(beaten.summary.start)})"
+    if record.previous is not None:
+        before = rides[record.previous.ride_id]
+        then = _value(record.previous.value, record.kind, units)
+        return f"{line}, up from {then} ({display.date(before.summary.start)})"
+    return line
+
+
+def print_records(found: RideRecords, units: Units) -> None:
+    """Print the records a ride holds, if any.
+
+    Args:
+        found: The ride's records.
+        units: Units for distance and speed.
+    """
+    if not found.records:
+        return
+    section("Records")
+    for record in found.records:
+        out.print(record_line(record, found.rides, units))
+
+
+def print_new_records(found: NewRecords, units: Units) -> None:
+    """Print the library bests rides just imported hold, if any.
+
+    Args:
+        found: The new bests.
+        units: Units for distance and speed.
+    """
+    if not found.records:
+        return
+    section("New bests in the library")
+    for ride_id, records in found.records.items():
+        bests = ", ".join(f"{_short(r)} {_value(r.value, r.kind, units)}" for r in records)
+        out.print(f"{found.rides[ride_id].display_name}: {bests}")
+    if not found.routes_checked:
+        out.print("[dim]Routes weren't checked for so many rides; see each ride's page.[/dim]")

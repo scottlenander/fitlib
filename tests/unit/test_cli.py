@@ -1387,3 +1387,50 @@ def test_recompute_says_when_rides_were_deleted_meanwhile(
 
     assert "1 ride was deleted meanwhile, so skipped." in result.output
     assert result.exit_code == 0, "a deleted ride should not count as a failure"
+
+
+def test_import_lists_new_bests(config: Path):
+    """An import ends with the library bests the new rides hold.
+
+    Given: the fixture folder imported into an empty library.
+    Expect: the Zwift ride is the longest, the intervals ride holds the power bests and the
+    9 Aug ride is fastest on its loop.
+    """
+    result = run(config, "import", str(FIT_DIR), "--workers", "1")
+
+    assert "New bests in the library" in result.output
+    assert "Zwift 2025-08-02 08:30: longest ride 20.8 mi" in result.output
+    assert (
+        "Garmin 2025-08-05 19:00: 5 s power 300 W, 1 min power 300 W, 5 min power 270 W, "
+        "20 min power 228 W" in result.output
+    )
+    assert "Garmin 2025-08-09 10:00: fastest on its route 20.4 mph" in result.output
+
+
+def test_import_with_no_new_rides_lists_no_bests(imported: Path):
+    """Importing files already in the library lists no bests.
+
+    Given: the fixture folder imported a second time.
+    Expect: no "New bests" section.
+    """
+    result = run(imported, "import", str(FIT_DIR), "--workers", "1")
+
+    assert "New bests" not in result.output, "nothing was imported, so nothing is new"
+
+
+def test_show_prints_records(imported: Path):
+    """``fitlib show`` ends with the ride's records and what they beat.
+
+    Given: the intervals ride (5 Aug) and the 9 Aug ride on the same loop.
+    Expect: four power bests up from the Zwift ride's 200 W; the fastest of 6 rides on the
+    loop, up from the intervals ride.
+    """
+    listing = run(imported, "list", "--since", "2025-08-05", "--until", "2025-08-10")
+    later, intervals = ride_ids(listing.output)
+
+    power = run(imported, "show", intervals).output
+    route = run(imported, "show", later).output
+
+    assert "Records" in power
+    assert "Best ever 20 min power: 228 W, up from 200 W (2025-08-02)" in power
+    assert "Fastest of 6 rides on this route: 20.4 mph, up from 19.9 mph (2025-08-05)" in route
