@@ -1,7 +1,8 @@
-"""Commands for rides: import, list, show, similar, compare, edit, delete, tags, recompute."""
+"""Commands for rides: import, list, export, show, similar, compare, edit, delete, recompute."""
 
 from __future__ import annotations
 
+import sys
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
@@ -44,6 +45,7 @@ from fitlib.models import (
     SortKey,
     Source,
 )
+from fitlib.services import export as export_service
 from fitlib.services import records as record_service
 from fitlib.services import rides as ride_service
 from fitlib.services.compare import MAX_RIDES, MIN_RIDES, compared_rides
@@ -310,6 +312,79 @@ def show(
         found = record_service.ride_records(lib.stores, view.ride.id)
     print_ride(view, chosen, zone)
     print_records(found, chosen)
+
+
+@app.command(
+    help="Export rides as CSV for a spreadsheet: every ride matching the filters (as for "
+    "list), one row each, in your display units. Writes to standard output unless given -o."
+)
+def export(
+    ctx: typer.Context,
+    output: Annotated[
+        Path | None,
+        typer.Option("--output", "-o", help="File to write, e.g. rides.csv.", dir_okay=False),
+    ] = None,
+    force: Annotated[
+        bool, typer.Option("--force", help="Overwrite the output file if it exists.")
+    ] = False,
+    text: TextOption = None,
+    since: SinceOption = None,
+    until: UntilOption = None,
+    source: SourceOption = None,
+    indoor: IndoorOption = None,
+    min_minutes: MinMinutesOption = None,
+    max_minutes: MaxMinutesOption = None,
+    sort: SortOption = SortKey.START,
+    asc: AscOption = False,
+    tag: TagOption = None,
+    bike: BikeOption = None,
+    min_rpe: MinRpeOption = None,
+    max_rpe: MaxRpeOption = None,
+    world: WorldOption = None,
+    units: UnitsOption = None,
+) -> None:
+    """Write every ride matching the filters as CSV.
+
+    Args:
+        ctx: Typer context holding the config path.
+        output: The file to write; standard output if not given.
+        force: Overwrite ``output`` if it exists.
+        text: Words to find in name, notes, tags, source or device.
+        since: Only rides starting on or after this date (UTC).
+        until: Only rides starting before this date (UTC).
+        source: Only rides from this source.
+        indoor: Only indoor (``--indoor``) or outdoor (``--outdoor``) rides.
+        min_minutes: Only rides with at least this much riding time.
+        max_minutes: Only rides with at most this much riding time.
+        sort: What to sort by.
+        asc: Sort ascending instead of descending.
+        tag: Tags every ride must have.
+        bike: Only rides on this bike.
+        min_rpe: Only rides with a perceived effort of at least this.
+        max_rpe: Only rides with a perceived effort of at most this.
+        world: Only Zwift rides in this world.
+        units: Units for distances, speeds and heights; the config's by default.
+
+    Raises:
+        typer.Exit: The output file exists without ``--force``, an unknown world or bike, or a
+            world with a source other than Zwift (code 2).
+    """
+    if output is not None and output.exists() and not force:
+        raise fail(f"{output} already exists; add --force to overwrite it.")
+    with library(ctx) as lib:
+        filters = ride_filters(
+            lib.stores.catalog, text, since, until, source, indoor, min_minutes, max_minutes,
+            tag, bike, min_rpe, max_rpe,
+        )  # fmt: skip
+        views = list(export_service.rides_to_export(lib.stores, filters, world, sort, not asc))
+        rows = export_service.export_rows(views, lib.units(units))
+        if output is None:
+            count = export_service.write_csv(rows, sys.stdout)
+        else:
+            with output.open("w", encoding="utf-8", newline="") as file:
+                count = export_service.write_csv(rows, file)
+    where = "" if output is None else f" to {output}"
+    err.print(f"Exported {count} ride{'' if count == 1 else 's'}{where}.")
 
 
 @app.command(help="List rides on the same route as a ride, or with a similar effort (--effort).")
