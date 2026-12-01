@@ -519,22 +519,7 @@ export interface paths {
      *
      *     Args:
      *         stores: The library's stores.
-     *         q: Words to search for.
-     *         since: Earliest start.
-     *         until: Latest start (exclusive).
-     *         source: Only rides from this source.
-     *         indoor: Only indoor (true) or outdoor (false) rides.
-     *         min_duration_s: Shortest moving time.
-     *         max_duration_s: Longest moving time.
-     *         has_power: Only rides with (or without) power.
-     *         tag: Tags every ride must have.
-     *         bike_id: Only rides on this bike.
-     *         has_bike: Only rides with (or without) a bike.
-     *         min_rpe: Lowest perceived effort.
-     *         max_rpe: Highest perceived effort.
-     *         world: Only Zwift rides in this world (by short name).
-     *         sort: What to sort by.
-     *         desc: Largest or newest first.
+     *         query: The filters and sort, from the query string (see ``ride_query``).
      *         offset: Matching rides to skip.
      *         limit: Most rides to return.
      *
@@ -3607,6 +3592,8 @@ export interface operations {
   list_rides_api_rides_get: {
     parameters: {
       query?: {
+        offset?: number
+        limit?: number
         /** @description Words in name, notes, tags, bike or device. */
         q?: string | null
         /** @description Starting at or after; UTC if no zone. */
@@ -3630,8 +3617,6 @@ export interface operations {
         world?: string | null
         sort?: components['schemas']['SortKey']
         desc?: boolean
-        offset?: number
-        limit?: number
       }
       header?: never
       path?: never

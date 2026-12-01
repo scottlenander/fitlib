@@ -6,10 +6,11 @@ the command line.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query
 
 from fitlib.api.deps import StoresDep
 from fitlib.api.schemas.rides import (
@@ -53,9 +54,24 @@ def _utc(moment: datetime | None) -> datetime | None:
     return moment.replace(tzinfo=UTC)
 
 
-@router.get("")
-def list_rides(
-    stores: StoresDep,
+@dataclass(frozen=True)
+class RideQuery:
+    """Which rides a list or an export covers, and in what order.
+
+    Attributes:
+        filters: What the rides must match.
+        world: Only Zwift rides in this world (by short name).
+        sort: What to sort by.
+        desc: Largest or newest first.
+    """
+
+    filters: Filters
+    world: str | None
+    sort: SortKey
+    desc: bool
+
+
+def ride_query(
     q: Annotated[
         str | None, Query(description="Words in name, notes, tags, bike or device.")
     ] = None,
@@ -78,13 +94,12 @@ def list_rides(
     ] = None,
     sort: SortKey = SortKey.START,
     desc: bool = True,
-    offset: Annotated[int, Query(ge=0)] = 0,
-    limit: Annotated[int, Query(ge=1, le=MAX_PAGE)] = 50,
-) -> RidePage:
-    """List rides matching every filter given, a page at a time.
+) -> RideQuery:
+    """Read the library's filters and sort from the query string.
+
+    Shared by the list and the export, so both cover the same rides.
 
     Args:
-        stores: The library's stores.
         q: Words to search for.
         since: Earliest start.
         until: Latest start (exclusive).
@@ -101,15 +116,9 @@ def list_rides(
         world: Only Zwift rides in this world (by short name).
         sort: What to sort by.
         desc: Largest or newest first.
-        offset: Matching rides to skip.
-        limit: Most rides to return.
 
     Returns:
-        The page of rides, with the total that match.
-
-    Raises:
-        UnknownWorld: ``world`` isn't a Zwift world (a 422).
-        WorldNeedsZwift: ``world`` with a source other than Zwift (a 422).
+        The filters and sort.
     """
     filters = Filters(
         text=q,
@@ -126,7 +135,37 @@ def list_rides(
         min_rpe=min_rpe,
         max_rpe=max_rpe,
     )
-    found = rides.list_rides(stores, filters, world, sort, desc, offset, limit)
+    return RideQuery(filters=filters, world=world, sort=sort, desc=desc)
+
+
+RideQueryDep = Annotated[RideQuery, Depends(ride_query)]
+
+
+@router.get("")
+def list_rides(
+    stores: StoresDep,
+    query: RideQueryDep,
+    offset: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=MAX_PAGE)] = 50,
+) -> RidePage:
+    """List rides matching every filter given, a page at a time.
+
+    Args:
+        stores: The library's stores.
+        query: The filters and sort, from the query string (see ``ride_query``).
+        offset: Matching rides to skip.
+        limit: Most rides to return.
+
+    Returns:
+        The page of rides, with the total that match.
+
+    Raises:
+        UnknownWorld: ``world`` isn't a Zwift world (a 422).
+        WorldNeedsZwift: ``world`` with a source other than Zwift (a 422).
+    """
+    found = rides.list_rides(
+        stores, query.filters, query.world, query.sort, query.desc, offset, limit
+    )
     return RidePage(
         items=[ride_item(view) for view in found.views],
         total=found.page.total,

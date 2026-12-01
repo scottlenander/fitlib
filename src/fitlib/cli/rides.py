@@ -51,6 +51,7 @@ from fitlib.services.importing import Importer
 from fitlib.services.recompute import Recomputer
 from fitlib.store.interfaces import (
     AmbiguousRideId,
+    BikeCatalog,
     RideNotFound,
 )
 
@@ -125,40 +126,105 @@ def _date(value: datetime | None) -> datetime | None:
     return value.replace(tzinfo=UTC) if value is not None else None
 
 
+# The filters `list` and `export` share, so both pick the same rides.
+TextOption = Annotated[
+    str | None, typer.Option("--text", "-t", help="Words in name, notes, tags or device.")
+]
+SinceOption = Annotated[
+    datetime | None, typer.Option(formats=["%Y-%m-%d"], help="On or after this date.")
+]
+UntilOption = Annotated[
+    datetime | None, typer.Option(formats=["%Y-%m-%d"], help="Before this date.")
+]
+SourceOption = Annotated[Source | None, typer.Option(help="Only rides from this source.")]
+IndoorOption = Annotated[
+    bool | None, typer.Option("--indoor/--outdoor", help="Only indoor or outdoor rides.")
+]
+MinMinutesOption = Annotated[int | None, typer.Option(min=0, help="Riding time at least.")]
+MaxMinutesOption = Annotated[int | None, typer.Option(min=0, help="Riding time at most.")]
+SortOption = Annotated[SortKey, typer.Option(help="Sort by.")]
+AscOption = Annotated[bool, typer.Option("--asc", help="Ascending (default: descending).")]
+TagOption = Annotated[
+    list[str] | None, typer.Option(help="Only rides with this tag; repeat to need several.")
+]
+BikeOption = Annotated[str | None, typer.Option(help="Only rides on this bike (name or start).")]
+MinRpeOption = Annotated[int | None, typer.Option(min=1, max=10, help="Effort at least.")]
+MaxRpeOption = Annotated[int | None, typer.Option(min=1, max=10, help="Effort at most.")]
+WorldOption = Annotated[
+    str | None,
+    typer.Option(help="Only Zwift rides in this world, e.g. watopia or makuri-islands."),
+]
+
+
+def ride_filters(
+    catalog: BikeCatalog,
+    text: str | None,
+    since: datetime | None,
+    until: datetime | None,
+    source: Source | None,
+    indoor: bool | None,
+    min_minutes: int | None,
+    max_minutes: int | None,
+    tag: list[str] | None,
+    bike: str | None,
+    min_rpe: int | None,
+    max_rpe: int | None,
+) -> Filters:
+    """Build the filters ``list`` and ``export`` share from their options.
+
+    Args:
+        catalog: The library's catalog, to find the bike.
+        text: Words to find in name, notes, tags, source or device.
+        since: Only rides starting on or after this date (UTC).
+        until: Only rides starting before this date (UTC).
+        source: Only rides from this source.
+        indoor: Only indoor or outdoor rides.
+        min_minutes: Only rides with at least this much riding time.
+        max_minutes: Only rides with at most this much riding time.
+        tag: Tags every ride must have.
+        bike: Only rides on this bike (name or start).
+        min_rpe: Only rides with a perceived effort of at least this.
+        max_rpe: Only rides with a perceived effort of at most this.
+
+    Returns:
+        The filters.
+    """
+    filters = Filters(
+        text=text,
+        since=_date(since),
+        until=_date(until),
+        source=source,
+        indoor=indoor,
+        min_duration_s=min_minutes * 60 if min_minutes is not None else None,
+        max_duration_s=max_minutes * 60 if max_minutes is not None else None,
+        tags=tags_from(tag),
+        min_rpe=min_rpe,
+        max_rpe=max_rpe,
+    )
+    if bike is not None:
+        filters = replace(filters, bike_id=find_bike(catalog, bike).id)
+    return filters
+
+
 @app.command("list", help="List rides, newest first. Dates are UTC.")
 def list_(
     ctx: typer.Context,
-    text: Annotated[
-        str | None, typer.Option("--text", "-t", help="Words in name, notes, tags or device.")
-    ] = None,
-    since: Annotated[
-        datetime | None, typer.Option(formats=["%Y-%m-%d"], help="On or after this date.")
-    ] = None,
-    until: Annotated[
-        datetime | None, typer.Option(formats=["%Y-%m-%d"], help="Before this date.")
-    ] = None,
-    source: Annotated[Source | None, typer.Option(help="Only rides from this source.")] = None,
-    indoor: Annotated[
-        bool | None, typer.Option("--indoor/--outdoor", help="Only indoor or outdoor rides.")
-    ] = None,
-    min_minutes: Annotated[int | None, typer.Option(min=0, help="Riding time at least.")] = None,
-    max_minutes: Annotated[int | None, typer.Option(min=0, help="Riding time at most.")] = None,
-    sort: Annotated[SortKey, typer.Option(help="Sort by.")] = SortKey.START,
-    asc: Annotated[bool, typer.Option("--asc", help="Ascending (default: descending).")] = False,
+    text: TextOption = None,
+    since: SinceOption = None,
+    until: UntilOption = None,
+    source: SourceOption = None,
+    indoor: IndoorOption = None,
+    min_minutes: MinMinutesOption = None,
+    max_minutes: MaxMinutesOption = None,
+    sort: SortOption = SortKey.START,
+    asc: AscOption = False,
     limit: Annotated[int, typer.Option(min=1, help="Rides per page.")] = 20,
     offset: Annotated[int, typer.Option(min=0, help="Skip this many rides.")] = 0,
-    tag: Annotated[
-        list[str] | None, typer.Option(help="Only rides with this tag; repeat to need several.")
-    ] = None,
-    bike: Annotated[
-        str | None, typer.Option(help="Only rides on this bike (name or start).")
-    ] = None,
-    min_rpe: Annotated[int | None, typer.Option(min=1, max=10, help="Effort at least.")] = None,
-    max_rpe: Annotated[int | None, typer.Option(min=1, max=10, help="Effort at most.")] = None,
-    world: Annotated[
-        str | None,
-        typer.Option(help="Only Zwift rides in this world, e.g. watopia or makuri-islands."),
-    ] = None,
+    tag: TagOption = None,
+    bike: BikeOption = None,
+    min_rpe: MinRpeOption = None,
+    max_rpe: MaxRpeOption = None,
+    world: WorldOption = None,
     units: UnitsOption = None,
 ) -> None:
     """Print one page of rides matching the filters as a table.
@@ -186,21 +252,11 @@ def list_(
     Raises:
         typer.Exit: An unknown world, or a world with a source other than Zwift (code 2).
     """
-    filters = Filters(
-        text=text,
-        since=_date(since),
-        until=_date(until),
-        source=source,
-        indoor=indoor,
-        min_duration_s=min_minutes * 60 if min_minutes is not None else None,
-        max_duration_s=max_minutes * 60 if max_minutes is not None else None,
-        tags=tags_from(tag),
-        min_rpe=min_rpe,
-        max_rpe=max_rpe,
-    )
     with library(ctx) as lib:
-        if bike is not None:
-            filters = replace(filters, bike_id=find_bike(lib.stores.catalog, bike).id)
+        filters = ride_filters(
+            lib.stores.catalog, text, since, until, source, indoor, min_minutes, max_minutes,
+            tag, bike, min_rpe, max_rpe,
+        )  # fmt: skip
         found = ride_service.list_rides(lib.stores, filters, world, sort, not asc, offset, limit)
         chosen = lib.units(units)
 
