@@ -61,34 +61,17 @@ def test_watch_add_list_scan_and_remove(config: Path, activities: Path):
     assert "No watched folders" in empty.output
 
 
-@pytest.mark.parametrize(
-    ("args", "message"),
-    [
-        (("add", "Activities"), "Give the folder's full path"),
-        (("add", "{library}"), "holds fitlib's own library"),
-        (("add", "{activities}"), "is already watched"),
-        (("remove", "/no/such/folder"), "isn't a watched folder"),
-    ],
-    ids=["relative", "the-library", "twice", "remove-unknown"],
-)
-def test_watch_refusals(config: Path, activities: Path, tmp_path: Path, args, message):
-    """Folders that can't be watched, are watched already, or aren't watched are refused.
+def test_watch_refusal_is_reported(config: Path):
+    """A folder that can't be watched is refused with the reason and exit code 2.
 
-    Given: the folder watched, then a relative path, the library, the same folder again, or
-    removing a folder never added.
-    Expect: exit code 2 with the reason.
+    Given: a relative path. (The watcher's other refusals are tested in
+    services/test_watching and the API.)
+    Expect: exit code 2 and "Give the folder's full path".
     """
-    (tmp_path / "library").mkdir(exist_ok=True)
-    run(config, "watch", "add", str(activities))
-
-    result = run(
-        config,
-        "watch",
-        *(a.format(library=tmp_path / "library", activities=activities) for a in args),
-    )
+    result = run(config, "watch", "add", "Activities")
 
     assert result.exit_code == EXIT_ERROR
-    assert message in result.output
+    assert "Give the folder's full path" in result.output
 
 
 def test_watch_scan_leaves_files_still_being_written(config: Path, activities: Path):

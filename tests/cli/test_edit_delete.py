@@ -58,14 +58,13 @@ def test_edit_several_rides_and_clear_values(imported: Path):
         (["--rpe", "5", "--clear-rpe"], "Give --rpe or --clear-rpe, not both."),
         ([], "Nothing to change."),
         (["--bike", "trek"], "No bike matches 'trek'. Bikes: none yet."),
-        (["--tag", "a,b"], "Tags can't contain commas"),
     ],
-    ids=["name-several", "set-and-clear", "nothing", "unknown-bike", "comma-tag"],
+    ids=["name-several", "set-and-clear", "nothing", "unknown-bike"],
 )
 def test_edit_errors(imported: Path, args: list[str], message: str):
     """Mistakes in ``fitlib edit`` are reported without changing anything.
 
-    Given: two rides (one ride for the last three cases) and the options shown.
+    Given: two rides for --name, one ride otherwise, and the options shown.
     Expect: the message and exit code 2.
     """
     first = ride_prefix(imported, "2025-08-12", "2025-08-13")

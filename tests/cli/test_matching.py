@@ -101,26 +101,17 @@ def test_compare_prints_figures_side_by_side(imported: Path):
     assert " km" in result.output, "should show distance in kilometres"
 
 
-@pytest.mark.parametrize(
-    ("days", "message"),
-    [
-        (["2025-08-23"], "Compare 2 to 4 rides; got 1"),
-        (["2025-08-23", "2025-08-23"], "same ride is given more than once"),
-    ],
-    ids=["one-ride", "same-ride-twice"],
-)
-def test_compare_needs_two_to_four_different_rides(imported: Path, days: list[str], message):
-    """One ride, or the same ride twice, is an error.
+def test_compare_needs_two_to_four_rides(imported: Path):
+    """One ride is an error, reported with exit code 2.
 
-    Given: one ride id, or one id given twice.
-    Expect: exit code 2 and a message saying what's wrong.
+    Given: one ride id. (The same ride twice is the same kind of rule, tested in
+    services/test_compare and the API.)
+    Expect: exit code 2 and "Compare 2 to 4 rides; got 1".
     """
-    ids = [ride_id_on(imported, day) for day in days]
-
-    result = run(imported, "compare", *ids)
+    result = run(imported, "compare", ride_id_on(imported, "2025-08-23"))
 
     assert result.exit_code == 2
-    assert message in result.output
+    assert "Compare 2 to 4 rides; got 1" in result.output
 
 
 def test_progress_lists_the_route_oldest_first(imported: Path):
