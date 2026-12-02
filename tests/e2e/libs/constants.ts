@@ -33,7 +33,7 @@ export const RIDES = {
     date: '2025-08-02',
     changes: false,
     usedBy: [
-      'regression/compare.spec.ts',
+      'regression/compare/compareRides.spec.ts',
       'regression/library/findRides.spec.ts',
       'regression/maps.spec.ts',
       'regression/ride/lessData.spec.ts',
@@ -49,11 +49,10 @@ export const RIDES = {
     changes: false,
     usedBy: [
       'accessibility/pages.spec.ts',
-      'regression/compare.spec.ts',
+      'regression/compare/compareRides.spec.ts',
       'regression/import.spec.ts',
       'regression/library/findRides.spec.ts',
       'regression/maps.spec.ts',
-      'regression/missingRides.spec.ts',
       'regression/phoneWidth.spec.ts',
       'regression/ride/studyARide.spec.ts',
       'regression/security.spec.ts',
@@ -84,10 +83,8 @@ export const RIDES = {
     changes: false,
     usedBy: [
       'accessibility/pages.spec.ts',
-      'regression/compare.spec.ts',
+      'regression/compare/compareRides.spec.ts',
       'regression/library/findRides.spec.ts',
-      'regression/maps.spec.ts',
-      'regression/missingRides.spec.ts',
       'regression/ride/lessData.spec.ts',
       'regression/ride/studyARide.spec.ts',
     ],
@@ -101,9 +98,9 @@ export const RIDES = {
     changes: true,
     usedBy: [
       'regression/bikes.spec.ts',
+      'regression/compare/compareRides.spec.ts',
       'regression/library/export.spec.ts',
       'regression/library/findRides.spec.ts',
-      'regression/maps.spec.ts',
       'regression/ride/lessData.spec.ts',
       'regression/trends.spec.ts',
     ],
@@ -114,7 +111,7 @@ export const RIDES = {
     date: '2025-08-23',
     changes: false,
     usedBy: [
-      'regression/compare.spec.ts',
+      'regression/compare/compareRides.spec.ts',
       'regression/library/export.spec.ts',
       'regression/library/findRides.spec.ts',
       'regression/phoneWidth.spec.ts',
@@ -137,7 +134,6 @@ export const RIDES = {
     date: '2025-08-24',
     changes: false,
     usedBy: [
-      'regression/compare.spec.ts',
       'regression/library/export.spec.ts',
       'regression/library/findRides.spec.ts',
       'regression/phoneWidth.spec.ts',
