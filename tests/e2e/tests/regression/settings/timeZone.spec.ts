@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test'
-import { LibraryPage } from '../../pageObjects/libraryPage'
-import { RidePage } from '../../pageObjects/ridePage'
-import { SettingsPage } from '../../pageObjects/settingsPage'
-import { RIDES } from '../../libs/constants'
-import { TestData } from '../../libs/testData'
+import { LibraryPage } from '../../../pageObjects/libraryPage'
+import { RidePage } from '../../../pageObjects/ridePage'
+import { SettingsPage } from '../../../pageObjects/settingsPage'
+import { RIDES } from '../../../libs/constants'
+import { TestData } from '../../../libs/testData'
 
 // Changes the default time zone (owned by this spec), which moves only the NO_TIME_ZONE ride:
 // a Wahoo ride with no local time and an undated name, starting 02:00 UTC on 11 Aug 2025.

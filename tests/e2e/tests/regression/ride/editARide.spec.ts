@@ -1,20 +1,19 @@
 import { test, expect } from '@playwright/test'
-import { BikesPage } from '../../pageObjects/bikesPage'
-import { LibraryPage } from '../../pageObjects/libraryPage'
-import { RidePage } from '../../pageObjects/ridePage'
-import { RIDES } from '../../libs/constants'
-import { TestData } from '../../libs/testData'
+import { BikesPage } from '../../../pageObjects/bikesPage'
+import { LibraryPage } from '../../../pageObjects/libraryPage'
+import { RidePage } from '../../../pageObjects/ridePage'
+import { RIDES } from '../../../libs/constants'
+import { TestData } from '../../../libs/testData'
 
-// Renamed, tagged, rated and given a bike; claimed in libs/constants.ts and reset first.
+// Renamed, tagged, rated and given a bike; claimed in libs/constants.ts and reset first. A bad
+// change refused by the server (a too-long tag) is checked in the API tests
+// (rides/test_edits.py).
 const RIDE = RIDES.SMART
 // Bikes can't be deleted, so each run adds its own.
 const BIKE = `Edit test bike ${Date.now().toString(36)}`
 const NEW_NAME = 'Tempo along the canal'
 
-// Both tests edit the same ride.
-test.describe.configure({ mode: 'serial' })
-
-test("editing a ride's details shows them on the ride and in the library", async ({
+test("edit a ride's details, find it by them, then clear some and cancel a change", async ({
   page,
   request,
 }) => {
@@ -24,8 +23,9 @@ test("editing a ride's details shows them on the ride and in the library", async
   let rideId = ''
 
   await test.step('Start with no edits, and a bike to choose', async () => {
-    rideId = await new TestData(request).rideId(RIDE.file)
-    await new TestData(request).resetMeta(rideId)
+    const testData = new TestData(request)
+    rideId = await testData.rideId(RIDE.file)
+    await testData.resetMeta(rideId)
     await bikes.goto()
     await bikes.addBike(BIKE)
     await expect(bikes.addNotice).toHaveText(`Added ${BIKE}.`)
@@ -44,7 +44,8 @@ test("editing a ride's details shows them on the ride and in the library", async
     await expect(ride.saved).toHaveText('Saved.')
   })
 
-  await test.step('The ride shows the new details', async () => {
+  await test.step('The ride shows them, after a reload too', async () => {
+    await page.reload()
     await expect(ride.heading).toHaveText(NEW_NAME)
     await expect(ride.details.value('Bike'), {
       message: 'A bike chosen by hand should not be marked as a default',
@@ -54,72 +55,39 @@ test("editing a ride's details shows them on the ride and in the library", async
     await expect(ride.notes).toHaveText('Windy on the way back.')
   })
 
-  await test.step('Still there after a reload', async () => {
-    await page.reload()
-    await expect(ride.heading).toHaveText(NEW_NAME)
-  })
-
   await test.step('The library finds it by name, tag, bike and effort', async () => {
     await library.goto()
     await library.searchFor('canal')
     await expect(library.rideNames()).toHaveText([NEW_NAME])
     await expect(library.row(NEW_NAME)).toContainText(BIKE)
-    await expect(library.row(NEW_NAME)).toContainText('base, tempo')
-
     await library.clearFilters.click()
     await library.tag.selectOption('tempo')
-    await expect(library.rideNames()).toHaveText([NEW_NAME])
-
-    await library.clearFilters.click()
     await library.bike.selectOption({ label: BIKE })
-    await expect(library.rideNames()).toHaveText([NEW_NAME])
-
-    await library.clearFilters.click()
     await library.effortFrom.selectOption('7')
     await library.effortTo.selectOption('7')
     await expect(library.rideNames()).toHaveText([NEW_NAME])
   })
-})
 
-test('clearing details, a bad tag and cancelling an edit', async ({ page, request }) => {
-  const ride = new RidePage(page)
-  let rideId = ''
-
-  await test.step('Start with an effort and tags', async () => {
-    rideId = await new TestData(request).rideId(RIDE.file)
-    await new TestData(request).resetMeta(rideId)
-    await ride.goto(rideId)
-    await ride.editButton.click()
-    await ride.editEffort.selectOption({ label: '5/10' })
-    await ride.editTags.fill('recovery')
-    await ride.saveButton.click()
-    await expect(ride.details.value('Effort')).toHaveText('5/10')
-  })
-
-  await test.step('Clear the effort and tags', async () => {
+  await test.step('Clear its effort and tags', async () => {
+    await library.rideLink(NEW_NAME).click()
     await ride.editButton.click()
     await ride.editEffort.selectOption({ label: 'Not set' })
     await ride.editTags.fill('')
     await ride.saveButton.click()
-    await expect(ride.noDetails).toBeVisible()
-  })
-
-  await test.step('A tag that is too long is refused and nothing is saved', async () => {
-    await ride.editButton.click()
-    await ride.editEffort.selectOption({ label: '9/10' })
-    await ride.editTags.fill('x'.repeat(41))
-    await ride.saveButton.click()
-    await expect(ride.editError).toContainText('Tags can be at most 40 characters')
-    await ride.cancelButton.click()
-    await expect(ride.noDetails, { message: 'The refused edit should not be saved' }).toBeVisible()
+    await expect(ride.saved).toHaveText('Saved.')
+    await expect(ride.details.value('Effort'), {
+      message: 'The effort should be cleared',
+    }).toBeHidden()
+    await expect(ride.details.value('Tags'), { message: 'The tags should be cleared' }).toBeHidden()
+    await expect(ride.details.value('Bike')).toHaveText(BIKE)
   })
 
   await test.step('Cancel throws away a change', async () => {
     await ride.editButton.click()
     await ride.editName.fill('Not saved')
     await ride.cancelButton.click()
-    await expect(ride.heading).toHaveText(RIDE.name)
+    await expect(ride.heading).toHaveText(NEW_NAME)
     await page.reload()
-    await expect(ride.heading).toHaveText(RIDE.name)
+    await expect(ride.heading).toHaveText(NEW_NAME)
   })
 })

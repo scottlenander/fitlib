@@ -1,13 +1,13 @@
 import http from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { test, expect, type Page } from '@playwright/test'
-import { LibraryPage } from '../../pageObjects/libraryPage'
-import { RidePage } from '../../pageObjects/ridePage'
-import { TrendsPage } from '../../pageObjects/trendsPage'
-import { SettingsPage } from '../../pageObjects/settingsPage'
-import { BikesPage } from '../../pageObjects/bikesPage'
-import { TestData } from '../../libs/testData'
-import { RIDES } from '../../libs/constants'
+import { LibraryPage } from '../../../pageObjects/libraryPage'
+import { RidePage } from '../../../pageObjects/ridePage'
+import { TrendsPage } from '../../../pageObjects/trendsPage'
+import { SettingsPage } from '../../../pageObjects/settingsPage'
+import { BikesPage } from '../../../pageObjects/bikesPage'
+import { TestData } from '../../../libs/testData'
+import { RIDES } from '../../../libs/constants'
 
 // Read-only: the interval ride's page is opened to draw its charts under the policy.
 const RIDE = RIDES.INTERVALS

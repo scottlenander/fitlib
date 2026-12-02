@@ -5,7 +5,7 @@ description: Write, change or debug the Playwright end-to-end tests in tests/e2e
 
 # Playwright tests (tests/e2e/)
 
-The suite tests fitlib's web app in a real browser, the way a person uses it. New and changed tests must look like the existing ones: **steps**, **page objects**, and **components** for the smaller parts of a page. Read one or two nearby specs before writing anything; they are the style guide.
+The suite tests fitlib's web app in a real browser, the way a person uses it: **each test is one user journey**, a task done start to finish, written as **steps**, with **page objects** and **components** holding the locators. Read one or two nearby specs before writing anything; they are the style guide.
 
 All commands run from `tests/e2e/` unless noted.
 
@@ -13,16 +13,26 @@ All commands run from `tests/e2e/` unless noted.
 
 | Path | What's there |
 |---|---|
-| `tests/smoke/` | Quick end-to-end paths through the main pages. |
-| `tests/regression/` | One spec per page or flow (`library`, `rideDetail`, `import`...). |
-| `tests/accessibility/pages.spec.ts` | axe WCAG 2.2 AA scans of every page, in light and dark mode. Add a step here when you add a page. |
+| `tests/smoke/firstRun.spec.ts` | One quick pass through the main pages: the first signal that the app works. |
+| `tests/regression/<area>/` | Journeys by area of the app, one spec per task: `library/` (findRides, manageRides, export), `ride/` (studyARide, lessData, editARide), `compare/`, `trends/` (reviewTraining, goals), `importing/` (importRides, watchedFolders), `settings/` (display, athleteAndBikes, timeZone), `app/` (quality, security). |
+| `tests/regression/app/quality.spec.ts` | axe WCAG 2.2 AA scans of every page in light and dark mode, the phone layout, and the Quit dialog. Add a step here when you add a page or a read-only state. |
 | `pageObjects/*Page.ts` | One class per page, named `<Name>Page` in `<name>Page.ts` (`RidePage` in `ridePage.ts`). |
 | `pageObjects/components/` | Parts used on more than one page (`Header`, `Stats`). No `Page` suffix. |
-| `tests/regression/{rideEdits,bikes,athlete,settings}.spec.ts` | Editing, bikes and defaults, the athlete history, and the theme and units. |
-| `libs/constants.ts` | `RIDES` (the fixture rides, with who uses them) and `UPLOADS` (fixture files that are never in the library). |
+| `libs/constants.ts` | `RIDES` and `EXTRA` (the fixture rides, with who uses them) and `UPLOADS` (fixture files that are never in the library). |
+| `libs/tiles.ts` | `countTiles`: answers OpenStreetMap's map images and counts them. |
 | `libs/testData.ts` | `TestData`: ride ids and set-up shortcuts through the `/e2e/...` routes. |
 
 The app side: one folder per feature in `web/src/` (`library/`, `ride/`, `compare/`, `trends/`, `map/`, `bikes/`, `settings/`, `imports/`, with the shell in `app/` and shared parts in `shared/` and `charts/`), each holding its page and components; e2e-only routes in `src/fitlib/api/routers/e2e.py`; the fixture rides are generated from `tests/fixtures/specs.py`.
+
+## What belongs here
+
+Each behaviour is tested once, at the lowest level that shows it:
+
+- **Here:** a person's task across pages; rendering (charts drawn, maps, tables); interaction (keyboard, focus, dialogs, downloads); state kept across reloads; layout; the content security policy; accessibility.
+- **The API tests** (`tests/api/`): each variant of a rule: every filter, sort and status code, validation refusals, error branches. Within a journey, check one representative case where the page looks and behaves the same for the rest (one filter, not seven).
+- **Vitest** (`web/src/**/*.test.ts`): URL state, form parsing and wording.
+
+A check the page itself decides (a message only the component computes, a button only it disables) stays here. Before removing an e2e check, name the lower-level test that covers it, or add one.
 
 ## Writing or changing a test
 
@@ -30,8 +40,8 @@ The app side: one folder per feature in `web/src/` (`library/`, `ride/`, `compar
 2. **Pick the data.** Rides are the fixture rides in `RIDES`; check `usedBy` and `changes`.
    - Reading a ride can be shared. **If the test changes a ride** (edits it, deletes it, re-imports it), claim one nobody else changes: add your spec to its `usedBy`, set `changes: true`, and write a one-line comment saying what happens to it.
    - Ride ids are random each time the server starts. Get them by file name: `await new TestData(request).rideId(RIDES.ZWIFT.file)`.
-   - **Counts and paging** must leave out rides that other specs change, because specs run in parallel. Narrow with a date filter (see `SINCE_13_AUG` in `library.spec.ts`).
-   - **Settings shared by the whole library** are claimed too (see the comment in `libs/constants.ts`): the bikes spec owns the `indoor` default-bike slot, the athlete spec owns athlete entries dated 2026. Don't set defaults or athlete values that would change other specs' rides.
+   - **Counts and paging** must leave out rides that other specs change, because specs run in parallel. Narrow with a date filter (see `SINCE_13_AUG` in `library/findRides.spec.ts`).
+   - **Settings shared by the whole library** are claimed too (see the comment in `libs/constants.ts`): `settings/athleteAndBikes` owns the `indoor` default-bike slot and athlete entries dated 2026; `trends/goals` owns the goals; `importing/watchedFolders` owns the watched folders. Don't set defaults or athlete values that would change other specs' rides.
    - **Bikes can't be deleted**, so a spec that adds one names it with a per-run suffix (`` `Tarmac ${Date.now().toString(36)}` ``) to stay re-runnable.
 3. **Add or extend page objects** before writing the spec. A spec should not contain raw locators except for a one-off check built from page object pieces.
 4. **Write the spec** with `test.step`s (template in [reference.md](reference.md)).
@@ -40,6 +50,7 @@ The app side: one folder per feature in `web/src/` (`library/`, `ride/`, `compar
 
 ## Rules for specs
 
+- **Journeys:** a test is a task a person does, start to finish (`'edit, export and delete several rides from the library'`), not a snippet of one control. Add to the journey a feature belongs to before starting a new spec.
 - **Steps:** every test body is a sequence of `await test.step('Plain sentence', async () => { ... })`. Name steps after what a person does or sees: `'Switch to metric'`, `'Still metric after a reload, and in the library'`. Set-up is its own first step (`'Start without the 9 Aug ride'`).
 - **Test names** describe behaviour: `'a ride without power leaves out power figures'`.
 - **Page objects at the top** of the test: `const library = new LibraryPage(page)`, `const ride = new RidePage(page)`. Variables drop the `Page` suffix, except `importPage` (`import` is a keyword).
@@ -54,9 +65,10 @@ The app side: one folder per feature in `web/src/` (`library/`, `ride/`, `compar
   Skip it when the line already says it, e.g. `expect(ride.heading).toHaveText(RIDE.name)`. Typical cases that need one: `toBeHidden`/`not.` checks, `toHaveCount(0)`, `toBeDisabled()`, and `toBeVisible()` on a locator whose name doesn't say why it matters.
 - **Wait for the result before moving on.** After an action that loads data (a filter, an import), assert the new rows, count or summary before the next action.
 - **Set-up:** use `TestData` to reach a known start. Anything the test is *about* must go through the UI. Each `TestData` shortcut must also be done through the UI in at least one test.
-- **Re-runnable:** a test must pass when run twice against the same server without re-importing. Reset what it changes at the start, not only at the end (`import.spec.ts` deletes its ride first if it's there).
+- **Re-runnable:** a test must pass when run twice against the same server without re-importing. Reset what it changes at the start, not only at the end (`importing/importRides.spec.ts` resets its ride first).
 - **Browser state:** each test gets a fresh browser context, so the units and dark-mode choices (kept in localStorage) start fresh every time: imperial (the e2e config) and the emulated system colour scheme (`page.emulateMedia({ colorScheme })`).
 - **Shared state in a file** (two tests editing the same ride): `test.describe.configure({ mode: 'serial' })` with a comment saying why.
+- **Accessibility scans** of read-only states go in `regression/app/quality.spec.ts`. A state owned by a serial spec (goals, watched folders) is scanned inline there, so no parallel scan races it.
 - **Comments** are short and say *why*: what the data is for, why a wait is needed, what markup a locator relies on.
 
 ## Rules for page objects and components
@@ -86,8 +98,8 @@ If an element has no good accessible name, fix the component (a label, an `aria-
 ```bash
 cd tests/e2e
 npm run lint && npm run typecheck && npm run format:check   # npm run format fixes formatting
-npx playwright test tests/regression/<spec>.spec.ts          # the spec you touched
-npx playwright test tests/regression/<spec>.spec.ts --repeat-each=3   # catches re-run and timing problems
+npx playwright test tests/regression/<area>/<spec>.spec.ts          # the spec you touched
+npx playwright test tests/regression/<area>/<spec>.spec.ts --repeat-each=3   # catches re-run and timing problems
 npm test                                                      # the whole suite before finishing
 ```
 
@@ -103,7 +115,7 @@ lsof -ti tcp:3200 | xargs kill; sleep 1; lsof -ti tcp:3200 || echo "port 3200 fr
 
 Work out *which* kind of failure it is before changing anything. Don't "fix" a test by loosening its assertion or adding a timeout without knowing the cause.
 
-1. **Reproduce on its own:** `npx playwright test tests/regression/<spec>.spec.ts -g "<test name>"`. Add `--headed` to watch, `--debug` to step through, or `npm run test:ui`.
+1. **Reproduce on its own:** `npx playwright test tests/regression/<area>/<spec>.spec.ts -g "<test name>"`. Add `--headed` to watch, `--debug` to step through, or `npm run test:ui`.
 2. **Read the evidence:** `npm run report` opens the HTML report with the failing step, screenshot, video and trace. `test-results/<folder>/error-context.md` has the page's accessibility tree at the failure, which usually shows what was really on screen. In CI, download the `playwright-report` artifact from the failed run.
 3. **Match the symptom:**
 

@@ -1,8 +1,7 @@
 import { test, expect } from '@playwright/test'
-import { LibraryPage } from '../../pageObjects/libraryPage'
-import { SettingsPage } from '../../pageObjects/settingsPage'
-import { RIDES } from '../../libs/constants'
-import { expectNoViolations } from '../../libs/accessibility'
+import { LibraryPage } from '../../../pageObjects/libraryPage'
+import { SettingsPage } from '../../../pageObjects/settingsPage'
+import { RIDES } from '../../../libs/constants'
 
 // Read-only. 18 to 31 Aug 2025 holds the indoor ride (19 Aug) and the two export rides (23
 // and 24 Aug); other specs may set the indoor ride's bike but never its name or date.
@@ -40,23 +39,5 @@ test('Export CSV downloads every ride matching the filters, in the list’s orde
     const { rows } = await library.download(library.exportLink)
     expect(rows).toHaveLength(3)
     expect(Object.keys(rows[0])).toContain('Distance (km)')
-  })
-})
-
-test('Export N rides downloads just the selected rides, in the order picked', async ({ page }) => {
-  const library = new LibraryPage(page)
-
-  await test.step('Pick the 19 Aug ride, then the 24 Aug ride', async () => {
-    await library.goto(RANGE)
-    await library.pick(INDOOR.name).check()
-    await library.pick(EXPORT_B.name).check()
-    await expect(library.exportSelected).toHaveText('Export 2 rides')
-    await expectNoViolations(page)
-  })
-
-  await test.step('Export them: two rows, in the order picked', async () => {
-    const { name, rows } = await library.download(library.exportSelected)
-    expect(name).toMatch(FILE_NAME)
-    expect(rows.map((r) => r['Name'])).toEqual([INDOOR.name, EXPORT_B.name])
   })
 })

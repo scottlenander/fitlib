@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test'
-import { LibraryPage } from '../../pageObjects/libraryPage'
-import { RidePage } from '../../pageObjects/ridePage'
-import { TrendsPage } from '../../pageObjects/trendsPage'
-import { RIDES } from '../../libs/constants'
+import { LibraryPage } from '../../../pageObjects/libraryPage'
+import { RidePage } from '../../../pageObjects/ridePage'
+import { TrendsPage } from '../../../pageObjects/trendsPage'
+import { RIDES } from '../../../libs/constants'
 
 // Read-only. 18 to 31 Aug 2025 holds the indoor ride (19 Aug, 30 min at 210 W, no heart
 // rate) and the two export rides (23 and 24 Aug); no other spec changes anything that counts
@@ -22,7 +22,7 @@ function today(): Date {
 const iso = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
-test('volume, FTP and efficiency for a fixed range, with their tables', async ({ page }) => {
+test('review a fortnight: volume, FTP, efficiency, fitness and best efforts', async ({ page }) => {
   const trends = new TrendsPage(page)
   const ride = new RidePage(page)
 
@@ -86,15 +86,7 @@ test('volume, FTP and efficiency for a fixed range, with their tables', async ({
   await test.step('Open a ride from the efficiency table', async () => {
     await trends.efficiencyTable.getByRole('link', { name: 'Sat 23 Aug 2025' }).click()
     await expect(ride.heading).toHaveText(EXPORT_A.name)
-  })
-})
-
-test('fitness, and best efforts against the past year and the period before', async ({ page }) => {
-  const trends = new TrendsPage(page)
-  const ride = new RidePage(page)
-
-  await test.step('Open 18 to 31 Aug 2025', async () => {
-    await trends.goto(RANGE)
+    await page.goBack()
     await expect(trends.fitnessChart).toBeVisible()
   })
 
@@ -155,17 +147,35 @@ test('fitness, and best efforts against the past year and the period before', as
   })
 })
 
-test('a preset range ends today and is kept in the URL; a backwards range is refused', async ({
+test('get around Trends: the first page, a preset kept across a reload, and old links', async ({
   page,
 }) => {
   const trends = new TrendsPage(page)
+  const library = new LibraryPage(page)
   const yearAgo = today()
   yearAgo.setDate(yearAgo.getDate() - 364)
 
-  await test.step('Open trends from the header: the last 3 months', async () => {
-    await page.goto('/library')
-    await trends.header.trendsLink.click()
+  await test.step('Open the app: Trends, first in the header', async () => {
+    await page.goto('/')
     await expect(trends.heading).toBeVisible()
+    await expect(page).toHaveURL(/\/trends$/)
+    await expect(trends.header.nav.getByRole('link')).toHaveText([
+      'Trends',
+      'Library',
+      'Import',
+      'Bikes',
+      'Settings',
+    ])
+  })
+
+  await test.step('The app name leads back here', async () => {
+    await trends.header.libraryLink.click()
+    await expect(library.heading).toBeVisible()
+    await trends.header.brand.click()
+    await expect(trends.heading).toBeVisible()
+  })
+
+  await test.step('A preset range ends today: the last 3 months, by default', async () => {
     await expect(trends.preset('3 months')).toBeChecked()
     await expect(trends.to).toHaveValue(iso(today()))
   })
@@ -187,33 +197,6 @@ test('a preset range ends today and is kept in the URL; a backwards range is ref
     await expect(trends.fitness, {
       message: 'Nothing should be shown for a range that ends before it starts',
     }).toBeHidden()
-  })
-})
-
-test('opening the app shows Trends; an old library link still opens the library', async ({
-  page,
-}) => {
-  const trends = new TrendsPage(page)
-  const library = new LibraryPage(page)
-
-  await test.step('Open the app: Trends, first in the header', async () => {
-    await page.goto('/')
-    await expect(trends.heading).toBeVisible()
-    await expect(page).toHaveURL(/\/trends$/)
-    await expect(trends.header.nav.getByRole('link')).toHaveText([
-      'Trends',
-      'Library',
-      'Import',
-      'Bikes',
-      'Settings',
-    ])
-  })
-
-  await test.step('The app name leads back here', async () => {
-    await trends.header.libraryLink.click()
-    await expect(library.heading).toBeVisible()
-    await trends.header.brand.click()
-    await expect(trends.heading).toBeVisible()
   })
 
   await test.step('A library link from before, with a search, opens the library', async () => {
