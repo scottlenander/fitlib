@@ -71,6 +71,8 @@ test('compare rides: pick them, line them up, and trim the comparison', async ({
 
   await test.step('Remove the Zwift and indoor rides: the outdoor two, side by side', async () => {
     await compare.remove(ZWIFT.name).click()
+    // Each removal changes the address and reloads the comparison: wait for it.
+    await expect(compare.rides).toHaveCount(3)
     await compare.remove(INDOOR.name).click()
     await expect(compare.columnHeads()).toHaveText([INTERVALS.name, HR_ONLY.name])
     await expect(compare.figure('Distance', 0)).toHaveText('19.9 mi')

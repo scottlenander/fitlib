@@ -39,7 +39,6 @@ export const RIDES = {
       'regression/ride/lessData.spec.ts',
       'regression/ride/studyARide.spec.ts',
       'regression/settings/display.spec.ts',
-      'smoke/libraryToRide.spec.ts',
     ],
   },
   INTERVALS: {
@@ -48,16 +47,15 @@ export const RIDES = {
     date: '2025-08-05',
     changes: false,
     usedBy: [
-      'accessibility/pages.spec.ts',
+      'regression/app/quality.spec.ts',
+      'regression/app/security.spec.ts',
       'regression/compare/compareRides.spec.ts',
       'regression/importing/importRides.spec.ts',
       'regression/library/findRides.spec.ts',
-      'regression/phoneWidth.spec.ts',
       'regression/ride/studyARide.spec.ts',
-      'regression/security.spec.ts',
       'regression/settings/display.spec.ts',
       'regression/trends/reviewTraining.spec.ts',
-      'smoke/libraryToRide.spec.ts',
+      'smoke/firstRun.spec.ts',
     ],
   },
   PAUSE: {
@@ -82,7 +80,7 @@ export const RIDES = {
     date: '2025-08-16',
     changes: false,
     usedBy: [
-      'accessibility/pages.spec.ts',
+      'regression/app/quality.spec.ts',
       'regression/compare/compareRides.spec.ts',
       'regression/library/findRides.spec.ts',
       'regression/ride/lessData.spec.ts',
@@ -112,10 +110,10 @@ export const RIDES = {
     date: '2025-08-23',
     changes: false,
     usedBy: [
+      'regression/app/quality.spec.ts',
       'regression/compare/compareRides.spec.ts',
       'regression/library/export.spec.ts',
       'regression/library/findRides.spec.ts',
-      'regression/phoneWidth.spec.ts',
       'regression/ride/studyARide.spec.ts',
       'regression/trends/reviewTraining.spec.ts',
     ],
@@ -135,12 +133,12 @@ export const RIDES = {
     date: '2025-08-24',
     changes: false,
     usedBy: [
+      'regression/app/quality.spec.ts',
       'regression/library/export.spec.ts',
       'regression/library/findRides.spec.ts',
-      'regression/phoneWidth.spec.ts',
       'regression/ride/studyARide.spec.ts',
       'regression/settings/display.spec.ts',
-      'smoke/libraryToRide.spec.ts',
+      'smoke/firstRun.spec.ts',
     ],
   },
 } as const satisfies Record<string, FixtureRide>
@@ -180,10 +178,5 @@ export const EXTRA = {
     file: 'garmin_arras_bulk_2.fit',
     name: 'Garmin 2025-08-04 07:30',
     usedBy: ['regression/library/manageRides.spec.ts'],
-  },
-  DELETE: {
-    file: 'garmin_arras_delete.fit',
-    name: 'Garmin 2025-08-08 18:00',
-    usedBy: [],
   },
 } as const
