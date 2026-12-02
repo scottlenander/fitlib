@@ -1,4 +1,4 @@
-"""Health: status, the ride count and the background recompute."""
+"""Health: status, the ride count, rides needing new figures, and the background recompute."""
 
 from __future__ import annotations
 
@@ -11,7 +11,11 @@ from fitlib import __version__
 from fitlib.api import create_app
 from fitlib.config import Config
 from fitlib.services.recompute import BackgroundRecompute, RecomputeState
+from fitlib.store.factory import open_stores
+from tests.api.conftest import Api
 from tests.clients import LOCAL
+
+ZWIFT = "2025-08-02-08-29-42.fit"
 
 
 def test_health_reports_ok_and_the_ride_count(client: TestClient):
@@ -64,3 +68,18 @@ def test_health_reports_the_background_recompute(config: Config):
         body = client.get("/api/health").json()
 
     assert body["recompute"] == {"total": 5, "done": 2}
+
+
+def test_health_counts_outdated_rides(writer: Api):
+    """The health check says how many rides need recomputing.
+
+    Given: the fixture library with one ride marked as computed by version 1.
+    Expect: 1 outdated ride.
+    """
+    with open_stores(writer.config) as stores:
+        ride = stores.catalog.get_ride(writer.ids[ZWIFT])
+        stores.catalog.replace_summary(ride.id, ride.summary, metrics_version=1)
+
+    response = writer.client.get("/api/health")
+
+    assert response.json()["outdated_rides"] == 1
