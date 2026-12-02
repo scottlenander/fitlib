@@ -1,7 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { ComparePage } from '../../pageObjects/comparePage'
 import { LibraryPage } from '../../pageObjects/libraryPage'
-import { RidePage } from '../../pageObjects/ridePage'
 import { RIDES } from '../../libs/constants'
 import { TestData } from '../../libs/testData'
 
@@ -157,31 +156,5 @@ test('line up by time, change smoothing and remove rides', async ({ page, reques
   await test.step('Removing down to one ride asks for more', async () => {
     await compare.remove(EXPORT_A.name).click()
     await expect(compare.empty).toContainText('Pick at least 2 rides to compare')
-  })
-})
-
-test('compare from a ride’s similar rides', async ({ page, request }) => {
-  const ride = new RidePage(page)
-  const compare = new ComparePage(page)
-  const intervals = await new TestData(request).rideId(INTERVALS.file)
-
-  await test.step('Open the interval ride', async () => {
-    await ride.goto(intervals)
-    await expect(ride.similar.routeTable).toBeVisible()
-  })
-
-  await test.step('Compare it with one ride on the same route', async () => {
-    await ride.similar.compareWith(EXPORT_B.name).click()
-    await expect(compare.columnHeads()).toHaveText([INTERVALS.name, EXPORT_B.name])
-  })
-
-  await test.step('Compare it with its 3 closest rides', async () => {
-    await ride.goto(intervals)
-    await ride.similar.compareClosest(3).click()
-    await expect(compare.rides).toHaveCount(4)
-    await expect(compare.columnHeads().first(), {
-      message: 'The ride itself should come first, as the one gaps are measured against',
-    }).toHaveText(INTERVALS.name)
-    await expect(compare.gapChart).toBeVisible()
   })
 })

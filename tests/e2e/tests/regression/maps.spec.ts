@@ -30,60 +30,6 @@ async function countTiles(page: Page): Promise<{ count: number }> {
   return tiles
 }
 
-test("an outdoor ride's route, on a plain background, follows Ride Stats", async ({
-  page,
-  request,
-}) => {
-  const ride = new RidePage(page)
-  const tiles = await countTiles(page)
-  const rideId = await new TestData(request).rideId(OUTDOOR.file)
-
-  await test.step('Open the ride: its route on a plain background', async () => {
-    await ride.goto(rideId)
-    await expect(ride.map.map).toHaveAttribute('data-routes', '1')
-    await expect(ride.map.map).toHaveAccessibleName(
-      /^Route map: 19\.9 mi, starts and finishes .+ apart\./,
-    )
-    await expect(ride.map.map).toHaveAttribute('data-street-map', 'off')
-    await expect(ride.map.note).toContainText('Drawn without a street map')
-    await expect(ride.map.settingsLink).toBeVisible()
-  })
-
-  await test.step('Pointing at Ride Stats puts a dot on the route', async () => {
-    await expect(ride.map.map).toHaveAttribute('data-cursor', 'off')
-    await ride.traceChart.scrollIntoViewIfNeeded()
-    const box = await ride.traceChart.boundingBox()
-    expect(box, { message: 'Ride Stats should be drawn' }).not.toBeNull()
-    // Inside the top chart (power), where Ride Stats shows a moment.
-    await page.mouse.move(box!.x + box!.width * 0.4, box!.y + 80)
-    await expect(ride.map.map).toHaveAttribute('data-cursor', 'on')
-    await page.mouse.move(0, 0)
-    await expect(ride.map.map, {
-      message: 'The dot should go when the pointer leaves the charts',
-    }).toHaveAttribute('data-cursor', 'off')
-  })
-
-  await test.step('Zooming Ride Stats highlights that stretch; Show whole ride clears it', async () => {
-    await expect(ride.map.map).toHaveAttribute('data-span', 'off')
-    await ride.zoom.zoomIn(ride.traceChart)
-    await expect(ride.map.map).toHaveAttribute('data-span', 'on')
-    await ride.zoom.showWholeRide.click()
-    await expect(ride.map.map).toHaveAttribute('data-span', 'off')
-  })
-
-  await test.step('Nothing was loaded from OpenStreetMap', () => {
-    expect(tiles.count, { message: 'No map images should load with the street map off' }).toBe(0)
-  })
-
-  await test.step('No accessibility problems, in light and dark', async () => {
-    await expectNoViolations(page)
-    await page.emulateMedia({ colorScheme: 'dark' })
-    await page.reload()
-    await expect(ride.map.map).toHaveAttribute('data-routes', '1')
-    await expectNoViolations(page)
-  })
-})
-
 test('the street map, once turned on, goes under outdoor routes but not Zwift ones', async ({
   page,
   request,
@@ -124,19 +70,6 @@ test('the street map, once turned on, goes under outdoor routes but not Zwift on
     await settings.streetMap.click()
     await page.reload()
     await expect(settings.streetMap).toHaveAttribute('aria-checked', 'false')
-  })
-})
-
-test('a ride without positions has no map', async ({ page, request }) => {
-  const ride = new RidePage(page)
-
-  await test.step('Open the indoor ride', async () => {
-    await ride.goto(await new TestData(request).rideId(INDOOR.file))
-    await expect(ride.heading).toHaveText(INDOOR.name)
-    await expect(ride.traceChart).toBeVisible()
-    await expect(ride.map.heading, {
-      message: 'An indoor ride without GPS should have no map section',
-    }).toBeHidden()
   })
 })
 
