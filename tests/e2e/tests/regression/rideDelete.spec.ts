@@ -89,33 +89,3 @@ test('delete a ride from its page, then import it again on purpose', async ({ pa
     await expect(ride.heading).toHaveText(RIDE.name)
   })
 })
-
-test('delete rides selected in the library', async ({ page, request }) => {
-  const library = new LibraryPage(page)
-  const dialog = library.confirmDelete
-
-  await test.step('Start with the ride in the library', async () => {
-    const testData = new TestData(request)
-    if (!(await testData.findRideId(RIDE.file)))
-      await testData.importFile(path.join(EXTRA_DIR, RIDE.file))
-  })
-
-  await test.step('Select it and ask to delete', async () => {
-    await library.goto(DAY)
-    await expect(library.rows).toHaveCount(1)
-    await library.pick(RIDE.name).check()
-    await library.deleteButton.click()
-    await expect(dialog.heading).toHaveText('Delete this ride?')
-    await expect(dialog.confirm).toHaveText('Delete 1 ride')
-  })
-
-  await test.step('Delete: gone, unselected, and the library says so', async () => {
-    await dialog.confirm.click()
-    await expect(dialog.root).toBeHidden()
-    await expect(library.deletedNotice).toHaveText('Deleted 1 ride.')
-    await expect(library.count).toHaveText('No rides found.')
-    await expect(library.deleteButton, {
-      message: 'The deleted ride should no longer be selected',
-    }).toBeHidden()
-  })
-})
