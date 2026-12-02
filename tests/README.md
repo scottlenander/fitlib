@@ -70,9 +70,10 @@ a 1989 local time inside, the odometer on the first record only), Garmin interva
 segment, a 10-minute pause, smart recording (irregular samples), no power meter, an indoor ride
 without HR or GPS, a second recording of the Zwift ride, a ride from another maker (Wahoo) with no
 time zone and no power or heart rate, a run, two rides inside a `.zip`, an exact duplicate and a
-truncated file. Four more rides, outdoor near Arras with heart rate only (3, 4, 7 and 8 Aug), are
+truncated file. Three more rides, outdoor near Arras with heart rate only (3, 4 and 7 Aug), are
 kept in `tests/fixtures/extra/` rather than the fixture folder, so they're never in the library at
-the start: the browser tests drop one into a watched folder, edit two together and delete one.
+the start: the browser tests drop one into a watched folder, and edit, export and delete two
+together.
 
 The files in `tests/fixtures/fit/` are generated from the specs and committed. After changing the
 specs or the generator, rebuild them:
@@ -94,11 +95,11 @@ some test:
 | Shortcut | `TestData` | Also tested through the UI by |
 |---|---|---|
 | `GET /e2e/rides` | `rideIds`, `rideId`, `findRideId` | (read-only) |
-| `POST /e2e/rides/{id}/reset-meta` | `resetMeta` | Editing rides (`rideEdits.spec.ts`) |
-| `POST /e2e/rides/{id}/delete` | `deleteRide` (doesn't remember the file as deleted) | Deleting rides (`rideDelete.spec.ts`) |
-| `POST /e2e/reset`, `POST /e2e/import/{file}` | (not used yet) | Importing (`import.spec.ts`) |
-| `POST /api/imports` | `importFile` (extra rides kept out of the library at start-up) | Importing (`import.spec.ts`) |
-| `GET /api/watch`, `DELETE /api/watch/folders` | `stopWatchingLeftovers` (folders a failed run left) | Watched folders (`watchedFolders.spec.ts`) |
+| `POST /e2e/rides/{id}/reset-meta` | `resetMeta` | Editing a ride (`ride/editARide`) |
+| `POST /e2e/rides/{id}/delete` | `deleteRide` (doesn't remember the file as deleted) | Deleting rides (`importing/importRides`, `library/manageRides`) |
+| `POST /e2e/reset`, `POST /e2e/import/{file}` | (not used yet) | Importing (`importing/importRides`) |
+| `POST /api/imports` | `importFile` (extra rides kept out of the library at start-up) | Importing (`importing/importRides`) |
+| `GET /api/watch`, `DELETE /api/watch/folders` | `stopWatchingLeftovers` (folders a failed run left) | Watched folders (`importing/watchedFolders`) |
 
 In e2e mode, only folders inside the temp folder can be watched, and no folders are suggested.
 
@@ -354,109 +355,67 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
 
 ### Browser tests
 
-- **Browser tests** (`tests/e2e/`), each written as steps with page objects:
-  - *Smoke*: library → open a ride → back → import page → pick two rides and compare them → trends
-    over all the rides.
-  - *Trends* (18 to 31 Aug 2025, rides no other spec changes): the range from the URL; estimated
-    FTP; volume by week as a table, distance instead of time, by month; FTP each Sunday; efficiency
-    of the rides with heart rate, opening one; fitness's table with that day's TSS; best power
-    against the past year and the period before (with the difference), heart rate, opening the ride
-    behind a best and back with choices kept; a preset from the header ending today, kept across a
-    reload; a backwards range refused; the app opening on Trends (first in the header, the app's
-    name leading back to it) and an old library link with a search opening the library.
-  - *Library*: search and an empty result; each filter and filters combined; sorting both ways;
-    paging, kept across a reload; the estimated-TSS mark; the World filter (Watopia finding the
-    Zwift ride, shown as "Zwift (Watopia)", London nothing, Garmin clearing the world).
-  - *Ride detail*: summary, training with an estimated FTP, zones, best efforts, laps and charts; a
-    ride without power (only TSS from heart rate and the threshold from your rides); a start time
-    without a real local time (UTC; Zwift's 1989 date ignored); switching units, remembered across
-    reloads and pages; an unknown ride; where the start time came from (the device, or the Zwift
-    ride's file name), and the Zwift ride's world.
-  - *Import*: a new ride imported and opened from the results, listed as a new best (fastest on its
-    loop) and its page saying what it beat; duplicates, a run, an overlapping recording and a broken
-    file reported.
-  - *Records*: the intervals ride's four power records up from the Zwift ride, marked in Best
-    efforts, linking to the Zwift ride, which is the longest; a ride holding none has no Records
-    section.
-  - *Export* (18 to 31 Aug, read-only): Export CSV downloads the three rides there, newest
-    first, in miles; in metric, with two rides a page, still all three, in km; two rides picked
-    and exported, in the order picked. Accessibility scan with the selection bar.
-  - *Goals* (owns the library's goals, cleared first and removed at the end): a zero target
-    refused; a weekly riding time goal set in Settings from this Monday, then replaced (not
-    added); a monthly distance goal typed in miles beside it; both on Trends with this period's
-    progress and a named bar; both removed from Settings, leaving Trends without a Goals
-    section. Accessibility scans of both pages with goals.
-  - *Ride edits*: every detail edited, shown on the ride and found in the library by name, tag, bike
-    and effort; clearing details; a too-long tag refused with nothing saved; Cancel.
-  - *Maps*: an outdoor ride's route on a plain background, named with its distance and
-    start-to-finish gap, pointing at Ride Stats putting a dot on it and zooming highlighting a
-    stretch (cleared by Show whole ride), no map images loaded, accessibility scans in light and
-    dark. The street map switched on in Settings: map images under an outdoor route (answered by the
-    test, never fetched) with OpenStreetMap's credit; none for the Zwift ride, drawn on a plain
-    background as Watopia; switched off and kept off across a reload. No map for the indoor ride.
-    Compare: two outdoor routes sharing a map, the Zwift and indoor rides listed, an accessibility
-    scan.
-  - *Rides that are gone* (an id no ride has, standing for one deleted since; nothing is changed): a
-    compare link naming it compares the other two and says one was left out (no longer in the link);
-    with one ride left, the page asks for more. A selection holding it: an edit unselects it and
-    changes nothing, and deleting a selection of only that ride unselects it and deletes nothing.
-  - *Deleting rides* (an extra ride on 8 Aug, imported by the spec): asking from its page, Cancel
-    focused, cancelling with the button and with Escape, an accessibility scan of the dialog;
-    deleting, back in the library with "Deleted …" (not again after a reload), the ride gone and its
-    page not found; importing its file again leaving it out as deleted before, and **Import them
-    anyway** bringing it back. Deleting it from the library's selection: "Delete 1 ride", gone,
-    unselected and "Deleted 1 ride.".
-  - *Bulk edits* (two extra rides on 3 and 4 Aug, imported by the spec): both selected with the page
-    checkbox and given an effort, a new bike and two tags; one unselected (the page box
-    part-ticked), the other's effort cleared and a tag taken off; the library's filters finding the
-    edits; Close and Clear selection. A too-long tag refused with neither ride changed. An
-    accessibility scan with the form open.
-  - *Bikes*: add (a duplicate name refused), rename and change kind, retire and bring back; the
-    default timeline (set, no bike, remove); Preview and Apply, giving the indoor ride its default
-    bike.
-  - *Athlete*: save (including threshold heart rate), carry forward, replace and remove values;
-    weight in lb and kg; an empty entry refused. A year of birth (this year, so no fixture ride
-    changes) saved with its estimate, kept across a reload, 1899 refused, and cleared.
-  - *Settings*: the theme button showing the system's mode until clicked, its hover hint, switching
-    and staying switched across reloads and pages, header and Settings in sync; metric units
-    switched in Settings only and applying everywhere.
-  - *Quit*: the button in the header, its dialog with Cancel focused, and Cancel and Escape keeping
-    fitlib running (pressing Quit would stop the shared server; the API tests stop a real one). An
-    accessibility scan of the dialog.
-  - *Time zone*: the ride without a time zone said to be in UTC, marked UTC in the library; choosing
-    New York moves it to the evening before, said to be the default, with the link to Settings;
-    clearing returns it to UTC; on a computer in Tokyo, one click picks Asia/Tokyo. The Zwift ride
-    is dated by its file name (in *Ride detail*).
-  - *Watched folders*: a new temp folder watched through Settings; the extra ride dropped into it
-    imported once it settles, listed with its link, announced on the page (with a new best when
-    other specs' rides share its loop), opened from the notice,
-    and the notice dismissed; stopping watching keeps the ride. Scan now finding a broken file
-    (listed) and a ride already in the library (not listed, not announced); on a phone, long paths
-    wrap. Paths that aren't full, don't exist, or are outside the temp folder refused with the
-    reason. Accessibility scans with the notice and the latest files.
-  - *Similar rides*: the other rides on the loop listed as the same route, newest first, and opened;
-    the effort tab reached with the arrow keys, closest first, no HR-only rides; the indoor ride (no
-    GPS) and the Zwift ride (alone in Watopia) saying why there's nothing; progress on the loop,
-    oldest first with this ride marked, by speed then power, opening the oldest ride, the ride
-    without power's TSS marked "HR*" and explained, and no progress section for a ride alone on its
-    route.
-  - *Ride stats*: switching the charts between time and distance; the zoom bar's label, and Show
-    whole ride enabled once zoomed in and resetting it.
-  - *Security*: the app served with its Content-Security-Policy, and the library, a ride with its
-    charts, Trends, Bikes and Settings working under it with no violations; a remembered theme
-    applied by the theme script alone, before the app's code runs. A page on another site (served by
-    the test on another local port, since Chromium already keeps public sites away from localhost)
-    uploading to the import: fitlib answers 403, read from the browser's network log, and the page
-    can't see the answer.
-  - *Phone width*: the library, ride, compare and trends pages (and Settings, in *Watched folders*)
-    don't scroll sideways on a 390 px screen, and pass the accessibility scan there (wide tables
-    scroll in boxes a keyboard can reach).
-  - *Compare*: two rides picked in the library and compared (figures side by side, lined up by
-    distance with a time gap, zoomed in and back out), picks kept back in the library; a fifth ride
-    selected but not compared, picks kept while filtering, cleared; lining up by time, smoothing off
-    and removing rides down to one; comparing from Similar rides, with one ride and with the 3
-    closest.
-  - *Accessibility*: axe WCAG 2.2 AA scans of every page (including Bikes, Settings, the ride's edit
-    form, both Similar rides tabs, route progress with its table, the compare page by distance, by
-    time and with too few rides, and Trends with every table shown and with a backwards range) in
-    light mode, dark mode from the system, and dark mode chosen in the app.
+- **Browser tests** (`tests/e2e/`): each test is a user journey, written as steps with page objects.
+  Variants of a rule (each filter, each refusal) are API and Vitest checks; a journey checks one
+  representative case.
+  - *Smoke* (`smoke/firstRun`): the app opens on Trends, then the library, a ride, a comparison
+    and the Import page.
+  - *Library* (`regression/library/`): **findRides**: the estimated-TSS mark, a search and an empty
+    result, the World filter, sorting both ways, paging, the view kept across a reload, going back
+    to page 1 on a bigger page. **manageRides** (the two extra rides on 3 and 4 Aug): picked with
+    the page box, edited together (effort, bike, tags), one unselected and changed alone, the edits
+    found by the filters and in the exported CSV; a ride deleted elsewhere unselected when editing
+    and when deleting, with nothing changed and the dialog asking again; both deleted. **export**:
+    Export CSV of every ride matching the filters, across pages, in miles and in km.
+  - *Ride* (`regression/ride/`): **studyARide** (the interval ride, from the library): its figures
+    with an estimated FTP, zones, best efforts with record marks, laps; its four power records and
+    the Zwift ride they beat (the longest); Ride Stats by time and distance; the map following the
+    pointer and the zoom, with no map images loaded; similar rides by route (newest first) and, by
+    the arrow keys, by effort; progress on the route, oldest first, then by power; comparing it with
+    one ride and with its 3 closest. **lessData**: a ride without power (heart rate only, TSS and
+    threshold from heart rate, no records), the Zwift ride (dated by its file name, in Watopia, on a
+    plain map, alone on its route, no progress), the indoor ride (no map, no route), a ride that
+    doesn't exist. **editARide** (the 12 Aug ride): every detail edited, kept after a reload, found
+    by name, tag, bike and effort; effort and tags cleared; a change cancelled.
+  - *Compare* (`regression/compare/compareRides`): four rides picked, a fifth selectable but not
+    comparable, picks kept while filtering; the outdoor routes on one map and the others listed;
+    lined up by time with smoothing off, kept in the address; rides removed down to the outdoor
+    two (figures side by side), by distance with the time gap, zoomed in and out, down to one;
+    picks kept in the library until cleared; a link naming a ride gone since leaving it out.
+  - *Trends* (`regression/trends/`): **reviewTraining**: 18 to 31 Aug 2025 (rides no other spec
+    changes): volume by week and month and by distance, FTP each Sunday, efficiency, opening a ride
+    from a table, fitness each Sunday, best power against the past year and the period before,
+    heart rate, opening the rides behind the bests with the choices kept; and getting around: the
+    app opening on Trends, first in the header, the app's name leading back, a preset ending today
+    kept across a reload, a backwards range refused, an old library link with a search.
+    **goals** (owns the goals): set in Settings, replaced, a second in miles, shown on Trends with
+    named bars, removed; accessibility scans with goals.
+  - *Importing* (`regression/importing/`): **importRides** (the 9 Aug ride): uploaded with a copy, a
+    run, an overlapping recording and a broken file, each listed with why; a new best; its page
+    saying what it beat; deleting it (Cancel focused, Cancel and Escape keep it), the notice shown
+    once; uploading it again left out as deleted before, then imported anyway. **watchedFolders**
+    (owns the watched folders): a new temp folder watched, a ride dropped in, imported once it
+    settles, announced (with a new best when other specs' rides share its loop), opened and
+    dismissed; a ride already in the library and a broken file scanned (only the broken file
+    listed, nothing announced); a long path wrapping on a phone, with an accessibility scan;
+    stopping watching keeps the ride.
+  - *Settings* (`regression/settings/`): **display**: the theme following the system, chosen,
+    kept across a reload and pages, winning over the system; metric units for a ride (after a
+    reload) and the library, set in Settings only; the street map under an outdoor route with its
+    credit and map images, not under a Zwift route, off again after a reload. **athleteAndBikes**:
+    athlete values from March (weight in lb), a new FTP from June with weight carried forward,
+    June replaced, kg in metric, June removed; a year of birth estimating threshold heart rate; a
+    bike added, renamed, retired, brought back; another made the indoor default, an entry with no
+    bike added and removed, the defaults previewed and applied, the indoor ride marked, nothing left
+    to apply. **timeZone**: a ride without a time zone in UTC, marked in the library, moved by a
+    default (New York) and back; on a computer in Tokyo, the computer's zone in one click.
+  - *App* (`regression/app/`): **quality**: axe WCAG 2.2 AA scans of every page (including the
+    selection bar with the edit form, a ride's delete and details forms, both Similar rides tabs,
+    route progress, compare by distance and by time and with too few rides, Trends with every
+    table and with a backwards range, Import before and after, Bikes, Settings, the Quit dialog,
+    not-found pages) in light mode, dark mode from the system, and dark mode chosen in the app; the
+    library, ride, compare and trends pages fitting a 390 px screen; Quit asking first, with Cancel
+    focused, Cancel and Escape keeping fitlib running. **security**: the app working under its
+    Content-Security-Policy with no violations, a remembered theme applied before the app's code
+    runs, and a page on another site unable to upload to the import (403, read from the browser's
+    network log).

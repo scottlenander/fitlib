@@ -125,7 +125,7 @@ Keep the existing classes; the id is added beside them. Ids stay in production.
 
 ## Adding a page to the accessibility scan
 
-In `tests/accessibility/pages.spec.ts`, add a step to the test (it runs in light and dark mode):
+In `tests/regression/app/quality.spec.ts`, add a step to the scan (it runs in light and dark mode):
 
 ```ts
 await test.step('Settings', async () => {
