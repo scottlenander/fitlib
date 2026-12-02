@@ -61,17 +61,29 @@ def test_watch_add_list_scan_and_remove(config: Path, activities: Path):
     assert "No watched folders" in empty.output
 
 
-def test_watch_refusal_is_reported(config: Path):
-    """A folder that can't be watched is refused with the reason and exit code 2.
+@pytest.mark.parametrize(
+    ("args", "message"),
+    [
+        # The library folder is refused by the same check as a relative path (the watcher's
+        # rules are in services/test_watching and the API).
+        (("add", "Activities"), "Give the folder's full path"),
+        (("add", "{activities}"), "is already watched"),
+        (("remove", "/no/such/folder"), "isn't a watched folder"),
+    ],
+    ids=["relative", "twice", "remove-unknown"],
+)
+def test_watch_refusals(config: Path, activities: Path, args, message):
+    """A relative path, a folder watched already, or one that isn't watched, is refused.
 
-    Given: a relative path. (The watcher's other refusals are tested in
-    services/test_watching and the API.)
-    Expect: exit code 2 and "Give the folder's full path".
+    Given: the folder watched, then each of those.
+    Expect: exit code 2 with the reason.
     """
-    result = run(config, "watch", "add", "Activities")
+    run(config, "watch", "add", str(activities))
+
+    result = run(config, "watch", *(a.format(activities=activities) for a in args))
 
     assert result.exit_code == EXIT_ERROR
-    assert "Give the folder's full path" in result.output
+    assert message in result.output
 
 
 def test_watch_scan_leaves_files_still_being_written(config: Path, activities: Path):
