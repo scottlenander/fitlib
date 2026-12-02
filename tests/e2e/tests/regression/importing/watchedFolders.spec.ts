@@ -2,27 +2,26 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { test, expect } from '@playwright/test'
-import { LibraryPage } from '../../pageObjects/libraryPage'
-import { RidePage } from '../../pageObjects/ridePage'
-import { SettingsPage } from '../../pageObjects/settingsPage'
-import { expectNoViolations } from '../../libs/accessibility'
-import { EXTRA, EXTRA_DIR, FIXTURES_DIR, RIDES, UPLOADS } from '../../libs/constants'
-import { TestData } from '../../libs/testData'
+import { LibraryPage } from '../../../pageObjects/libraryPage'
+import { RidePage } from '../../../pageObjects/ridePage'
+import { SettingsPage } from '../../../pageObjects/settingsPage'
+import { expectNoViolations } from '../../../libs/accessibility'
+import { EXTRA, EXTRA_DIR, FIXTURES_DIR, RIDES, UPLOADS } from '../../../libs/constants'
+import { TestData } from '../../../libs/testData'
 
-// This spec owns the watched folders. Each test watches a new folder of its own in the temp
-// folder (in e2e mode only folders there can be watched) and stops watching it at the end;
-// checks only look at that folder, so copies of a test can run side by side. The extra ride
-// is deleted first, then dropped into the folder and imported by the server's watcher (once
-// it has stopped changing for 10 s, then shown within the 5 s Settings checks).
+// This spec owns the watched folders. It watches a new folder of its own in the temp folder
+// (in e2e mode only folders there can be watched) and stops watching it at the end; checks
+// only look at that folder. The extra ride is deleted first, then dropped into the folder and
+// imported by the server's watcher (once it has stopped changing for 10 s, then shown within
+// the 5 s Settings checks). Folders that can't be watched are refused in the API tests
+// (importing/test_watch.py).
 const WATCHED = EXTRA.WATCHED
 // Already in the library at start-up: found again, and left out of the latest files.
 const ALREADY = RIDES.ZWIFT
 const IMPORT_TIMEOUT = 40_000
 
-// One at a time: the first test's import mustn't land while the second checks that nothing
-// new is announced. There's one extra ride, so copies of the first test can't overlap
-// either: check re-runs with --repeat-each=3 --workers=1 (CI runs one worker anyway).
-test.describe.configure({ mode: 'serial' })
+// There's one extra ride, so copies of this test can't overlap: check re-runs with
+// --repeat-each=3 --workers=1 (CI runs one worker anyway).
 
 const PREFIX = 'fitlib-watch-'
 
@@ -36,7 +35,7 @@ test.beforeEach(async ({ request }) => {
   await new TestData(request).stopWatchingLeftovers(PREFIX)
 })
 
-test('a ride dropped into a watched folder is imported, announced and opened', async ({
+test('watch a folder: a new ride is imported and announced, a scan finds the rest', async ({
   page,
   request,
 }) => {
@@ -88,29 +87,13 @@ test('a ride dropped into a watched folder is imported, announced and opened', a
       message: 'A dismissed notice should not come back for the same ride',
     }).toBeHidden()
   })
-
-  await test.step('Stop watching: the ride stays in the library', async () => {
+  await test.step('Add a ride already in the library and a broken file, then scan', async () => {
     await settings.goto()
-    await settings.stopWatching(folder).click()
-    await expect(settings.watchedFolder(folder)).toHaveCount(0)
-    await library.goto({ since: '2025-08-07', until: '2025-08-07' })
-    await expect(library.row(WATCHED.name)).toBeVisible()
-  })
-})
-
-test('Scan now finds what is in a folder; rides already there are not listed', async ({ page }) => {
-  const settings = new SettingsPage(page)
-  const folder = newFolder()
-  // Written long ago, so a scan takes them at once rather than waiting for them to settle.
-  for (const file of [ALREADY.file, UPLOADS.CORRUPT]) {
-    fs.copyFileSync(path.join(FIXTURES_DIR, file), path.join(folder, file))
-    fs.utimesSync(path.join(folder, file), new Date(2025, 0, 1), new Date(2025, 0, 1))
-  }
-
-  await test.step('Watch the folder and scan it', async () => {
-    await settings.goto()
-    await settings.watchFolder(folder)
-    await expect(settings.watchedFolder(folder)).toBeVisible()
+    // Written long ago, so a scan takes them at once rather than waiting for them to settle.
+    for (const file of [ALREADY.file, UPLOADS.CORRUPT]) {
+      fs.copyFileSync(path.join(FIXTURES_DIR, file), path.join(folder, file))
+      fs.utimesSync(path.join(folder, file), new Date(2025, 0, 1), new Date(2025, 0, 1))
+    }
     await settings.scanNow.click()
     await expect(settings.scanResult).toHaveText('Looking for new rides in the watched folders…')
   })
@@ -119,7 +102,7 @@ test('Scan now finds what is in a folder; rides already there are not listed', a
     await expect(settings.latestFile(UPLOADS.CORRUPT)).toContainText("Couldn't be read", {
       timeout: IMPORT_TIMEOUT,
     })
-    await expect(settings.watchedFolder(folder)).toContainText('2 files found')
+    await expect(settings.watchedFolder(folder)).toContainText('3 files found')
     await expect(settings.latestFile(ALREADY.file), {
       message: 'A ride already in the library should not be listed as new',
     }).toHaveCount(0)
@@ -137,35 +120,11 @@ test('Scan now finds what is in a folder; rides already there are not listed', a
     await expectNoViolations(page)
   })
 
-  await test.step('Clean up', async () => {
+  await test.step('Stop watching: the ride stays in the library', async () => {
+    await settings.goto()
     await settings.stopWatching(folder).click()
     await expect(settings.watchedFolder(folder)).toHaveCount(0)
-  })
-})
-
-test('folders that cannot be watched are refused with the reason', async ({ page }) => {
-  const settings = new SettingsPage(page)
-  const missing = path.join(os.tmpdir(), 'fitlib-watch-no-such-folder')
-
-  await test.step('A path that is not a full path', async () => {
-    await settings.goto()
-    await settings.watchFolder('Activities')
-    await expect(settings.watchError).toContainText("Give the folder's full path")
-  })
-
-  await test.step('A folder that does not exist', async () => {
-    await settings.watchFolder(missing)
-    await expect(settings.watchError).toContainText("There's no folder at")
-  })
-
-  await test.step('A folder outside the temp folder (e2e mode keeps to it)', async () => {
-    await settings.watchFolder(FIXTURES_DIR)
-    await expect(settings.watchError).toContainText('Only folders inside')
-    await expect(settings.watchedFolder(FIXTURES_DIR), {
-      message: 'Nothing should have been added',
-    }).toHaveCount(0)
-    await expect(settings.folderToWatch, {
-      message: 'The path should stay, to be corrected',
-    }).toHaveValue(FIXTURES_DIR)
+    await library.goto({ since: '2025-08-07', until: '2025-08-07' })
+    await expect(library.row(WATCHED.name)).toBeVisible()
   })
 })

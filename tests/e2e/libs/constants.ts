@@ -34,11 +34,11 @@ export const RIDES = {
     changes: false,
     usedBy: [
       'regression/compare/compareRides.spec.ts',
+      'regression/importing/watchedFolders.spec.ts',
       'regression/library/findRides.spec.ts',
       'regression/maps.spec.ts',
       'regression/ride/lessData.spec.ts',
       'regression/ride/studyARide.spec.ts',
-      'regression/watchedFolders.spec.ts',
       'smoke/libraryToRide.spec.ts',
     ],
   },
@@ -50,7 +50,7 @@ export const RIDES = {
     usedBy: [
       'accessibility/pages.spec.ts',
       'regression/compare/compareRides.spec.ts',
-      'regression/import.spec.ts',
+      'regression/importing/importRides.spec.ts',
       'regression/library/findRides.spec.ts',
       'regression/maps.spec.ts',
       'regression/phoneWidth.spec.ts',
@@ -66,7 +66,7 @@ export const RIDES = {
     date: '2025-08-09',
     // Deleted and imported again through the import page.
     changes: true,
-    usedBy: ['regression/import.spec.ts'],
+    usedBy: ['regression/importing/importRides.spec.ts'],
   },
   SMART: {
     file: 'garmin_nord_smart_recording.fit',
@@ -168,7 +168,7 @@ export const EXTRA = {
   WATCHED: {
     file: 'garmin_arras_hr_only.fit',
     name: 'Garmin 2025-08-07 18:00',
-    usedBy: ['regression/watchedFolders.spec.ts'],
+    usedBy: ['regression/importing/watchedFolders.spec.ts'],
   },
   BULK_1: {
     file: 'garmin_arras_bulk_1.fit',
@@ -183,6 +183,6 @@ export const EXTRA = {
   DELETE: {
     file: 'garmin_arras_delete.fit',
     name: 'Garmin 2025-08-08 18:00',
-    usedBy: ['regression/rideDelete.spec.ts'],
+    usedBy: [],
   },
 } as const
