@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test'
-import { SettingsPage } from '../../pageObjects/settingsPage'
-import { TrendsPage } from '../../pageObjects/trendsPage'
-import { expectNoViolations } from '../../libs/accessibility'
-import { TestData } from '../../libs/testData'
+import { SettingsPage } from '../../../pageObjects/settingsPage'
+import { TrendsPage } from '../../../pageObjects/trendsPage'
+import { expectNoViolations } from '../../../libs/accessibility'
+import { TestData } from '../../../libs/testData'
 
 // Goals are library-wide; this spec owns them, clearing them first and removing them at the
 // end. The fixture rides are from 2025, so nothing is ridden this week or month.

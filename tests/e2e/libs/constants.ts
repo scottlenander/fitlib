@@ -56,7 +56,7 @@ export const RIDES = {
       'regression/phoneWidth.spec.ts',
       'regression/ride/studyARide.spec.ts',
       'regression/security.spec.ts',
-      'regression/trends.spec.ts',
+      'regression/trends/reviewTraining.spec.ts',
       'smoke/libraryToRide.spec.ts',
     ],
   },
@@ -102,7 +102,7 @@ export const RIDES = {
       'regression/library/export.spec.ts',
       'regression/library/findRides.spec.ts',
       'regression/ride/lessData.spec.ts',
-      'regression/trends.spec.ts',
+      'regression/trends/reviewTraining.spec.ts',
     ],
   },
   EXPORT_A: {
@@ -116,7 +116,7 @@ export const RIDES = {
       'regression/library/findRides.spec.ts',
       'regression/phoneWidth.spec.ts',
       'regression/ride/studyARide.spec.ts',
-      'regression/trends.spec.ts',
+      'regression/trends/reviewTraining.spec.ts',
     ],
   },
   NO_TIME_ZONE: {
