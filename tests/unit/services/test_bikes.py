@@ -1,11 +1,17 @@
-"""Backfilling default bikes onto rides already in the library."""
+"""Bike services: tidy names, changes, the default timeline and backfilling rides."""
 
 from __future__ import annotations
 
 from datetime import date
 
-from fitlib.models import Bike, BikeDefault, BikeSlot, Filters, RideMeta
+import pytest
+
+from fitlib.metadata import KEEP
+from fitlib.models import Bike, BikeDefault, BikeKind, BikeSlot, Filters, RideMeta
+from fitlib.services import bikes
 from fitlib.services.bikes import NO_BIKE, backfill_bikes
+from fitlib.services.errors import DefaultNotFound, EmptyBikeName
+from fitlib.store.memory import MemoryCatalog
 from tests.unit.conftest import ImportedLibrary
 
 GIANT = Bike(id="b1000000-0000-4000-8000-000000000001", name="Giant Contend 1")
@@ -129,3 +135,73 @@ def test_backfill_clears_default_bikes_no_default_covers(imported: ImportedLibra
 
     assert dict(changed) == {NO_BIKE: 1}
     assert imported.ride("2025-08-02-08-29-42.fit").meta.bike_id is None
+
+
+def test_bike_names_are_tidied_and_must_not_be_empty():
+    """Spaces around and inside a bike name are tidied; a blank name is refused.
+
+    Given: A name with extra spaces, then a name of spaces.
+    Expect: The tidied name is saved; ``EmptyBikeName`` for the blank one.
+    """
+    catalog = MemoryCatalog()
+
+    bike = bikes.add_bike(catalog, "  Giant   Contend 1 ", BikeKind.ROAD)
+
+    assert catalog.get_bike(bike.id).name == "Giant Contend 1"
+    with pytest.raises(EmptyBikeName):
+        bikes.add_bike(catalog, "   ")
+
+
+def test_changing_a_bike_keeps_what_isnt_changed():
+    """Only the parts of a bike given are changed.
+
+    Given: A road bike, renamed, then retired, then its kind cleared.
+    Expect: Each step keeps the other parts.
+    """
+    catalog = MemoryCatalog()
+    bike = bikes.add_bike(catalog, "Old name", BikeKind.ROAD)
+
+    renamed = bikes.change_bike(catalog, bike, name="New name")
+    retired = bikes.change_bike(catalog, renamed, retired=True)
+    no_kind = bikes.change_bike(catalog, retired, kind=None)
+
+    assert (renamed.name, renamed.kind, renamed.retired) == ("New name", BikeKind.ROAD, False)
+    assert (retired.name, retired.kind, retired.retired) == ("New name", BikeKind.ROAD, True)
+    assert (no_kind.kind, bikes.change_bike(catalog, no_kind, kind=KEEP).kind) == (None, None)
+
+
+def test_the_default_timeline_names_bikes_and_removing_needs_an_entry():
+    """Default entries come with their bikes; removing one that isn't there is an error.
+
+    Given: A Zwift default from 1 Aug 2025, and one that stops defaulting from 1 Sep.
+    Expect: The timeline names the bike, then none; removing a 2 Aug entry is
+        ``DefaultNotFound`` saying which.
+    """
+    catalog = MemoryCatalog()
+    bike = bikes.add_bike(catalog, "Trainer bike")
+    bikes.set_default(catalog, BikeDefault(BikeSlot.ZWIFT, date(2025, 8, 1), bike.id))
+    bikes.set_default(catalog, BikeDefault(BikeSlot.ZWIFT, date(2025, 9, 1), None))
+
+    timeline = bikes.default_timeline(catalog)
+
+    assert [d.bike for d in timeline] == [bike, None]
+    assert bikes.current_defaults(catalog) == {BikeSlot.ZWIFT: None}
+    with pytest.raises(DefaultNotFound, match="No zwift default starts on 2025-08-02"):
+        bikes.remove_default(catalog, BikeSlot.ZWIFT, date(2025, 8, 2))
+
+
+def test_backfill_names_the_bikes_rides_gain(imported: ImportedLibrary):
+    """Backfilling reports each bike with how many rides it would get.
+
+    Given: The fixture library and a Zwift default bike from 2025.
+    Expect: The bike gains the one Zwift ride, in a dry run and for real; a second run
+        changes nothing.
+    """
+    bike = bikes.add_bike(imported.catalog, "Trainer bike")
+    bikes.set_default(imported.catalog, BikeDefault(BikeSlot.ZWIFT, date(2025, 1, 1), bike.id))
+
+    preview = bikes.backfill(imported.catalog, dry_run=True)
+    done = bikes.backfill(imported.catalog)
+
+    assert preview == done == [(bike, 1)]
+    assert bikes.backfill(imported.catalog) == [], "Nothing should be left to change"

@@ -1,11 +1,12 @@
 # Tests
 
-fitlib has four suites:
+fitlib has five suites:
 
 | Suite | Where | What it drives |
 |---|---|---|
-| Python unit tests | `tests/unit/` | The Python modules, one folder per package (`ingest/`, `metrics/`, `store/`, `services/`, `desktop/`...) |
-| API tests | `tests/api/` | The web API, through FastAPI's test client, over imported fixture rides |
+| Python unit tests | `tests/unit/` | The Python modules, laid out like `src/fitlib` (`ingest/`, `metrics/`, `store/`, `services/`, `desktop/`...); `fixtures/` checks the fixture files themselves |
+| CLI tests | `tests/cli/` | The `fitlib` command, through Typer's test runner against temp libraries, one file per command |
+| API tests | `tests/api/` | The web API, through FastAPI's test client, over imported fixture rides; one folder per area: `app/`, `rides/`, `importing/`, `training/`, `settings/` |
 | Browser app unit tests | `web/src/**/*.test.ts` | The browser app's logic (Vitest), next to the module each tests |
 | Browser tests | `tests/e2e/` | The built app in Chromium (Playwright) |
 
@@ -19,7 +20,7 @@ uv run ruff format --check .   # formatting (`uv run ruff format .` fixes it)
 uv run lint-imports            # module boundaries
 uv run mypy                    # types (src, tests and scripts)
 uv run pytest                  # every Python test
-uv run pytest tests/unit       # or one suite: tests/unit, tests/api
+uv run pytest tests/unit       # or one suite: tests/unit, tests/cli, tests/api
 
 cd web                         # the browser app
 npm run lint && npm run typecheck && npm run format:check
@@ -46,6 +47,9 @@ CI runs all of this on pull requests (see
 
 ## Conventions
 
+- Each behaviour is tested once, at the lowest level that shows it: logic in unit tests, the
+  command's options and output in CLI tests, the HTTP contract and each variant of a rule in
+  API tests, and whole tasks in the browser tests.
 - Each Python test has a docstring saying what it checks, with **Given** (inputs) and
   **Expect** (outcome).
 - Assertions that aren't self-explanatory carry a short failure message saying what should
@@ -77,8 +81,8 @@ specs or the generator, rebuild them:
 uv run python -m tests.fixtures.generate
 ```
 
-`tests/unit/test_fixtures_current.py` fails if the committed files (in both folders) are out of
-date.
+`tests/unit/fixtures/test_fixtures_current.py` fails if the committed files (in both folders) are
+out of date.
 
 ## E2E mode
 
@@ -102,11 +106,11 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
 
 ### Python unit tests
 
-- **FIT round trip** (`tests/unit/test_fit_roundtrip.py`): rides written with `fit-tool` decode with
-  `fitdecode` on Python 3.14 with identical timestamps, power, heart rate, cadence, positions,
-  distance, speed, altitude, session and laps; missing channels stay missing; a truncated file is
-  rejected. This guards both libraries, neither of which declares Python 3.14 support.
-- **Fixtures are current** (`tests/unit/test_fixtures_current.py`).
+- **FIT round trip** (`tests/unit/fixtures/test_fit_roundtrip.py`): rides written with `fit-tool`
+  decode with `fitdecode` on Python 3.14 with identical timestamps, power, heart rate, cadence,
+  positions, distance, speed, altitude, session and laps; missing channels stay missing; a truncated
+  file is rejected. This guards both libraries, neither of which declares Python 3.14 support.
+- **Fixtures are current** (`tests/unit/fixtures/test_fixtures_current.py`).
 - **Settings** (`tests/unit/store/test_settings.py`): values back with their types (and as stored by
   earlier versions), clearing, the machine-local settings being exactly the sync ones, and no raw
   setting reads or writes outside the store.
@@ -152,8 +156,8 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
 - **Zwift worlds** (`tests/unit/metrics/test_zwift.py`): each world's centre and corners found as
   that world, no two worlds overlapping, real rides and points just outside a world in none, only
   Zwift rides with positions having a world, worlds by name.
-- **Maps** (`tests/unit/metrics/test_track.py`, `tests/api/test_map.py`): a straight road kept as
-  its two ends, wobble within 3 m dropped and corners kept, a closed loop keeping its shape, a
+- **Maps** (`tests/unit/metrics/test_track.py`, `tests/api/rides/test_map.py`): a straight road kept
+  as its two ends, wobble within 3 m dropped and corners kept, a closed loop keeping its shape, a
   wiggly track capped at its point limit with its ends, a fixture loop inside its bounds with rising
   distances and the right start-to-finish gap, no track without positions and none without distance;
   the API's route for an outdoor ride, a Zwift ride (named world), an indoor ride (empty) and an
@@ -198,16 +202,16 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
   early) and by distance (to the shortest ride); the time gap, between whole seconds and with a 60 s
   step at a stop; no distance refused; smoothing that flattens spikes but never fills a pause; only
   recorded channels returned.
-- **Deleting rides** (`tests/unit/services/test_deleting.py`, `tests/api/test_delete.py`, catalog
-  contract and CLI tests): the ride, its stream and original file gone, others untouched; several at
-  once all or none (an unknown id deletes nothing); deleted files remembered and skipped on
-  re-import (alone or inside a zip), `include_deleted` / `--include-deleted` bringing them back for
-  good, test set-up deletes not remembered; the API's single and bulk delete (1 to 500 rides,
+- **Deleting rides** (`tests/unit/services/test_deleting.py`, `tests/api/rides/test_delete.py`,
+  catalog contract and CLI tests): the ride, its stream and original file gone, others untouched;
+  several at once all or none (an unknown id deletes nothing); deleted files remembered and skipped
+  on re-import (alone or inside a zip), `include_deleted` / `--include-deleted` bringing them back
+  for good, test set-up deletes not remembered; the API's single and bulk delete (1 to 500 rides,
   repeats counted once, 404 for unknown rides with a readable message); compare, bulk edit and bulk
-  delete listing every missing ride at once (`missing`, in `tests/api/test_missing.py`) and changing
-  nothing; recent watched-folder files marked when their ride is deleted; `fitlib delete` asking,
-  `--yes`, unknown rides; the watcher reporting deleted files as skipped.
-- **Metadata** (`tests/unit/test_metadata.py`, `tests/unit/services/test_backfill.py`): tag
+  delete listing every missing ride at once (`missing`) and changing nothing; recent watched-folder
+  files marked when their ride is deleted; `fitlib delete` asking, `--yes`, unknown rides; the
+  watcher reporting deleted files as skipped.
+- **Metadata** (`tests/unit/test_metadata.py`, `tests/unit/services/test_bikes.py`): tag
   normalization; edits (kept, set and cleared fields, tags added and removed, a bike chosen by
   hand); ride kinds; dated default bikes by local date; backfill never overwriting a bike set by
   hand, dry runs, and repeat runs.
@@ -250,9 +254,9 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
   the logs. Snapshots leave out this computer's data and are byte-identical when nothing changed.
   The commands run end to end with an in-memory keychain; the Keychain store against a stand-in
   keyring backend.
-- **Security** (`tests/api/test_security.py`, `tests/unit/store/test_private_library.py`): loopback
-  hosts answered and other hosts (DNS rebinding) refused on pages and API; writes of every method
-  and multipart uploads from another site, another port, `Origin: null` or a cross-site
+- **Security** (`tests/api/app/test_security.py`, `tests/unit/store/test_private_library.py`):
+  loopback hosts answered and other hosts (DNS rebinding) refused on pages and API; writes of every
+  method and multipart uploads from another site, another port, `Origin: null` or a cross-site
   `Sec-Fetch-Site` refused with nothing changed; the app's own pages, same-origin and typed-in
   requests, and tools without browser headers accepted; reads sent without CORS permission; security
   headers on pages, API answers, errors and refusals, and no CSP on the API docs; any host answered
@@ -271,19 +275,25 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
   duplicates, skips, failures), re-import, stored files and streams, overlapping recordings, the
   process pool, cleanup after a failed write, and no coordinates in logs; time zones from a Zwift
   file's name (also inside a zip) and from the default for a renamed file.
-- **CLI** (`tests/unit/test_cli.py`, including `serve` in normal and e2e mode, and `similar` by
-  route and effort, with nothing to match, and for rides needing a recompute, and `compare` side by
-  side, with one ride or the same ride twice refused, `show` naming the Zwift world and where the
-  time came from (device, file name, UTC, the default), `list --world` (unknown worlds and other
-  sources refused), and `timezone` shown, set, cleared and refused for an unknown zone or a zone
-  with `--clear`, every `trends` view, a backwards range and an empty period, `progress` on the
-  loop, alone and without GPS, `show` listing a ride's records and `import` the new bests (none
-  when nothing is new), `goals` set, shown (in metric too), removed and refused, with targets
-  typed as hours, minutes, miles, kilometres, feet or metres, `export` to standard output (one Zwift
-  ride, in metric) and to a file (longest first, refused without `--force`, a bad world leaving the
-  file alone), `serve` with and without `--no-watch`, and `watch` add, scan, list and remove,
-  refusals, files still being written, and nothing watched), **config** and **display formatting**
-  (both unit systems).
+- **Config** and **display formatting** (both unit systems).
+
+### CLI tests
+
+- **CLI** (`tests/cli/`, one file per command; `test_sync.py` and `test_app.py` cover `fitlib
+  sync` and `fitlib app`): options, output and exit codes. The fixture rides are imported once per
+  session and copied for each test. Covered: `import` (counts, problem files, deleted rides and
+  new bests, none when nothing is new); `list` filters, paging, TSS marks and `--world` (unknown
+  worlds and other sources refused); `show` (figures, zones, best efforts, units, the Zwift world,
+  where the time came from, records); `export` to standard output (in metric) and to a file
+  (longest first, refused without `--force`, a bad world leaving the file alone); `similar` by
+  route and effort, with nothing to match and for rides needing a recompute; `compare` side by
+  side, with one ride refused; `progress` on the loop, alone and without GPS; `edit` and
+  `delete`; `bikes`, defaults and backfill; `athlete` and `born`; `goals` with targets typed as
+  hours, minutes, miles, kilometres, feet or metres; every `trends` view, a backwards range and
+  an empty period; `timezone` shown, set, cleared and refused; `watch` add, scan, list and remove
+  (a relative path, a folder watched twice and an unknown one refused; files still being
+  written; nothing watched); `recompute`; `serve` in normal and e2e mode, with and without
+  `--no-watch`, recompute and quitting; a bad config file.
 
 ### API tests
 

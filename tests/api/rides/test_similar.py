@@ -167,18 +167,3 @@ def test_similar_rejects_bad_requests(reader: Api, ref: str | None, params: dict
     response = reader.client.get(path, params=params)
 
     assert response.status_code == status
-
-
-def test_health_counts_outdated_rides(writer: Api):
-    """The health check says how many rides need recomputing.
-
-    Given: the fixture library with one ride marked as computed by version 1.
-    Expect: 1 outdated ride.
-    """
-    with open_stores(writer.config) as stores:
-        ride = stores.catalog.get_ride(writer.ids[ZWIFT])
-        stores.catalog.replace_summary(ride.id, ride.summary, metrics_version=1)
-
-    response = writer.client.get("/api/health")
-
-    assert response.json()["outdated_rides"] == 1

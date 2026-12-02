@@ -14,7 +14,10 @@ import pytest
 
 from fitlib.models import (
     Bike,
+    Box,
     Filters,
+    GeoSummary,
+    OffsetSource,
     RideMeta,
     SortKey,
     Source,
@@ -571,3 +574,92 @@ def test_best_curve_between(catalog: CatalogStore):
     assert power[2].start == b.summary.start
     assert [p.rides for p in power] == [2, 2, 1], "should count the rides inside the window only"
     assert [(h.duration_s, h.value, h.ride_id) for h in hr] == [(5, 170.0, a.id)]
+
+
+def test_rides_starting_in_a_box(catalog: CatalogStore):
+    """Rides can be filtered on where they start.
+
+    Given: a ride starting in northern France (the factory's), a ride starting at
+    -11.64, 166.95, and a ride without positions.
+    Expect: a box around the second finds only it; a box around France only the first.
+    """
+    france = make_ride()
+    island = make_ride(start=DEFAULT_START + timedelta(days=1),
+                       geo=GeoSummary(-11.64, 166.95, -11.65, 166.94, -11.63, 166.96))  # fmt: skip
+    nowhere = make_ride(start=DEFAULT_START + timedelta(days=2), geo=None, has_gps=False)
+    for ride in (france, island, nowhere):
+        catalog.add_ride(ride)
+
+    near_island = catalog.search(Filters(starts_in=Box(-11.7, 166.9, -11.6, 167.0)))
+    near_france = catalog.search(Filters(starts_in=Box(50.0, 3.0, 51.0, 4.0)))
+
+    assert ids(near_island) == [island.id]
+    assert ids(near_france) == [france.id]
+
+
+def test_rides_are_found_by_where_their_time_zone_came_from(catalog: CatalogStore):
+    """Rides can be listed by the source of their time zone, oldest first.
+
+    Given: rides whose time zones came from the device, the file name, the default and none.
+    Expect: asking for default and none lists those two, with start and offset; the source
+        survives being stored.
+    """
+    rides = {}
+    for day, (offset, source) in enumerate(
+        [
+            (7200, OffsetSource.DEVICE),
+            (-14400, OffsetSource.FILE_NAME),
+            (-18000, OffsetSource.DEFAULT),
+            (None, OffsetSource.NONE),
+        ]
+    ):
+        ride = make_ride(
+            start=DEFAULT_START + timedelta(days=day),
+            utc_offset_s=offset,
+            utc_offset_source=source,
+        )
+        catalog.add_ride(ride)
+        rides[source] = ride
+
+    found = catalog.rides_by_offset_source([OffsetSource.NONE, OffsetSource.DEFAULT])
+
+    default, none = rides[OffsetSource.DEFAULT], rides[OffsetSource.NONE]
+    assert found == [
+        (default.id, default.summary.start, -18000),
+        (none.id, none.summary.start, None),
+    ]
+    assert catalog.get_ride(rides[OffsetSource.FILE_NAME].id).summary.utc_offset_source == (
+        OffsetSource.FILE_NAME
+    )
+
+
+def test_changing_a_rides_time_zone_keeps_the_rest_and_moves_its_date(catalog: CatalogStore):
+    """A new time zone changes only the offset, and the date its default name and search use.
+
+    Given: an unnamed Garmin ride starting 03:00 UTC on 2 Aug 2025, with no time zone.
+    Expect: after moving it to -5 h (the default), it is named for 22:00 on 1 Aug and found
+        by searching "2025-08-01" (it wasn't before); its other figures are unchanged. An
+        unknown ride refuses the change.
+    """
+    ride = make_ride(start=datetime(2025, 8, 2, 3, 0, tzinfo=UTC), utc_offset_s=None)
+    catalog.add_ride(ride)
+    found_before = catalog.search(Filters(text="2025-08-01")).items
+
+    catalog.set_utc_offsets({ride.id: (-18000, OffsetSource.DEFAULT)})
+    after = catalog.get_ride(ride.id)
+
+    assert (after.summary.utc_offset_s, after.summary.utc_offset_source) == (
+        -18000,
+        OffsetSource.DEFAULT,
+    )
+    assert after.summary == replace(
+        ride.summary, utc_offset_s=-18000, utc_offset_source=OffsetSource.DEFAULT
+    )
+    assert (ride.display_name, after.display_name) == (
+        "Garmin 2025-08-02 03:00 UTC",
+        "Garmin 2025-08-01 22:00",
+    )
+    assert found_before == (), "on 2 Aug in UTC, a search for 1 Aug shouldn't find it"
+    assert [r.id for r in catalog.search(Filters(text="2025-08-01")).items] == [ride.id]
+    with pytest.raises(RideNotFound):
+        catalog.set_utc_offsets({"no-such-ride": (0, OffsetSource.DEFAULT)})

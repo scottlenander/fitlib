@@ -257,13 +257,14 @@ def test_bulk_edit_rejects_bad_changes_and_changes_nothing(
         assert meta(writer, name)["rpe"] is None, "nothing should have changed"
 
 
-def test_bulk_edit_with_an_unknown_ride_changes_nothing(writer: Api):
-    """One unknown ride stops the whole edit.
+def test_bulk_edit_with_unknown_rides_changes_nothing(writer: Api):
+    """Unknown rides stop the whole edit, and every one of them is listed.
 
-    Given: the Zwift ride and an unknown id, with RPE 5.
-    Expect: 404, and the Zwift ride without an effort.
+    Given: the Zwift ride and two unknown ids, with RPE 5.
+    Expect: 404 listing both unknown ids; the Zwift ride without an effort.
     """
-    status, _ = bulk(writer, ids=[writer.ids[ZWIFT], "zzzzzzzz"], rpe=5)
+    status, body = bulk(writer, ids=[writer.ids[ZWIFT], "ffffffff", "eeeeeeee"], rpe=5)
 
     assert status == 404
+    assert body["missing"] == ["ffffffff", "eeeeeeee"]
     assert meta(writer, ZWIFT)["rpe"] is None, "the known ride should be unchanged"

@@ -95,16 +95,20 @@ def test_bulk_delete(writer: Api):
 
 
 def test_bulk_delete_with_an_unknown_ride_deletes_nothing(writer: Api):
-    """One unknown ride stops the whole delete.
+    """One unknown ride stops the whole delete, and is named.
 
     Given: A real ride and an unknown id.
-    Expect: 404, and the real ride still there.
+    Expect: 404 saying one ride is gone, with ``missing``; the real ride still there.
     """
     response = writer.client.post(
         "/api/rides/bulk-delete", json={"ids": [writer.ids[RIDE], "ffffffff"]}
     )
 
     assert response.status_code == 404
+    assert response.json() == {
+        "detail": "1 ride is no longer in the library (it may have been deleted)",
+        "missing": ["ffffffff"],
+    }
     assert writer.client.get(f"/api/rides/{writer.ids[RIDE]}").status_code == 200
 
 

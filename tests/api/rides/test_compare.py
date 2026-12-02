@@ -159,17 +159,22 @@ def test_the_same_ride_twice_is_refused(reader: Api):
     assert "more than once" in response.json()["detail"]
 
 
-def test_an_unknown_ride_is_not_found(reader: Api):
-    """An id that matches no ride is a 404.
+def test_rides_no_longer_in_the_library_are_listed(writer: Api):
+    """Comparing with rides that aren't there names all of them, in the order asked.
 
-    Given: the Zwift ride and an id nobody has.
-    Expect: a 404.
+    Given: two real rides and one deleted, plus an id that never existed.
+    Expect: 404 saying how many are gone, with ``missing`` listing both, in order.
     """
-    response = reader.client.get(
-        "/api/compare", params={"ids": [reader.ids[ZWIFT], "ffffffffffff"]}
-    )
+    deleted = writer.ids[ZWIFT]
+    writer.client.delete(f"/api/rides/{deleted}")
+    ids = [writer.ids[INTERVALS], deleted, writer.ids[HR_ONLY], "ffffffff"]
+
+    response = writer.client.get("/api/compare", params={"ids": ids})
 
     assert response.status_code == 404
+    body = response.json()
+    assert body["missing"] == [deleted, "ffffffff"]
+    assert body["detail"] == "2 rides are no longer in the library (they may have been deleted)"
 
 
 def test_rides_without_distance_line_up_by_time(writer: Api):
