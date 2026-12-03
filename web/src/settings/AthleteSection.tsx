@@ -1,7 +1,9 @@
 // The athlete: dated FTP, weight and heart rates, today's values, and year of birth.
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 import { useAthlete, useDeleteAthlete, useSetAthlete, useSetBirthYear } from '../api/athlete'
 import { Stats } from '../shared/Stats'
+import { Subsection } from '../shared/Subsection'
 import * as f from '../shared/format'
 import { THRESHOLD_NOTES } from '../shared/tss'
 import { useUnits } from '../shared/units'
@@ -12,26 +14,15 @@ import { athleteValues } from './athleteForm'
 // of birth estimates threshold heart rate where none is set.
 export function AthleteSection() {
   const athlete = useAthlete()
-  const remove = useDeleteAthlete()
   const { units } = useUnits()
-
-  function confirmRemove(from: string) {
-    if (window.confirm(`Remove the athlete values from ${from}?`)) remove.mutate(from)
-  }
-
   const today = athlete.data?.today
+  const effort = athlete.data?.threshold_hr_effort_today
   return (
     <section aria-labelledby="athlete-heading">
       <h2 id="athlete-heading">Athlete</h2>
-      <p className="hint">
-        FTP, weight, max and threshold heart rate from a date on. A value carries forward until a
-        later entry changes it; rides before your first FTP use an estimate. Threshold heart rate
-        gives rides without power a TSS from heart rate.
-      </p>
       {athlete.isError && <p role="alert">Couldn't load the athlete history.</p>}
       {today && (
-        <>
-          <h3>Today</h3>
+        <Subsection title="Today">
           <Stats
             testId="athlete-today"
             stats={[
@@ -45,14 +36,53 @@ export function AthleteSection() {
               },
             ]}
           />
-        </>
+          {effort && (
+            <p className="hint" data-testid="threshold-effort">
+              Threshold heart rate from your{' '}
+              <Link to={`/rides/${effort.ride_id}`}>
+                {effort.duration_s / 60} min effort on {f.day(effort.date)}
+              </Link>
+              .
+            </p>
+          )}
+        </Subsection>
       )}
-      {athlete.data && <BirthYearForm saved={athlete.data.birth_year} />}
+      {athlete.data && (
+        <Subsection title="Values over time">
+          <p className="hint">Each value applies from its date until a later one changes it.</p>
+          <AthleteHistory />
+          <AthleteForm />
+        </Subsection>
+      )}
+      {athlete.data && (
+        <Subsection title="Year of birth">
+          <p className="hint">
+            Estimates threshold heart rate when none is set or found in a recent hard effort.
+          </p>
+          <BirthYearForm saved={athlete.data.birth_year} />
+        </Subsection>
+      )}
+    </section>
+  )
+}
+
+// The dated entries, oldest first, each with Remove.
+function AthleteHistory() {
+  const athlete = useAthlete()
+  const remove = useDeleteAthlete()
+  const { units } = useUnits()
+
+  function confirmRemove(from: string) {
+    if (window.confirm(`Remove the athlete values from ${from}?`)) remove.mutate(from)
+  }
+
+  return (
+    <>
       {athlete.data && athlete.data.history.length > 0 && (
         // Scrolls sideways on a phone; its Remove buttons can be reached with Tab.
         <div className="table-scroll">
           <table>
-            <caption>Athlete history</caption>
+            <caption className="visually-hidden">Athlete history</caption>
             <thead>
               <tr>
                 <th scope="col">From</th>
@@ -97,8 +127,7 @@ export function AthleteSection() {
         </div>
       )}
       {remove.isError && <p role="alert">{remove.error.message}</p>}
-      <AthleteForm />
-    </section>
+    </>
   )
 }
 
@@ -129,7 +158,6 @@ function AthleteForm() {
 
   return (
     <form onSubmit={submit} className="inline-form" data-testid="athlete-form" noValidate>
-      <h3>Add or replace values from a date</h3>
       <label>
         From
         <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
@@ -191,11 +219,6 @@ function BirthYearForm({ saved }: { saved: number | null }) {
   const result = save.data
   return (
     <form onSubmit={submit} className="inline-form" data-testid="birth-year-form" noValidate>
-      <h3>Year of birth</h3>
-      <p className="hint">
-        Without a threshold heart rate set, it is worked out from your recent rides with power and
-        heart rate, or else estimated from your age: 90% of 208 − 0.7 × age.
-      </p>
       <label>
         Year of birth
         <input

@@ -11,9 +11,7 @@ export function TimeZoneSection() {
     <section aria-labelledby="timezone-heading">
       <h2 id="timezone-heading">Time zone</h2>
       <p className="hint">
-        For rides whose files don't say where they were ridden. Garmin files carry their own time
-        zone and Zwift files are dated by their names, so this is for renamed files and other
-        devices. Rides using it change as soon as you save.
+        For rides whose files don't say where they were ridden (Garmin and Zwift files do).
       </p>
       {(settings.isError || zones.isError) && <p role="alert">Couldn't load the time zones.</p>}
       {settings.data && zones.data && (

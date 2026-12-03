@@ -21,9 +21,8 @@ export function DisplaySwitches() {
       />
       <Switch label="Street map under outdoor routes" checked={streetMap} onChange={setStreetMap} />
       <p className="hint" id="street-map-hint">
-        Loads map images from OpenStreetMap, which then sees the areas you look at. Off, routes are
-        drawn on a plain background and nothing leaves this computer. Zwift routes are always on a
-        plain background.
+        Loads map images from OpenStreetMap, which sees the areas you look at. Off, nothing leaves
+        this computer.
       </p>
     </>
   )

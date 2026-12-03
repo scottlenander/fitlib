@@ -9,6 +9,7 @@ import {
   type GoalPeriod,
 } from '../api/goals'
 import * as f from '../shared/format'
+import { Subsection } from '../shared/Subsection'
 import { useUnits } from '../shared/units'
 import {
   MEASURES,
@@ -31,8 +32,8 @@ export function GoalsSettings() {
     <section aria-labelledby="goals-heading">
       <h2 id="goals-heading">Goals</h2>
       <p className="hint">
-        Targets for each week (from Monday) or month. A goal counts from the week or month it's set
-        in; setting it again starts it afresh. Progress is on <Link to="/trends">Trends</Link>.
+        Weekly (from Monday) or monthly targets, tracked on <Link to="/trends">Trends</Link>.
+        Setting one again starts it afresh.
       </p>
       {goals.isError && <p role="alert">Couldn't load the goals.</p>}
       {items.length > 0 && (
@@ -74,7 +75,9 @@ export function GoalsSettings() {
         </div>
       )}
       {remove.isError && <p role="alert">{remove.error.message}</p>}
-      <GoalForm />
+      <Subsection title="Set a goal">
+        <GoalForm />
+      </Subsection>
     </section>
   )
 }
@@ -108,7 +111,6 @@ function GoalForm() {
 
   return (
     <form onSubmit={submit} className="inline-form" data-testid="goal-form" noValidate>
-      <h3>Set a goal</h3>
       <label>
         Period
         <select value={period} onChange={(e) => setPeriod(e.target.value as GoalPeriod)}>

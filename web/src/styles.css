@@ -422,6 +422,28 @@ h3 {
   margin: 1rem 0 0.4rem;
 }
 
+/* A part of a section under its own h3, indented with a rule so the page reads as an
+   outline (Bikes, Settings). */
+.subsection {
+  margin: 1rem 0 0 0.25rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--border);
+}
+.recent-files {
+  margin: 0.75rem 0;
+}
+.recent-files > summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.subsection > h3 {
+  margin-top: 0;
+}
+.subsection > .hint,
+.subsection > .inline-form:first-of-type {
+  margin-top: 0.25rem;
+}
+
 /* Small forms laid out in a wrapping row: label above each field. */
 .inline-form {
   display: flex;
