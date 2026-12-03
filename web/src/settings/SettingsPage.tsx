@@ -15,7 +15,6 @@ export function SettingsPage() {
         <div className="switches" data-testid="display-settings">
           <DisplaySwitches />
         </div>
-        <p className="hint">Remembered in this browser.</p>
       </section>
       <AthleteSection />
       <GoalsSettings />
