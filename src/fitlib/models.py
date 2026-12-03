@@ -141,6 +141,53 @@ class GeoSummary:
 
 
 @dataclass(frozen=True)
+class ThresholdEffort:
+    """A ride's best sustained effort of one length, for finding threshold heart rate.
+
+    Measured from the samples when a ride is imported. Whether it was hard enough to show
+    threshold depends on the FTP, so that is decided when read.
+
+    Attributes:
+        duration_s: The effort's length: 1800, 2700 or 3600 seconds.
+        avg_power: Its average power, in watts.
+        np: Its Normalized Power, in watts.
+        hr: Its average heart rate: over the last 20 minutes for 30-minute efforts (as in
+            the 30-minute field test), over the whole effort for longer ones.
+    """
+
+    duration_s: int
+    avg_power: float
+    np: float
+    hr: float
+
+
+@dataclass(frozen=True)
+class DatedThresholdEffort:
+    """A ``ThresholdEffort`` with the ride it's from, as the catalog lists them.
+
+    Attributes:
+        ride_id: The ride's id.
+        start: The ride's start (UTC).
+        utc_offset_s: Offset of the rider's clock from UTC, if known.
+        effort: The effort.
+    """
+
+    ride_id: str
+    start: datetime
+    utc_offset_s: int | None
+    effort: ThresholdEffort
+
+    @property
+    def local_date(self) -> date:
+        """The day of the ride in the rider's local time, or in UTC when that isn't known.
+
+        Returns:
+            The date.
+        """
+        return (self.start + timedelta(seconds=self.utc_offset_s or 0)).date()
+
+
+@dataclass(frozen=True)
 class RideSummary:
     """What a ride's file says and what fitlib computed from it. Never edited by the user.
 
@@ -178,6 +225,7 @@ class RideSummary:
         power_histogram: Riding seconds at each whole watt.
         hr_histogram: Riding seconds at each whole beat per minute.
         utc_offset_source: Where ``utc_offset_s`` came from; ``NONE`` when it is ``None``.
+        threshold_efforts: The best 30-, 45- and 60-minute efforts with power and heart rate.
     """
 
     start: datetime
@@ -212,6 +260,7 @@ class RideSummary:
     power_histogram: Histogram = ()
     hr_histogram: Histogram = ()
     utc_offset_source: OffsetSource = OffsetSource.NONE
+    threshold_efforts: tuple[ThresholdEffort, ...] = ()
 
     @property
     def end(self) -> datetime:

@@ -6,7 +6,7 @@ import uuid
 from dataclasses import replace
 from datetime import UTC, datetime
 
-from fitlib.models import GeoSummary, Lap, Ride, RideMeta, RideSummary, Source
+from fitlib.models import GeoSummary, Lap, Ride, RideMeta, RideSummary, Source, ThresholdEffort
 
 DEFAULT_START = datetime(2025, 8, 2, 6, 30, tzinfo=UTC)
 IMPORTED_AT = datetime(2025, 9, 1, 12, 0, tzinfo=UTC)
@@ -20,7 +20,7 @@ def make_summary(**overrides) -> RideSummary:
 
     Returns:
         The summary: 1 h on 2 Aug 2025, 30 km, 200 W average, two laps, a location box, best
-        efforts and histograms.
+        efforts, histograms and threshold efforts.
     """
     summary = RideSummary(
         start=DEFAULT_START,
@@ -57,6 +57,11 @@ def make_summary(**overrides) -> RideSummary:
         hr_curve=((1, 171.0), (60, 168.0), (300, 162.0), (1200, 155.0), (3600, 142.0)),
         power_histogram=((0, 120), (150, 900), (200, 1500), (250, 900), (650, 1)),
         hr_histogram=((120, 600), (140, 1800), (160, 1100), (171, 1)),
+        threshold_efforts=(
+            ThresholdEffort(1800, 230.0, 236.0, 158.0),
+            ThresholdEffort(2700, 215.0, 222.0, 152.0),
+            ThresholdEffort(3600, 205.0, 215.0, 150.0),
+        ),
     )
     return replace(summary, **overrides)
 

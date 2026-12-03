@@ -8,6 +8,7 @@ from datetime import UTC, datetime
 
 from fitlib.models import (
     CurveBest,
+    DatedThresholdEffort,
     DeletedFile,
     Filters,
     OffsetSource,
@@ -18,6 +19,7 @@ from fitlib.models import (
     Route,
     SortKey,
     Source,
+    ThresholdEffort,
     TrendRow,
 )
 from fitlib.store.interfaces import (
@@ -201,7 +203,14 @@ class _Rides(_Base):
             ).rowcount
             if not updated:
                 raise RideNotFound(ride_id)
-            for table in ("laps", "ride_geo", "ride_curves", "ride_bins", "ride_route"):
+            for table in (
+                "laps",
+                "ride_geo",
+                "ride_curves",
+                "ride_bins",
+                "ride_route",
+                "ride_threshold_efforts",
+            ):
                 db.execute(f"DELETE FROM {table} WHERE ride_id = ?", (ride_id,))
             self._write_details(db, ride_id, summary)
             self._write_route(db, ride_id, route)
@@ -304,6 +313,10 @@ class _Rides(_Base):
                 "INSERT INTO ride_bins VALUES (?, ?, ?, ?)",
                 [(ride_id, kind, value, seconds) for value, seconds in hist],
             )
+        db.executemany(
+            "INSERT INTO ride_threshold_efforts VALUES (?, ?, ?, ?, ?)",
+            [(ride_id, e.duration_s, e.avg_power, e.np, e.hr) for e in s.threshold_efforts],
+        )
 
     def update_meta(self, ride_id: str, meta: RideMeta) -> None:
         """Replace what the user added to a ride, and refresh its search entry.
@@ -611,6 +624,28 @@ class _Rides(_Base):
                 decoupling_pct=r["decoupling_pct"],
                 best_20min_power=r["best_20min_power"],
                 hr_squared_s=r["hr_squared_s"],
+            )
+            for r in rows
+        ]
+
+    def threshold_efforts(self) -> list[DatedThresholdEffort]:
+        """Read every ride's threshold efforts, for threshold heart rate, in one go.
+
+        Returns:
+            Each effort with its ride, oldest ride first (ties by id), then shortest first.
+        """
+        with self._lock:
+            rows = self._db.execute(
+                "SELECT r.id, r.start_ts, r.utc_offset_s, e.duration_s, e.avg_power, e.np, e.hr "
+                "FROM ride_threshold_efforts e JOIN rides r ON r.id = e.ride_id "
+                "ORDER BY r.start_ts, r.id, e.duration_s"
+            ).fetchall()
+        return [
+            DatedThresholdEffort(
+                ride_id=r["id"],
+                start=_dt(r["start_ts"]),
+                utc_offset_s=r["utc_offset_s"],
+                effort=ThresholdEffort(r["duration_s"], r["avg_power"], r["np"], r["hr"]),
             )
             for r in rows
         ]

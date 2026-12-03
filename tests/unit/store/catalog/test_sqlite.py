@@ -34,7 +34,7 @@ def test_sqlite_catalog_persists_and_is_migrated(tmp_path: Path):
     reopened.close()
 
     assert loaded == ride, "the ride should survive closing and reopening the catalog"
-    assert version == 8
+    assert version == 9
 
 
 def test_new_library_opened_twice_at_once(tmp_path: Path):
@@ -65,7 +65,7 @@ def test_new_library_opened_twice_at_once(tmp_path: Path):
         thread.join()
 
     assert errors == []
-    assert versions == [8] * 8
+    assert versions == [9] * 8
 
 
 def test_phase_1a_database_is_upgraded(tmp_path: Path):
@@ -96,7 +96,7 @@ def test_phase_1a_database_is_upgraded(tmp_path: Path):
     version = catalog.schema_version
     catalog.close()
 
-    assert version == 8
+    assert version == 9
     assert ride.metrics_version == 1, "the old ride should be marked for recompute"
     assert ride.summary.np is None and ride.summary.power_curve == ()
 

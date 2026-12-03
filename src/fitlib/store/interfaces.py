@@ -22,6 +22,7 @@ from fitlib.models import (
     BikeSlot,
     BikeTotals,
     CurveBest,
+    DatedThresholdEffort,
     DeletedFile,
     Filters,
     OffsetSource,
@@ -212,6 +213,14 @@ class RideCatalog(Protocol):
 
         Returns:
             One row per ride, oldest first (ties by id).
+        """
+        ...
+
+    def threshold_efforts(self) -> list[DatedThresholdEffort]:
+        """Read every ride's threshold efforts, for threshold heart rate, in one go.
+
+        Returns:
+            Each effort with its ride, oldest ride first (ties by id), then shortest first.
         """
         ...
 

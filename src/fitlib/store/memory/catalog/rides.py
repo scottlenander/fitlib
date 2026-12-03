@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 
 from fitlib.models import (
     CurveBest,
+    DatedThresholdEffort,
     DeletedFile,
     Filters,
     OffsetSource,
@@ -261,6 +262,19 @@ class _Rides(_Base):
             if (s := ride.summary)
             and (start is None or s.start >= start)
             and (end is None or s.start <= end)
+        ]
+
+    def threshold_efforts(self) -> list[DatedThresholdEffort]:
+        """Read every ride's threshold efforts, for threshold heart rate, in one go.
+
+        Returns:
+            Each effort with its ride, oldest ride first (ties by id), then shortest first.
+        """
+        rides = sorted(self._rides.values(), key=lambda r: (r.summary.start, r.id))
+        return [
+            DatedThresholdEffort(ride.id, ride.summary.start, ride.summary.utc_offset_s, effort)
+            for ride in rides
+            for effort in sorted(ride.summary.threshold_efforts, key=lambda e: e.duration_s)
         ]
 
     def best_curve_between(self, kind: str, start: datetime, end: datetime) -> list[CurveBest]:
