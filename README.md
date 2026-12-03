@@ -1,8 +1,10 @@
 # fitlib
 
-A local library for your cycling `.fit` files from Zwift and Garmin. fitlib imports your rides,
-keeps them compactly on your computer, and turns each one's thousands of samples into figures
-you can read, in the browser or on the command line.
+[![License: MIT](https://img.shields.io/github/license/scottlenander/fitlib)](LICENSE)
+[![Open issues](https://img.shields.io/github/issues/scottlenander/fitlib)](https://github.com/scottlenander/fitlib/issues)
+
+A local library for your cycling `.fit` files from Zwift and Garmin. Fitlib imports your rides,
+efficiently stores them on your machine, and interprets the data into human readable form, in the browser or on the command line.
 
 ![fitlib's Trends page in dark mode: a weekly riding-time goal, summary figures for fitness,
 fatigue, form, TSS and FTP, and charts of daily load and form over three
