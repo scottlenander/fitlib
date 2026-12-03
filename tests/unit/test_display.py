@@ -45,6 +45,46 @@ def test_distance_speed_height_and_weight_follow_the_units(units: Units, expecte
     assert shown == expected
 
 
+@pytest.mark.parametrize(
+    ("units", "expected"),
+    [
+        (Units.IMPERIAL, ("1,000,000.6 mi", "12,346 ft")),
+        (Units.METRIC, ("1,609,345.0 km", "3,763 m")),
+    ],
+    ids=["imperial", "metric"],
+)
+def test_long_distances_and_heights_group_thousands(units: Units, expected: tuple):
+    """Large distances and heights have thousands separated by commas.
+
+    Given: 1,000,000.6 miles in metres, and 3,763 m (12,346 ft).
+    Expect: "1,000,000.6 mi" and "12,346 ft"; in metric "1,609,345.0 km" and "3,763 m".
+    """
+    shown = (display.distance(1_000_000.6 * 1609.344, units), display.elevation(3763, units))
+
+    assert shown == expected
+
+
+@pytest.mark.parametrize(
+    ("seconds", "expected"),
+    [
+        (339.4 * 3600, "339 hrs"),
+        (1203.6 * 3600, "1,204 hrs"),
+        (3600, "1 hr"),
+        (5400, "2 hrs"),
+        (9000, "3 hrs"),
+        (2700, "45 min"),
+        (None, "–"),
+    ],
+)
+def test_hours(seconds, expected):
+    """Long totals of time are whole hours; under an hour, minutes.
+
+    Given: 339.4 h, 1,203.6 h, 1 h, 1.5 h and 2.5 h (halves round up), 45 min and ``None``.
+    Expect: "339 hrs", "1,204 hrs", "1 hr", "2 hrs", "3 hrs", "45 min" and a dash.
+    """
+    assert display.hours(seconds) == expected
+
+
 def test_weight_typed_in_pounds_is_stored_in_kilograms():
     """Weight entered in display units is converted to kilograms for storage.
 

@@ -14,6 +14,9 @@ type Maybe = number | null | undefined
 
 const pad = (n: number) => String(n).padStart(2, '0')
 const fixed = (value: number, digits: number) => value.toFixed(digits)
+// Thousands grouped with commas, as in display.py: "1,000,000.6".
+const grouped = (value: number, digits: number) =>
+  value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })
 const missing = (value: Maybe): value is null | undefined => value === null || value === undefined
 
 // "42:05" under an hour, "1:02:05" from an hour up.
@@ -29,8 +32,17 @@ export function duration(seconds: Maybe): string {
 export function distance(metres: Maybe, units: Units): string {
   if (missing(metres)) return DASH
   return units === 'imperial'
-    ? `${fixed(metres / METRES_PER_MILE, 1)} mi`
-    : `${fixed(metres / 1000, 1)} km`
+    ? `${grouped(metres / METRES_PER_MILE, 1)} mi`
+    : `${grouped(metres / 1000, 1)} km`
+}
+
+// Long totals of time, such as a bike's: "339 hrs", "1,204 hrs", "1 hr"; "45 min" under an
+// hour.
+export function hours(seconds: Maybe): string {
+  if (missing(seconds)) return DASH
+  if (seconds < 3600) return `${Math.round(seconds / 60)} min`
+  const whole = Math.round(seconds / 3600)
+  return `${grouped(whole, 0)} ${whole === 1 ? 'hr' : 'hrs'}`
 }
 
 export function speed(mps: Maybe, units: Units): string {
@@ -42,7 +54,9 @@ export function speed(mps: Maybe, units: Units): string {
 
 export function elevation(metres: Maybe, units: Units): string {
   if (missing(metres)) return DASH
-  return units === 'imperial' ? `${fixed(metres * FEET_PER_METRE, 0)} ft` : `${fixed(metres, 0)} m`
+  return units === 'imperial'
+    ? `${grouped(metres * FEET_PER_METRE, 0)} ft`
+    : `${grouped(metres, 0)} m`
 }
 
 export function weight(kg: Maybe, units: Units): string {
@@ -158,9 +172,6 @@ export function month(iso: string): string {
   const f = fields(`${iso}T00:00`)
   return `${MONTHS[f.month - 1]} ${f.year}`
 }
-
-// Hours as "12.5 h", for totals too long for "1:02:05".
-export const hours = (seconds: Maybe) => (missing(seconds) ? DASH : `${fixed(seconds / 3600, 1)} h`)
 
 // A moment (an ISO time in UTC) on this computer's clock: "Wed 19 Nov 2026, 15:54".
 export function when(iso: string): string {

@@ -86,7 +86,7 @@ def bikes_list(
             t.bike.kind.value if t.bike.kind else display.DASH,
             str(t.rides),
             display.distance(t.distance_m, chosen),
-            display.duration(t.moving_s),
+            display.hours(t.moving_s),
         )
     out.print(table)
 

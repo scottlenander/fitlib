@@ -142,7 +142,7 @@ function BikeRow({ bike }: { bike: BikeWithTotals }) {
       <td>{bike.kind ? KIND_LABELS[bike.kind] : f.DASH}</td>
       <td className="num">{bike.rides}</td>
       <td className="num">{f.distance(bike.distance_m, units)}</td>
-      <td className="num">{f.duration(bike.moving_s)}</td>
+      <td className="num">{f.hours(bike.moving_s)}</td>
       <td className="actions">
         <button type="button" aria-label={`Edit ${bike.name}`} onClick={() => setEditing(true)}>
           Edit

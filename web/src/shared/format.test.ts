@@ -36,6 +36,14 @@ describe('units', () => {
     expect(f.weight(74.84, units)).toBe(mass)
   })
 
+  test.each([
+    ['imperial', '1,000,000.6 mi', '12,346 ft'],
+    ['metric', '1,609,345.0 km', '3,763 m'],
+  ] as const)('%s groups thousands', (units, dist, height) => {
+    expect(f.distance(1_000_000.6 * 1609.344, units)).toBe(dist)
+    expect(f.elevation(3763, units)).toBe(height)
+  })
+
   test('missing values are a dash in either system', () => {
     for (const units of ['imperial', 'metric'] as const) {
       expect([f.distance(null, units), f.speed(null, units), f.elevation(null, units)]).toEqual([
@@ -97,11 +105,6 @@ describe('dates and totals', () => {
     expect(f.shortDay('2025-08-04')).toBe('04 Aug')
     expect(f.month('2025-08-01')).toBe('Aug 2025')
   })
-
-  test('long totals in hours', () => {
-    expect(f.hours(45_000)).toBe('12.5 h')
-    expect(f.hours(null)).toBe(f.DASH)
-  })
 })
 
 describe('moments', () => {
@@ -111,5 +114,18 @@ describe('moments', () => {
     const hh = String(local.getHours()).padStart(2, '0')
 
     expect(f.when(iso)).toMatch(new RegExp(`^\\w{3} \\d{2} Nov 2026, ${hh}:54$`))
+  })
+})
+
+describe('hours', () => {
+  test.each([
+    [339.4 * 3600, '339 hrs'],
+    [1203.6 * 3600, '1,204 hrs'],
+    [3600, '1 hr'],
+    [9000, '3 hrs'],
+    [2700, '45 min'],
+    [null, f.DASH],
+  ])('%s s is %s', (seconds, expected) => {
+    expect(f.hours(seconds)).toBe(expected)
   })
 })
