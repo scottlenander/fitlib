@@ -4,6 +4,10 @@ A local library for your cycling `.fit` files from Zwift and Garmin. fitlib impo
 keeps them compactly on your computer, and turns each one's thousands of samples into figures
 you can read, in the browser or on the command line.
 
+![fitlib's Trends page in dark mode: a weekly riding-time goal, summary figures for fitness,
+fatigue, form, TSS and FTP, and charts of daily load and form over three
+months](docs/images/trends_screenshot_12_2026.png)
+
 - **Your rides, summarised:** power, heart rate, NP, IF, TSS, zones, best efforts, laps,
   charts and a map, with FTP taken from your history on each ride's date.
 - **Records:** best power, longest ride and fastest on a route, with a notice when a new ride
