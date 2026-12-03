@@ -209,13 +209,13 @@ class Aug20(date):
     """A ``date`` whose today is 20 Aug 2025, a few days after the fixture rides."""
 
     @classmethod
-    def today(cls) -> date:
+    def today(cls) -> Aug20:
         """Today, for the test.
 
         Returns:
             20 Aug 2025.
         """
-        return date(2025, 8, 20)
+        return cls(2025, 8, 20)
 
 
 def test_today_names_the_effort_behind_the_threshold(writer: Api, monkeypatch: pytest.MonkeyPatch):
