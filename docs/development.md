@@ -73,3 +73,15 @@ GitHub Actions (`.github/workflows/ci.yml`, `e2e.yml`) runs on pull requests:
 | Python (ruff + pytest) | ruff, import rules, mypy and pytest |
 | Web (lint, unit tests, build) | ESLint, TypeScript, Prettier, Vitest, the API types check and the build |
 | Playwright (Chromium) | The e2e code's lint, typecheck and formatting, then the browser tests; when they fail, the report, traces and screenshots are kept for 7 days |
+
+## Dependency updates
+
+Dependabot (`.github/dependabot.yml`) proposes updates every Monday for the Python packages
+(`uv.lock`), the browser app (`web/`), the e2e tests (`tests/e2e/`) and the GitHub Actions:
+
+- Minor and patch updates come as one pull request per area; each major update has its own.
+- A release waits 7 days (patches 3) before it's proposed, so bad releases are usually pulled
+  first.
+- The checks above run on these pull requests too. A bump that changes the generated API
+  types or the fixture files fails them on purpose: regenerate and commit on the same branch.
+- Not covered: the Node version (`.nvmrc`) and the Python version (`.python-version`).
