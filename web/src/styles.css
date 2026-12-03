@@ -294,8 +294,8 @@ caption {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-/* A card label with a tooltip saying how the figure is worked out. The tooltip is as wide as
-   the card and wraps, so a card at the screen's right edge keeps it on screen. */
+/* A card label with a tooltip saying how the figure is worked out. The tooltip sits above the
+   card, as wide as it and wrapping, so it covers neither the figure nor the screen's edge. */
 .stat dt.has-hint {
   position: relative;
   cursor: help;
@@ -303,6 +303,8 @@ caption {
   text-underline-offset: 0.2em;
 }
 .stat dt.has-hint .tooltip {
+  top: auto;
+  bottom: calc(100% + 0.6rem + 0.35rem);
   left: 0;
   right: 0;
   transform: none;
@@ -939,4 +941,11 @@ div.notice {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0 1rem;
+}
+
+/* Trends charts: narrower than the page on wider screens, so they read at a glance. */
+@media (min-width: 700px) {
+  .trend-chart {
+    width: 80%;
+  }
 }

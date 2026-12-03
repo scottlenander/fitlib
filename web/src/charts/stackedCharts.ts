@@ -14,19 +14,20 @@ export const ZOOM_INSET = 70
 // Room under the last chart for its axis labels and the zoom bar.
 const BOTTOM = 75
 
-// Grids for `count` stacked charts, starting `top` pixels down.
-export function stackedGrids(count: number, top: number) {
+// Grids for `count` stacked charts, starting `top` pixels down, each plot `plot` pixels high.
+export function stackedGrids(count: number, top: number, plot = PLOT_HEIGHT) {
+  const row = plot + ROW_HEIGHT - PLOT_HEIGHT
   return Array.from({ length: count }, (_, i) => ({
     left: 60,
     right: 20,
-    top: top + 30 + i * ROW_HEIGHT,
-    height: PLOT_HEIGHT,
+    top: top + 30 + i * row,
+    height: plot,
   }))
 }
 
-// The whole chart's height for `count` stacked charts.
-export function stackedHeight(count: number, top: number): number {
-  return top + 30 + (count - 1) * ROW_HEIGHT + PLOT_HEIGHT + BOTTOM
+// The whole chart's height for `count` stacked charts, each plot `plot` pixels high.
+export function stackedHeight(count: number, top: number, plot = PLOT_HEIGHT): number {
+  return top + 30 + (count - 1) * (plot + ROW_HEIGHT - PLOT_HEIGHT) + plot + BOTTOM
 }
 
 // A stacked chart's y axis, titled above its plot on the left.
