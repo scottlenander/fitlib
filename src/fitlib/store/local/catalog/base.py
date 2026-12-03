@@ -22,6 +22,7 @@ from fitlib.models import (
     RideMeta,
     RideSummary,
     Source,
+    ThresholdEffort,
 )
 from fitlib.store.interfaces import (
     BadSnapshot,
@@ -308,6 +309,14 @@ class _Base:
             (ride_id,),
         ):
             bins[r["kind"]].append((r["value"], r["seconds"]))
+        efforts = tuple(
+            ThresholdEffort(r["duration_s"], r["avg_power"], r["np"], r["hr"])
+            for r in db.execute(
+                "SELECT duration_s, avg_power, np, hr FROM ride_threshold_efforts "
+                "WHERE ride_id = ? ORDER BY duration_s",
+                (ride_id,),
+            )
+        )
         meta = RideMeta(
             name=m["name"] if m else None,
             notes=m["notes"] if m else None,
@@ -349,6 +358,7 @@ class _Base:
             hr_curve=tuple(curves["hr"]),
             power_histogram=tuple(bins["power"]),
             hr_histogram=tuple(bins["hr"]),
+            threshold_efforts=efforts,
         )
         return Ride(
             id=ride_id,

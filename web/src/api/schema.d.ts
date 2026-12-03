@@ -1298,8 +1298,9 @@ export interface components {
      *         estimated_threshold_hr: Today's threshold heart rate estimated from age; ``null``
      *             without a year of birth.
      *         threshold_hr_today: The threshold heart rate a ride today would use: set, from your
-     *             rides, or from your age.
+     *             hardest effort in the last 90 days, or from your age.
      *         threshold_hr_source_today: Where ``threshold_hr_today`` comes from.
+     *         threshold_hr_effort_today: The effort it came from, when from your rides.
      */
     Athlete: {
       /** Birth Year */
@@ -1308,6 +1309,7 @@ export interface components {
       estimated_threshold_hr: number | null
       /** History */
       history: components['schemas']['AthleteEntryOut'][]
+      threshold_hr_effort_today: components['schemas']['ThresholdEffortRef'] | null
       threshold_hr_source_today: components['schemas']['ThresholdSource'] | null
       /** Threshold Hr Today */
       threshold_hr_today: number | null
@@ -2787,6 +2789,26 @@ export interface components {
       target: number
     }
     /**
+     * ThresholdEffortRef
+     * @description The hard effort a threshold heart rate came from.
+     *
+     *     Attributes:
+     *         ride_id: The ride it's in.
+     *         date: The ride's local date.
+     *         duration_s: The effort's length: 1800, 2700 or 3600 seconds.
+     */
+    ThresholdEffortRef: {
+      /**
+       * Date
+       * Format: date
+       */
+      date: string
+      /** Duration S */
+      duration_s: number
+      /** Ride Id */
+      ride_id: string
+    }
+    /**
      * ThresholdSource
      * @description Where a threshold heart rate came from.
      * @enum {string}
@@ -2833,8 +2855,8 @@ export interface components {
      *         max_hr: Max heart rate on the day, if set.
      *         threshold_hr: Threshold heart rate on the day, set or estimated from age.
      *         threshold_hr_estimated: Whether ``threshold_hr`` is worked out rather than set.
-     *         threshold_hr_source: ``"set"``, ``"rides"`` (your rides with power and heart rate,
-     *             and the day's FTP) or ``"age"``; ``null`` without a threshold.
+     *         threshold_hr_source: ``"set"``, ``"rides"`` (your hardest effort in the 90 days up
+     *             to the ride) or ``"age"``; ``null`` without a threshold.
      *         intensity_factor: NP / FTP.
      *         tss: Training Stress Score.
      *         tss_source: ``"power"`` or ``"hr"`` (heart rate, for rides without power TSS).

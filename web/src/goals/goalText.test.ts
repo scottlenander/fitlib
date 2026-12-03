@@ -32,7 +32,7 @@ test.each([
   ['time', 5 * 3600 + 20 * 60, 'imperial', '5 h 20 min'],
   ['distance', 150_000, 'metric', '150.0 km'],
   ['distance', 160_934.4, 'imperial', '100.0 mi'],
-  ['climbing', 1000, 'imperial', '3281 ft'],
+  ['climbing', 1000, 'imperial', '3,281 ft'],
   ['tss', 449.6, 'metric', '450 TSS'],
   ['rides', 1, 'metric', '1 ride'],
   ['rides', 3, 'metric', '3 rides'],

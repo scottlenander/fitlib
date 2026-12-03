@@ -170,8 +170,10 @@ test('set up a bike: add, rename, retire, bring back, and make it a default', as
     await expect(ride.details.value('Bike')).toHaveText(`${trainer} (default)`)
   })
 
-  await test.step('Applying again changes nothing', async () => {
+  await test.step('Applying again changes nothing; the bike totals its ride', async () => {
     await bikes.goto()
+    // The indoor ride is 30 minutes, under an hour, so it shows in minutes.
+    await expect(bikes.row(trainer)).toContainText('30 min')
     await bikes.previewButton.click()
     await expect(bikes.backfillResult).toHaveText('Every ride already has its default bike.')
   })

@@ -140,8 +140,11 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
   heart rate, cadence, location box and laps; NP (against a step-by-step reference), kJ, VI, best
   efforts (incl. never across a pause), decoupling, histograms, zone boundaries, IF/TSS, TSS from
   heart rate (an hour at threshold scoring 100, mixed rides summing their parts, power preferred),
-  heart rate per watt over 90 days once there are 3 rides (short, old and power-less rides left
-  out), threshold heart rate estimated from age, estimated FTP and athlete values carrying forward.
+  threshold efforts (the best 30, 45 and 60 minutes with the heart rate through them, the last 20
+  minutes for 30, too little heart rate or a pause leaving none), which efforts are hard enough
+  (each limit both sides), the highest reading in 90 days, the safeguard (10 % above the age
+  estimate, max heart rate), threshold heart rate estimated from age, estimated FTP and athlete
+  values carrying forward.
   Expected values are worked out from the specs (e.g. 200 W for an hour at FTP 250 → IF 0.80, TSS
   64).
 - **Default time zone** (`tests/unit/analysis/test_timezone.py`): only rides without their own
@@ -151,9 +154,11 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
   the best ride in the window (both ends of the six weeks included, matching a brute force over
   every fixture ride's stored curve); FTP changes applying without a recompute; a ride without power
   getting TSS from a set threshold heart rate or one estimated from age (a set one winning); power
-  TSS kept for rides with power; impossible years of birth refused; the threshold from your rides
-  (making heart-rate TSS equal power TSS on them, using the set or estimated FTP, needing 3 recent
-  rides, a set threshold winning) and today's threshold.
+  TSS kept for rides with power; impossible years of birth refused; the threshold from your hardest
+  recent effort (easy rides ignored, so a library of easy riding falls back to age rather than
+  going above max heart rate; old, uneven and power-less efforts left out; each judged by the FTP
+  on its own day; implausible readings rejected; a set threshold winning) and today's threshold
+  with the effort it came from.
 - **Zwift worlds** (`tests/unit/metrics/test_zwift.py`): each world's centre and corners found as
   that world, no two worlds overlapping, real rides and points just outside a world in none, only
   Zwift rides with positions having a world, worlds by name.
@@ -276,7 +281,8 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
   duplicates, skips, failures), re-import, stored files and streams, overlapping recordings, the
   process pool, cleanup after a failed write, and no coordinates in logs; time zones from a Zwift
   file's name (also inside a zip) and from the default for a renamed file.
-- **Config** and **display formatting** (both unit systems).
+- **Config** and **display formatting** (both unit systems, thousands grouped, bike totals in
+  whole hours with halves rounding up).
 
 ### CLI tests
 
@@ -308,8 +314,8 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
   once, the name left alone, bad values or an unknown ride changing nothing); tags, bikes,
   default-bike timeline and backfill keeping hand-set bikes; athlete history (with threshold heart
   rate), the year of birth and its estimate, impossible years refused, heart-rate TSS on rides and
-  the library list, and the threshold from your rides ahead of the age (on a ride, and today's from
-  age with no recent rides); uploads (`.fit`, `.zip`, duplicates, bad and non-FIT files, unsafe file
+  the library list, and the threshold from your rides ahead of the age (on a ride; today's naming
+  its effort, and from age with no recent efforts); uploads (`.fit`, `.zip`, duplicates, bad and non-FIT files, unsafe file
   names, default bikes, no coordinates in logs); settings; health (the background recompute's
   progress, the build id changing only with the code); quitting (absent unless allowed, 202 then the
   server told to stop, refused from another site, and a real `fitlib serve --allow-quit` process
@@ -336,14 +342,16 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
 
 ### Browser app unit tests
 
-- **Browser app unit tests** (`web/src/**/*.test.ts`): durations, distances, speeds, heights and
-  weights in both unit systems, and weights typed in either; local versus UTC start times; the
+- **Browser app unit tests** (`web/src/**/*.test.ts`): durations, long totals in whole hours,
+  distances, speeds, heights (thousands grouped) and weights in both unit systems, and weights
+  typed in either; local versus UTC start times; the
   library's URL state (reading, writing, defaults, every filter, turning it into an API query, the
   World filter dropping another source and the other way round); where a ride's time zone came from,
   in words; tag parsing; which theme applies (remembered choice, else the system); picking rides to
   compare or edit (up to 500, a whole page at once, stored selections read safely), what the bulk
   edit form sends, and the compare page's address; the trends summary (the last day's fitness,
-  fatigue and form, total TSS, FTP at the end, dashes with no data); what the athlete form saves
+  fatigue and form, total TSS, FTP at the end, dashes with no data, how each
+  figure is worked out); what the athlete form saves
   (blank fields left out, pounds to kilograms, a date and a value needed); the stacked charts'
   spacing and their time (minutes, shown as a clock) and distance axes; the trends page's URL state,
   preset and custom ranges, the comparison ranges for best efforts, the 28-day average, volume
@@ -383,7 +391,8 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
     two (figures side by side), by distance with the time gap, zoomed in and out, down to one;
     picks kept in the library until cleared; a link naming a ride gone since leaving it out.
   - *Trends* (`regression/trends/`): **reviewTraining**: 18 to 31 Aug 2025 (rides no other spec
-    changes): volume by week and month and by distance, FTP each Sunday, efficiency, opening a ride
+    changes): the summary cards saying how each figure is worked out (on hover and on keyboard
+    focus), volume by week and month and by distance, FTP each Sunday, efficiency, opening a ride
     from a table, fitness each Sunday, best power against the past year and the period before,
     heart rate, opening the rides behind the bests with the choices kept; and getting around: the
     app opening on Trends, first in the header, the app's name leading back, a preset ending today
@@ -395,19 +404,21 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
     saying what it beat; deleting it (Cancel focused, Cancel and Escape keep it), the notice shown
     once; uploading it again left out as deleted before, then imported anyway. **watchedFolders**
     (owns the watched folders): a new temp folder watched, a ride dropped in, imported once it
-    settles, announced (with a new best when other specs' rides share its loop), opened and
-    dismissed; a ride already in the library and a broken file scanned (only the broken file
+    settles (Latest files folded until opened), announced (with a new best when other specs'
+    rides share its loop), opened and dismissed; a ride already in the library and a broken file
+    scanned (only the broken file
     listed, nothing announced); a long path wrapping on a phone, with an accessibility scan;
     stopping watching keeps the ride.
   - *Settings* (`regression/settings/`): **display**: the theme following the system, chosen,
     kept across a reload and pages, winning over the system; metric units for a ride (after a
-    reload) and the library, set in Settings only; the street map under an outdoor route with its
+    reload) and the library, set in Settings only; the street map switch's tooltip (shown on hover,
+    read as its description); the street map under an outdoor route with its
     credit and map images, not under a Zwift route, off again after a reload. **athleteAndBikes**:
     athlete values from March (weight in lb), a new FTP from June with weight carried forward,
     June replaced, kg in metric, June removed; a year of birth estimating threshold heart rate; a
     bike added, renamed, retired, brought back; another made the indoor default, an entry with no
     bike added and removed, the defaults previewed and applied, the indoor ride marked, nothing left
-    to apply. **timeZone**: a ride without a time zone in UTC, marked in the library, moved by a
+    to apply, the bike totalling its ride as "30 min". **timeZone**: a ride without a time zone in UTC, marked in the library, moved by a
     default (New York) and back; on a computer in Tokyo, the computer's zone in one click.
   - *App* (`regression/app/`): **quality**: axe WCAG 2.2 AA scans of every page (including the
     selection bar with the edit form, a ride's delete and details forms, both Similar rides tabs,

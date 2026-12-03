@@ -170,23 +170,23 @@ def test_rides_without_power_show_tss_from_heart_rate(imported: Path):
     """``list`` and ``show`` mark TSS from heart rate, starred when the threshold isn't set.
 
     Given: born 1980, no threshold set; the 16 Aug ride (no power, 45 min at 132 bpm), after
-    rides with power and heart rate that give a threshold of 145 bpm (ahead of the age's 159).
-    Expect: ``list`` shows "62 HR*" (0.75 x (132 / 145)² x 100 = 62.2) with the note;
-    ``show`` gives the threshold 145 bpm, from your rides.
+    hard efforts that give a threshold of 147 bpm (ahead of the age's 159).
+    Expect: ``list`` shows "60 HR*" (0.75 x (132 / 147)² x 100 = 60.5) with the note;
+    ``show`` gives the threshold 147 bpm, from your rides.
     """
     run(imported, "athlete", "born", "1980")
 
     listed = run(imported, "list")
     shown = run(imported, "show", ride_prefix(imported, "2025-08-16", "2025-08-17"))
 
-    assert re.search(r"2025-08-16 .* 62 HR\* ", listed.output)
+    assert re.search(r"2025-08-16 .* 60 HR\* ", listed.output)
     assert (
         "HR: TSS from heart rate, as the ride has no power (* threshold heart rate not set: "
         "from your rides or your age)." in listed.output
     )
-    assert re.search(r"TSS\s+62\b", shown.output)
+    assert re.search(r"TSS\s+60\b", shown.output)
     assert "Training (from heart rate, no power)" in shown.output
-    assert re.search(r"Threshold heart rate\s+145 bpm \(from your rides\)", shown.output)
+    assert re.search(r"Threshold heart rate\s+147 bpm \(from your rides\)", shown.output)
 
 
 def test_show_names_the_zwift_world_and_where_the_time_came_from(imported: Path):

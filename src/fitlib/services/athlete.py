@@ -6,7 +6,13 @@ from dataclasses import dataclass
 from datetime import date
 
 from fitlib.analysis.training import athlete_profile, threshold_today
-from fitlib.metrics.load import AthleteValues, ThresholdSource, estimated_threshold_hr, values_on
+from fitlib.metrics.load import (
+    AthleteValues,
+    ThresholdReading,
+    ThresholdSource,
+    estimated_threshold_hr,
+    values_on,
+)
 from fitlib.models import AthleteEntry
 from fitlib.services.errors import AthleteEntryNotFound
 from fitlib.store.interfaces import AthleteCatalog, CatalogStore
@@ -24,6 +30,7 @@ class AthleteToday:
         estimated_threshold_hr: Today's threshold heart rate estimated from the year of birth.
         threshold_hr: Today's threshold heart rate: set, from your rides, or from your age.
         threshold_source: Where ``threshold_hr`` came from.
+        threshold_effort: The hard effort it came from, when from your rides.
     """
 
     history: list[AthleteEntry]
@@ -33,6 +40,7 @@ class AthleteToday:
     estimated_threshold_hr: int | None
     threshold_hr: int | None
     threshold_source: ThresholdSource | None
+    threshold_effort: ThresholdReading | None = None
 
 
 def athlete_today(catalog: CatalogStore, today: date | None = None) -> AthleteToday:
@@ -48,15 +56,16 @@ def athlete_today(catalog: CatalogStore, today: date | None = None) -> AthleteTo
     day = today or date.today()
     profile = athlete_profile(catalog)
     history = sorted(profile.history, key=lambda e: e.effective_from)
-    threshold, source = threshold_today(profile, day)
+    threshold = threshold_today(profile, day)
     return AthleteToday(
         history=history,
         today=day,
         values=values_on(history, day),
         birth_year=profile.birth_year,
         estimated_threshold_hr=estimated_threshold_hr(profile.birth_year, day),
-        threshold_hr=threshold,
-        threshold_source=source,
+        threshold_hr=threshold.hr,
+        threshold_source=threshold.source,
+        threshold_effort=threshold.reading,
     )
 
 

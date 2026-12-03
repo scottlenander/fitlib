@@ -10,5 +10,9 @@ export const EfficiencyChart = lazy(() => charts().then((m) => ({ default: m.Eff
 export const BestCurveChart = lazy(() => charts().then((m) => ({ default: m.BestCurveChart })))
 
 export function Chart({ children }: { children: ReactNode }) {
-  return <Suspense fallback={<p>Loading chart…</p>}>{children}</Suspense>
+  return (
+    <div className="trend-chart">
+      <Suspense fallback={<p>Loading chart…</p>}>{children}</Suspense>
+    </div>
+  )
 }

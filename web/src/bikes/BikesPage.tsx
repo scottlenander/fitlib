@@ -15,6 +15,7 @@ import { KINDS, KIND_LABELS, SLOTS, SLOT_LABELS } from './bikes'
 import * as f from '../shared/format'
 import { useUnits } from '../shared/units'
 import { usePageTitle } from '../app/usePageTitle'
+import { Subsection } from '../shared/Subsection'
 
 export function BikesPage() {
   usePageTitle('Bikes')
@@ -22,9 +23,7 @@ export function BikesPage() {
     <>
       <h1>Bikes</h1>
       <BikeList />
-      <AddBike />
       <Defaults />
-      <Backfill />
     </>
   )
 }
@@ -39,7 +38,7 @@ function BikeList() {
     <section aria-labelledby="bikes-heading">
       <h2 id="bikes-heading">Your bikes</h2>
       {bikes.isError && <p role="alert">Couldn't load bikes.</p>}
-      {bikes.data?.length === 0 && <p>No bikes yet. Add one below.</p>}
+      {bikes.data?.length === 0 && <p>No bikes yet.</p>}
       {retired > 0 && (
         <label className="checkbox">
           <input
@@ -80,6 +79,9 @@ function BikeList() {
           </table>
         </div>
       )}
+      <Subsection title="Add a bike">
+        <AddBike />
+      </Subsection>
     </section>
   )
 }
@@ -142,7 +144,7 @@ function BikeRow({ bike }: { bike: BikeWithTotals }) {
       <td>{bike.kind ? KIND_LABELS[bike.kind] : f.DASH}</td>
       <td className="num">{bike.rides}</td>
       <td className="num">{f.distance(bike.distance_m, units)}</td>
-      <td className="num">{f.duration(bike.moving_s)}</td>
+      <td className="num">{f.hours(bike.moving_s)}</td>
       <td className="actions">
         <button type="button" aria-label={`Edit ${bike.name}`} onClick={() => setEditing(true)}>
           Edit
@@ -195,7 +197,6 @@ function AddBike() {
 
   return (
     <form onSubmit={submit} className="inline-form" data-testid="add-bike-form">
-      <h3>Add a bike</h3>
       <label>
         Name
         <input value={name} onChange={(e) => setName(e.target.value)} required />
@@ -217,7 +218,7 @@ function AddBike() {
 }
 
 // The dated default bikes: new imports get the bike in effect on their date for their kind
-// of ride.
+// of ride. Setting one and applying them to existing rides are parts of it.
 function Defaults() {
   const defaults = useDefaults()
   const bikes = useBikes()
@@ -241,10 +242,7 @@ function Defaults() {
   return (
     <section aria-labelledby="defaults-heading">
       <h2 id="defaults-heading">Default bikes</h2>
-      <p className="hint">
-        New rides get the default bike for their kind of ride and date. Older rides can have a
-        different bike from newer ones: add an entry for each change.
-      </p>
+      <p className="hint">New rides get the bike set here for their kind of ride and date.</p>
       {defaults.data && defaults.data.length > 0 && (
         <table>
           <caption className="visually-hidden">Default bikes</caption>
@@ -282,44 +280,48 @@ function Defaults() {
         </table>
       )}
       {remove.isError && <p role="alert">{remove.error.message}</p>}
-      <form onSubmit={submit} className="inline-form" data-testid="default-form">
-        <h3>Set a default</h3>
-        <label>
-          Rides
-          <select value={slot} onChange={(e) => setSlot(e.target.value as BikeSlot)}>
-            {SLOTS.map((s) => (
-              <option key={s} value={s}>
-                {SLOT_LABELS[s]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          From
-          <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} required />
-        </label>
-        <label>
-          Bike
-          <select value={bikeId} onChange={(e) => setBikeId(e.target.value)}>
-            <option value="">No bike</option>
-            {active.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button type="submit" disabled={set.isPending}>
-          Set default
-        </button>
-        <div aria-live="polite" className="form-status">
-          {set.isError && (
-            <p role="alert" data-testid="form-error">
-              {set.error.message}
-            </p>
-          )}
-        </div>
-      </form>
+      <Subsection title="Set a default">
+        <form onSubmit={submit} className="inline-form" data-testid="default-form">
+          <label>
+            Rides
+            <select value={slot} onChange={(e) => setSlot(e.target.value as BikeSlot)}>
+              {SLOTS.map((s) => (
+                <option key={s} value={s}>
+                  {SLOT_LABELS[s]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            From
+            <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} required />
+          </label>
+          <label>
+            Bike
+            <select value={bikeId} onChange={(e) => setBikeId(e.target.value)}>
+              <option value="">No bike</option>
+              {active.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="submit" disabled={set.isPending}>
+            Set default
+          </button>
+          <div aria-live="polite" className="form-status">
+            {set.isError && (
+              <p role="alert" data-testid="form-error">
+                {set.error.message}
+              </p>
+            )}
+          </div>
+        </form>
+      </Subsection>
+      <Subsection title="Apply to existing rides">
+        <Backfill />
+      </Subsection>
     </section>
   )
 }
@@ -331,12 +333,8 @@ function Backfill() {
   const total = result?.changes.reduce((sum, c) => sum + c.rides, 0) ?? 0
 
   return (
-    <section aria-labelledby="backfill-heading">
-      <h2 id="backfill-heading">Apply defaults to existing rides</h2>
-      <p className="hint">
-        Gives rides without a bike, or with a default bike, the default for their date. Bikes you
-        chose for a ride are never changed.
-      </p>
+    <>
+      <p className="hint">Bikes you chose for a ride are never changed.</p>
       <div className="button-row">
         <button type="button" onClick={() => backfill.mutate(true)} disabled={backfill.isPending}>
           Preview
@@ -366,6 +364,6 @@ function Backfill() {
           </>
         )}
       </div>
-    </section>
+    </>
   )
 }

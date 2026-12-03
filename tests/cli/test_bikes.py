@@ -39,7 +39,8 @@ def test_default_bikes_on_import_and_backfill(config: Path):
     Given: the fixtures imported before any bikes exist; then Giant as outdoor default from
     1 Jan, Tarmac from 10 Aug, Kickr for Zwift; ``backfill --dry-run`` then ``backfill``.
     Expect: the dry run reports Giant 2, Kickr 1, Tarmac 5 without changing anything;
-    ``bikes list`` then shows those counts; ``bikes defaults`` lists the timeline.
+    ``bikes list`` then shows those counts, with the time in whole hours (the Zwift ride's
+    hour as "1 hr"); ``bikes defaults`` lists the timeline.
     """
     run(config, "import", str(FIT_DIR), "--workers", "1")
     run(config, "bikes", "add", "Giant Contend 1", "--default-for", "outdoor", "--from",
@@ -58,7 +59,7 @@ def test_default_bikes_on_import_and_backfill(config: Path):
     assert re.search(r"Tarmac SL7\s+–\s+0\s", before.output), "a dry run changes nothing"
     assert "Set Tarmac SL7 on 5 ride(s)." in done.output
     assert re.search(r"Giant Contend 1\s+–\s+2\s", after.output)
-    assert re.search(r"Kickr\s+–\s+1\s", after.output)
+    assert re.search(r"Kickr\s+–\s+1\s+[\d,.]+ mi\s+1 hr\b", after.output)
     assert re.search(r"outdoor\s+2025-08-10\s+Tarmac SL7", timeline.output)
 
 

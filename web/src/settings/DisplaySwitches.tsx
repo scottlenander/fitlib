@@ -19,12 +19,12 @@ export function DisplaySwitches() {
         checked={units === 'metric'}
         onChange={(on) => setUnits(on ? 'metric' : 'imperial')}
       />
-      <Switch label="Street map under outdoor routes" checked={streetMap} onChange={setStreetMap} />
-      <p className="hint" id="street-map-hint">
-        Loads map images from OpenStreetMap, which then sees the areas you look at. Off, routes are
-        drawn on a plain background and nothing leaves this computer. Zwift routes are always on a
-        plain background.
-      </p>
+      <Switch
+        label="Street map under outdoor routes"
+        checked={streetMap}
+        onChange={setStreetMap}
+        hint="Map images from OpenStreetMap"
+      />
     </>
   )
 }

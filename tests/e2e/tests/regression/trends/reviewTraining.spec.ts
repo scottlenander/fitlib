@@ -37,6 +37,19 @@ test('review a fortnight: volume, FTP, efficiency, fitness and best efforts', as
     }).toHaveText('–')
   })
 
+  await test.step('The cards say how their figures are worked out', async () => {
+    const estimated = trends.summary.label('Estimated FTP')
+    await expect(estimated).toHaveAccessibleDescription('95% of your best 20 min in 6 weeks')
+    await estimated.hover()
+    await expect(
+      page.getByText('95% of your best 20 min in 6 weeks', { exact: true }),
+    ).toBeVisible()
+    await trends.summary.label('Fitness').focus()
+    await expect(page.getByText('Daily TSS averaged over 42 days', { exact: true }), {
+      message: 'Keyboard focus should show the tooltip too',
+    }).toBeVisible()
+  })
+
   await test.step('Volume by week, as a table', async () => {
     await expect(trends.volumeChart).toBeVisible()
     await trends.showTable(trends.volume).click()

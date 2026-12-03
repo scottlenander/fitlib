@@ -1,18 +1,41 @@
-// A group of labelled figures ("Distance: 19.9 mi"), shown as cards.
-export type Stat = { label: string; value: string; note?: string }
+import { useId, type ReactNode } from 'react'
+
+// A group of labelled figures ("Distance: 19.9 mi"), shown as cards. A note can hold a link,
+// e.g. to the ride a figure came from. A hint says how a figure is worked out: a tooltip on the
+// label, on hover and keyboard focus, read as the label's description.
+export type Stat = { label: string; value: string; note?: ReactNode; hint?: string }
 
 export function Stats({ stats, testId }: { stats: Stat[]; testId: string }) {
   return (
     <dl className="stats" data-testid={testId}>
       {stats.map((stat) => (
-        <div key={stat.label} className="stat" data-testid="stat">
-          <dt>{stat.label}</dt>
-          <dd>
-            {stat.value}
-            {stat.note && <span className="stat-note"> {stat.note}</span>}
-          </dd>
-        </div>
+        <StatCard key={stat.label} stat={stat} />
       ))}
     </dl>
+  )
+}
+
+function StatCard({ stat }: { stat: Stat }) {
+  const hintId = useId()
+  return (
+    <div className="stat" data-testid="stat">
+      {stat.hint ? (
+        // Focusable so keyboard users can show the hint too.
+        <dt className="has-hint" tabIndex={0} aria-describedby={hintId}>
+          {/* Its own element, so the label can be found apart from the tooltip. */}
+          <span>{stat.label}</span>
+          {/* Hidden from the label's name; still its description. */}
+          <span id={hintId} className="tooltip" aria-hidden="true">
+            {stat.hint}
+          </span>
+        </dt>
+      ) : (
+        <dt>{stat.label}</dt>
+      )}
+      <dd>
+        {stat.value}
+        {stat.note && <span className="stat-note"> {stat.note}</span>}
+      </dd>
+    </div>
   )
 }

@@ -38,6 +38,20 @@ class AthleteEntryOut(AthleteValuesIn):
     effective_from: date
 
 
+class ThresholdEffortRef(BaseModel):
+    """The hard effort a threshold heart rate came from.
+
+    Attributes:
+        ride_id: The ride it's in.
+        date: The ride's local date.
+        duration_s: The effort's length: 1800, 2700 or 3600 seconds.
+    """
+
+    ride_id: str
+    date: date
+    duration_s: int
+
+
 class Athlete(BaseModel):
     """The athlete history and the values in effect today.
 
@@ -49,8 +63,9 @@ class Athlete(BaseModel):
         estimated_threshold_hr: Today's threshold heart rate estimated from age; ``null``
             without a year of birth.
         threshold_hr_today: The threshold heart rate a ride today would use: set, from your
-            rides, or from your age.
+            hardest effort in the last 90 days, or from your age.
         threshold_hr_source_today: Where ``threshold_hr_today`` comes from.
+        threshold_hr_effort_today: The effort it came from, when from your rides.
     """
 
     history: list[AthleteEntryOut]
@@ -59,6 +74,7 @@ class Athlete(BaseModel):
     estimated_threshold_hr: int | None
     threshold_hr_today: int | None
     threshold_hr_source_today: ThresholdSource | None
+    threshold_hr_effort_today: ThresholdEffortRef | None
 
 
 class BirthYearIn(BaseModel):

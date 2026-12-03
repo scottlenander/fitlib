@@ -15,15 +15,11 @@ export function SettingsPage() {
         <div className="switches" data-testid="display-settings">
           <DisplaySwitches />
         </div>
-        <p className="hint">
-          Remembered in this browser. The theme is also in the header, and follows your system until
-          you choose one.
-        </p>
       </section>
-      <TimeZoneSection />
-      <WatchedFolders />
       <AthleteSection />
       <GoalsSettings />
+      <TimeZoneSection />
+      <WatchedFolders />
     </>
   )
 }

@@ -15,7 +15,8 @@ export type AthleteValues = {
 // here), the default time zone, the watched folders and the athlete history.
 // Watched folders: the list (each with its state, files found and a Stop watching button),
 // the form to add one, Scan now (once there's a folder) and the latest files table (once a
-// file that wasn't already in the library has been found).
+// file that wasn't already in the library has been found), folded away until its
+// "Latest files (n)" toggle is clicked.
 // The history table only appears once there is an entry.
 // Goals: the table of goals set (only once there is one), each with Remove, and the form.
 export class SettingsPage {
@@ -28,6 +29,8 @@ export class SettingsPage {
   readonly metricUnits: Locator
   // Off by default: routes on a plain background, nothing loaded from OpenStreetMap.
   readonly streetMap: Locator
+  // The street map switch's tooltip, shown on hover and keyboard focus.
+  readonly streetMapHint: Locator
   readonly timeZoneForm: Locator
   // The default time zone list: "None (show UTC)" or an IANA name such as America/New_York.
   readonly timeZone: Locator
@@ -48,6 +51,8 @@ export class SettingsPage {
   readonly scanNow: Locator
   // "Looking for new rides in the watched folders…" with the server's watcher running.
   readonly scanResult: Locator
+  // "Latest files (2)": opens and closes the latest files table.
+  readonly latestFilesToggle: Locator
   readonly latestFiles: Locator
   readonly today: Stats
   readonly history: Locator
@@ -89,6 +94,7 @@ export class SettingsPage {
     this.theme = this.display.getByRole('button', { name: THEME_NAME })
     this.metricUnits = this.display.getByRole('switch', { name: 'Metric units' })
     this.streetMap = this.display.getByRole('switch', { name: 'Street map under outdoor routes' })
+    this.streetMapHint = this.display.getByText('Map images from OpenStreetMap', { exact: true })
     this.timeZoneForm = page.getByTestId('timezone-form')
     this.timeZone = this.timeZoneForm.getByLabel('Default time zone')
     this.useComputersZone = this.timeZoneForm.getByRole('button', {
@@ -109,6 +115,7 @@ export class SettingsPage {
     this.latestFiles = this.watched.getByRole('table', {
       name: 'Latest files from watched folders',
     })
+    this.latestFilesToggle = this.watched.getByText(/^Latest files \(\d+\)$/)
     this.today = new Stats(page, 'athlete-today')
     this.history = page.getByRole('table', { name: 'Athlete history' })
     this.form = page.getByTestId('athlete-form')

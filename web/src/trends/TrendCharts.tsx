@@ -10,7 +10,7 @@ import { useTheme } from '../shared/theme'
 import { useUnits } from '../shared/units'
 import { EChart, type ChartOption } from '../charts/EChart'
 import { PROGRESS_METRICS, progressValue, type ProgressMetric } from './progressMetrics'
-import { stackedGrids, stackedHeight, titledAxis } from '../charts/stackedCharts'
+import { PLOT_HEIGHT, stackedGrids, stackedHeight, titledAxis } from '../charts/stackedCharts'
 import { seriesColours } from '../shared/Swatch'
 
 const LEGEND = 30
@@ -55,6 +55,9 @@ function isoDay(ms: number): string {
 
 type Range = { since: string; until: string }
 
+// Load and form plots are half as tall again as the ride page's stacked charts.
+const FITNESS_PLOT = PLOT_HEIGHT * 1.5
+
 // Fitness and fatigue as lines over daily TSS bars, with form below.
 export function FitnessChart({ days, range }: { days: FitnessDay[]; range: Range }) {
   const colours = useColours()
@@ -62,7 +65,7 @@ export function FitnessChart({ days, range }: { days: FitnessDay[]; range: Range
     () => ({
       animation: false,
       legend: { top: 0, data: ['Fitness', 'Fatigue', 'Daily TSS', 'Form'] },
-      grid: stackedGrids(2, LEGEND),
+      grid: stackedGrids(2, LEGEND, FITNESS_PLOT),
       axisPointer: { link: [{ xAxisIndex: 'all' }] },
       tooltip: dayTooltip(0),
       xAxis: [dayAxis(range.since, range.until, 0, false), dayAxis(range.since, range.until, 1)],
@@ -95,7 +98,7 @@ export function FitnessChart({ days, range }: { days: FitnessDay[]; range: Range
     <EChart
       option={option}
       label="Fitness, fatigue and daily TSS, with form below, for each day of the range"
-      height={stackedHeight(2, LEGEND) - 30}
+      height={stackedHeight(2, LEGEND, FITNESS_PLOT) - 30}
       testId="fitness-chart"
     />
   )
@@ -136,7 +139,7 @@ export function VolumeChart({ buckets, metric, period }: VolumeProps) {
     <EChart
       option={option}
       label={`Volume by ${period}: ${unit === 'h' ? 'hours' : unit}`}
-      height={260}
+      height={338}
       testId="volume-chart"
     />
   )
@@ -177,7 +180,7 @@ export function FtpChart({ ftp }: { ftp: Ftp }) {
     <EChart
       option={option}
       label={`Set and estimated FTP at the end of each ${ftp.period}`}
-      height={260}
+      height={338}
       testId="ftp-chart"
     />
   )
@@ -226,7 +229,7 @@ export function EfficiencyChart({ points, range }: EfficiencyProps) {
     <EChart
       option={option}
       label="Efficiency of each ride (NP per bpm) and its 28-day average"
-      height={280}
+      height={364}
       testId="efficiency-chart"
       onItemClick={(data) => {
         const id = (data as { id?: string } | undefined)?.id
@@ -266,7 +269,7 @@ export function BestCurveChart({ curves, names, unit }: CurveProps) {
     <EChart
       option={option}
       label={`Best ${unit === 'W' ? 'power' : 'heart rate'} by duration: ${names.join(' against ')}`}
-      height={280}
+      height={364}
       testId="best-curve-chart"
     />
   )

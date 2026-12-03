@@ -21,6 +21,7 @@ from fitlib.models import (
     RideMeta,
     SortKey,
     Source,
+    ThresholdEffort,
 )
 from fitlib.store.interfaces import (
     AmbiguousRideId,
@@ -547,6 +548,44 @@ def test_trend_rows_without_heart_rate(catalog: CatalogStore):
     catalog.add_ride(make_ride(hr_histogram=()))
 
     assert catalog.trend_rows(None, None)[0].hr_squared_s is None
+
+
+def test_threshold_efforts(catalog: CatalogStore):
+    """Every ride's threshold efforts are listed with their ride, oldest first.
+
+    Given: a ride on day 3 with its three efforts, a ride on day 0 with only a 30-minute
+    effort, a ride with none, and the day-0 ride's summary then replaced with a 45-minute one.
+    Expect: the day-0 ride's new effort first, then day 3's shortest first; the ride with
+    none adds nothing; local dates use the ride's offset; a ride read back has its efforts;
+    deleting a ride drops its efforts.
+    """
+    three = (
+        ThresholdEffort(1800, 230.0, 236.0, 158.0),
+        ThresholdEffort(2700, 215.0, 222.0, 152.0),
+        ThresholdEffort(3600, 205.0, 215.0, 150.0),
+    )
+    later = make_ride(start=at(3), threshold_efforts=three)
+    early = make_ride(start=at(0), threshold_efforts=(ThresholdEffort(1800, 1.0, 1.0, 1.0),))
+    for ride in (later, early, make_ride(start=at(1), threshold_efforts=())):
+        catalog.add_ride(ride)
+    replaced = ThresholdEffort(2700, 240.0, 245.0, 160.0)
+    catalog.replace_summary(
+        early.id, replace(early.summary, threshold_efforts=(replaced,)), early.metrics_version
+    )
+
+    listed = catalog.threshold_efforts()
+
+    assert [(e.ride_id, e.effort.duration_s) for e in listed] == [
+        (early.id, 2700),
+        (later.id, 1800),
+        (later.id, 2700),
+        (later.id, 3600),
+    ]
+    assert listed[0].effort == replaced
+    assert listed[0].local_date == (at(0) + timedelta(hours=2)).date()
+    assert catalog.get_ride(later.id).summary.threshold_efforts == three
+    catalog.delete_rides([later.id])
+    assert [e.ride_id for e in catalog.threshold_efforts()] == [early.id]
 
 
 def test_best_curve_between(catalog: CatalogStore):

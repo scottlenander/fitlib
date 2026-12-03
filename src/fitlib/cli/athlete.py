@@ -87,8 +87,8 @@ def athlete_show(ctx: typer.Context, units: UnitsOption = None) -> None:
     if athlete.birth_year is not None:
         out.print(
             f"Born {athlete.birth_year}: threshold heart rate estimated at "
-            f"{display.bpm(athlete.estimated_threshold_hr)} when none is set and your rides "
-            "don't give one."
+            f"{display.bpm(athlete.estimated_threshold_hr)} when none is set and no recent hard "
+            "effort gives one."
         )
     if not history:
         out.print("No athlete history yet. Add some with `fitlib athlete set`.")
@@ -104,10 +104,16 @@ def athlete_show(ctx: typer.Context, units: UnitsOption = None) -> None:
         )
     out.print(table)
     now = athlete.values
+    effort = athlete.threshold_effort
+    source = (
+        f" (from your {effort.duration_s // 60} min effort on {effort.day:%Y-%m-%d})"
+        if effort
+        else display.threshold_source(athlete.threshold_source)
+    )
     out.print(
         f"\nToday: FTP {display.watts(now.ftp)}, weight {display.weight(now.weight_kg, chosen)}, "
-        f"max HR {display.bpm(now.max_hr)}, threshold HR "
-        f"{display.bpm(athlete.threshold_hr)}{display.threshold_source(athlete.threshold_source)}."
+        f"max HR {display.bpm(now.max_hr)}, threshold HR {display.bpm(athlete.threshold_hr)}"
+        f"{source}."
     )
 
 

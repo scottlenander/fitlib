@@ -11,6 +11,7 @@ from tests.api.conftest import Api
 
 INTERVALS = "garmin_nord_intervals_5x4.fit"  # 5 Aug 2025
 HR_ONLY = "garmin_nord_hr_no_power.fit"  # 16 Aug 2025, 45 min at 132 bpm, no power
+INTERVALS = "garmin_nord_intervals_5x4.fit"  # 5 Aug 2025, the hardest 30 minutes
 
 
 def test_empty_history(client: TestClient):
@@ -28,6 +29,7 @@ def test_empty_history(client: TestClient):
         "estimated_threshold_hr": None,
         "threshold_hr_today": None,
         "threshold_hr_source_today": None,
+        "threshold_hr_effort_today": None,
     }
 
 
@@ -180,22 +182,55 @@ def test_a_ride_without_power_gets_tss_from_heart_rate(writer: Api):
 
 
 def test_your_rides_give_the_threshold_before_your_age(writer: Api):
-    """Without a set threshold, rides with power and heart rate give one, ahead of the age.
+    """Without a set threshold, your hard efforts give one, ahead of the age.
 
-    Given: born 1980; the fixture rides with power and heart rate from 2 to 12 Aug 2025, and
-    the 16 Aug ride without power.
-    Expect: that ride's threshold 145 bpm from your rides, and its TSS from it; today (no
-    rides in the last 90 days), the threshold from age.
+    Given: born 1980; the fixture rides with power and heart rate from 2 to 12 Aug 2025 (the
+    5 Aug intervals' best 30 minutes, 218 W at 147 bpm, is the hardest against the estimated
+    FTP), and the 16 Aug ride without power.
+    Expect: that ride's threshold 147 bpm from your rides, and its TSS from it; today (no
+    efforts in the last 90 days), the threshold from age with no effort named.
     """
     writer.client.put("/api/athlete/birth-year", json={"birth_year": 1980})
 
     training = writer.client.get(f"/api/rides/{writer.ids[HR_ONLY]}").json()["training"]
     athlete = writer.client.get("/api/athlete").json()
 
-    assert (training["threshold_hr"], training["threshold_hr_source"]) == (145, "rides")
-    assert training["tss"] == pytest.approx(75 * (132 / 145) ** 2)
+    assert (training["threshold_hr"], training["threshold_hr_source"]) == (147, "rides")
+    assert training["tss"] == pytest.approx(75 * (132 / 147) ** 2)
     age = date.today().year - 1980
     assert (athlete["threshold_hr_today"], athlete["threshold_hr_source_today"]) == (
         round(0.9 * (208 - 0.7 * age)),
         "age",
     )
+    assert athlete["threshold_hr_effort_today"] is None
+
+
+class Aug20(date):
+    """A ``date`` whose today is 20 Aug 2025, a few days after the fixture rides."""
+
+    @classmethod
+    def today(cls) -> Aug20:
+        """Today, for the test.
+
+        Returns:
+            20 Aug 2025.
+        """
+        return cls(2025, 8, 20)
+
+
+def test_today_names_the_effort_behind_the_threshold(writer: Api, monkeypatch: pytest.MonkeyPatch):
+    """Today's threshold from your rides comes with the effort it's from.
+
+    Given: the fixture library, today 20 Aug 2025, no threshold set.
+    Expect: 147 bpm from your rides, from the 5 Aug intervals' 30-minute effort.
+    """
+    monkeypatch.setattr("fitlib.services.athlete.date", Aug20)
+
+    athlete = writer.client.get("/api/athlete").json()
+
+    assert (athlete["threshold_hr_today"], athlete["threshold_hr_source_today"]) == (147, "rides")
+    assert athlete["threshold_hr_effort_today"] == {
+        "ride_id": writer.ids[INTERVALS],
+        "date": "2025-08-05",
+        "duration_s": 1800,
+    }

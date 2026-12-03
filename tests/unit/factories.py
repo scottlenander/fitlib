@@ -20,7 +20,8 @@ def make_summary(**overrides) -> RideSummary:
 
     Returns:
         The summary: 1 h on 2 Aug 2025, 30 km, 200 W average, two laps, a location box, best
-        efforts and histograms.
+        efforts and histograms; no threshold efforts (they'd give every library a threshold
+        heart rate).
     """
     summary = RideSummary(
         start=DEFAULT_START,

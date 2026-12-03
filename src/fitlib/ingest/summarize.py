@@ -7,7 +7,7 @@ import polars as pl
 from fitlib.ingest.decoder import DecodedActivity
 from fitlib.ingest.localtime import choose_offset
 from fitlib.ingest.source import detect_source, device_name, is_indoor
-from fitlib.metrics import basic, curves, hr, power, zones
+from fitlib.metrics import basic, curves, hr, power, threshold, zones
 from fitlib.models import RideSummary
 
 # Bump when any computed figure changes, so `recompute` knows which rides are out of date.
@@ -16,7 +16,8 @@ from fitlib.models import RideSummary
 # 5: distance added up from speed when the odometer is on few records (Zwift).
 # 6: time zone from the file name (Zwift) or the library's default time zone; default
 #    names with the start time (recompute re-indexes them for search).
-METRICS_VERSION = 6
+# 7: threshold efforts (best 30-, 45- and 60-minute power with heart rate).
+METRICS_VERSION = 7
 
 
 def summarize(
@@ -74,4 +75,5 @@ def summarize(
         hr_curve=curves.best_averages(frame, "heart_rate"),
         power_histogram=zones.histogram(frame, "power"),
         hr_histogram=zones.histogram(frame, "heart_rate"),
+        threshold_efforts=threshold.threshold_efforts(frame),
     )

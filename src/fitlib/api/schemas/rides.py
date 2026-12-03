@@ -190,8 +190,8 @@ class TrainingOut(BaseModel):
         max_hr: Max heart rate on the day, if set.
         threshold_hr: Threshold heart rate on the day, set or estimated from age.
         threshold_hr_estimated: Whether ``threshold_hr`` is worked out rather than set.
-        threshold_hr_source: ``"set"``, ``"rides"`` (your rides with power and heart rate,
-            and the day's FTP) or ``"age"``; ``null`` without a threshold.
+        threshold_hr_source: ``"set"``, ``"rides"`` (your hardest effort in the 90 days up
+            to the ride) or ``"age"``; ``null`` without a threshold.
         intensity_factor: NP / FTP.
         tss: Training Stress Score.
         tss_source: ``"power"`` or ``"hr"`` (heart rate, for rides without power TSS).

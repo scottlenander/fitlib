@@ -43,13 +43,13 @@ def distance(metres: float | None, units: Units) -> str:
         units: Miles for imperial, kilometres for metric.
 
     Returns:
-        For example ``"19.9 mi"`` or ``"32.0 km"``; a dash for ``None``.
+        For example ``"19.9 mi"`` or ``"1,032.0 km"``, thousands grouped; a dash for ``None``.
     """
     if metres is None:
         return DASH
     if units is Units.IMPERIAL:
-        return f"{metres / METRES_PER_MILE:.1f} mi"
-    return f"{metres / 1000:.1f} km"
+        return f"{metres / METRES_PER_MILE:,.1f} mi"
+    return f"{metres / 1000:,.1f} km"
 
 
 def speed(mps: float | None, units: Units) -> str:
@@ -77,13 +77,31 @@ def elevation(metres: float | None, units: Units) -> str:
         units: Feet for imperial, metres for metric.
 
     Returns:
-        For example ``"427 ft"`` or ``"130 m"``; a dash for ``None``.
+        For example ``"427 ft"`` or ``"12,130 m"``, thousands grouped; a dash for ``None``.
     """
     if metres is None:
         return DASH
     if units is Units.IMPERIAL:
-        return f"{metres * FEET_PER_METRE:.0f} ft"
-    return f"{metres:.0f} m"
+        return f"{metres * FEET_PER_METRE:,.0f} ft"
+    return f"{metres:,.0f} m"
+
+
+def hours(seconds: int | float | None) -> str:
+    """Format a long total of time, such as a bike's, in whole hours.
+
+    Args:
+        seconds: Length of time in seconds, or ``None``.
+
+    Returns:
+        For example ``"339 hrs"``, ``"1,204 hrs"`` or ``"1 hr"``; minutes under an hour
+        (``"45 min"``); a dash for ``None``.
+    """
+    if seconds is None:
+        return DASH
+    if seconds < 3600:
+        return f"{int(seconds / 60 + 0.5)} min"
+    whole = int(seconds / 3600 + 0.5)  # halves up, as the browser app rounds
+    return f"{whole:,} {'hr' if whole == 1 else 'hrs'}"
 
 
 def weight(kg: float | None, units: Units) -> str:

@@ -294,10 +294,30 @@ caption {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+/* A card label with a tooltip saying how the figure is worked out. The tooltip sits above the
+   card, as wide as it and wrapping, so it covers neither the figure nor the screen's edge. */
+.stat dt.has-hint {
+  position: relative;
+  cursor: help;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}
+.stat dt.has-hint .tooltip {
+  top: auto;
+  bottom: calc(100% + 0.6rem + 0.35rem);
+  left: 0;
+  right: 0;
+  transform: none;
+  white-space: normal;
+}
 .stat-note {
   font-size: 0.85rem;
   font-weight: 400;
   color: var(--muted);
+}
+/* Text that wraps as one piece, e.g. a date: "Tue 10 Nov 2026)". */
+.unbroken {
+  white-space: nowrap;
 }
 
 .zones-section {
@@ -366,12 +386,18 @@ caption {
 
 /* An on/off switch: a button with role="switch" and a sliding knob. */
 .switch {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   border: none;
   background: none;
   padding: 0.2rem 0;
+}
+/* A switch sits at the left of its row, so its hint lines up with its left side. */
+.switch .tooltip {
+  left: 0;
+  transform: none;
 }
 .switch .track {
   position: relative;
@@ -420,6 +446,28 @@ caption {
 h3 {
   font-size: 1rem;
   margin: 1rem 0 0.4rem;
+}
+
+/* A part of a section under its own h3, indented with a rule so the page reads as an
+   outline (Bikes, Settings). */
+.subsection {
+  margin: 1rem 0 0 0.25rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--border);
+}
+.recent-files {
+  margin: 0.75rem 0;
+}
+.recent-files > summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.subsection > h3 {
+  margin-top: 0;
+}
+.subsection > .hint,
+.subsection > .inline-form:first-of-type {
+  margin-top: 0.25rem;
 }
 
 /* Small forms laid out in a wrapping row: label above each field. */
@@ -547,7 +595,11 @@ textarea {
   z-index: 20;
 }
 .icon-button:hover .tooltip,
-.icon-button:focus-visible .tooltip {
+.icon-button:focus-visible .tooltip,
+.switch:hover .tooltip,
+.switch:focus-visible .tooltip,
+.has-hint:hover .tooltip,
+.has-hint:focus-visible .tooltip {
   opacity: 1;
   visibility: visible;
 }
@@ -889,4 +941,11 @@ div.notice {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0 1rem;
+}
+
+/* Trends charts: narrower than the page on wider screens, so they read at a glance. */
+@media (min-width: 700px) {
+  .trend-chart {
+    width: 80%;
+  }
 }

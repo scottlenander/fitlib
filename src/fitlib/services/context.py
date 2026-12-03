@@ -38,7 +38,7 @@ class RideContext:
 
     Attributes:
         catalog: The library's catalog.
-        athlete: The athlete's dated values, year of birth and calibration rides.
+        athlete: The athlete's dated values, year of birth and threshold readings.
         bikes: Every bike, by id.
     """
 
