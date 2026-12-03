@@ -32,8 +32,7 @@ export function GoalsSettings() {
     <section aria-labelledby="goals-heading">
       <h2 id="goals-heading">Goals</h2>
       <p className="hint">
-        Weekly (from Monday) or monthly targets, tracked on <Link to="/trends">Trends</Link>.
-        Setting one again starts it afresh.
+        Weekly or monthly targets, tracked on <Link to="/trends">Trends</Link>.
       </p>
       {goals.isError && <p role="alert">Couldn't load the goals.</p>}
       {items.length > 0 && (

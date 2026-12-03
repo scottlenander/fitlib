@@ -88,7 +88,6 @@ function FolderList({ folders }: { folders: WatchFolder[] }) {
         ))}
       </ul>
       {remove.isError && <p role="alert">{remove.error.message}</p>}
-      <p className="hint">Rides already imported stay in the library when you stop watching.</p>
     </>
   )
 }
@@ -123,8 +122,7 @@ function AddFolder({ suggestions }: { suggestions: string[] }) {
         </button>
       </form>
       <p className="hint">
-        Its full path; <code>~</code> is your home folder. In Finder, hold Option and choose Copy as
-        Pathname.
+        The full path starting with <code>~/</code> your home folder.
       </p>
       {suggestions.length > 0 && (
         <p className="suggestions">

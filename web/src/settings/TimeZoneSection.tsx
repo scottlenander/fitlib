@@ -9,10 +9,7 @@ export function TimeZoneSection() {
   const zones = useTimeZones()
   return (
     <section aria-labelledby="timezone-heading">
-      <h2 id="timezone-heading">Time zone</h2>
-      <p className="hint">
-        For rides whose files don't say where they were ridden (Garmin and Zwift files do).
-      </p>
+      <h2 id="timezone-heading">Default Time zone</h2>
       {(settings.isError || zones.isError) && <p role="alert">Couldn't load the time zones.</p>}
       {settings.data && zones.data && (
         // Starts from the saved zone; not keyed on it, so the result stays shown after saving.

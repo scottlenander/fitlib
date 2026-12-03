@@ -50,7 +50,6 @@ export function AthleteSection() {
       )}
       {athlete.data && (
         <Subsection title="Values over time">
-          <p className="hint">Each value applies from its date until a later one changes it.</p>
           <AthleteHistory />
           <AthleteForm />
         </Subsection>
