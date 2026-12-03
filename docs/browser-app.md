@@ -115,30 +115,41 @@ routes aren't checked, and over 500 rides each ride's page shows its records ins
 
 ## Bikes (`/bikes`)
 
-Bikes with their rides, distance and time; add, rename, change kind, retire and bring back.
-The dated [default-bike](command-line.md#bikes-and-default-bikes) timeline, and applying the
-defaults to existing rides (**Preview**, then **Apply**; bikes chosen by hand are never
-changed).
+- **Your bikes:** each with its rides, distance and time in whole hours ("339 hrs"); rename,
+  change kind, retire and bring back. **Add a bike** sits under it.
+- **Default bikes:** the dated [default-bike](command-line.md#bikes-and-default-bikes)
+  timeline, with **Set a default** and **Apply to existing rides** (**Preview**, then
+  **Apply**; bikes chosen by hand are never changed) under it.
+
+Distances and heights across the app group thousands with commas ("1,204.6 mi").
 
 ## Settings (`/settings`)
+
+Sections, most-used first, each with its parts indented under it:
 
 - **Display:** the theme, the **Metric units** switch and the **Street map under outdoor
   routes** switch. The street map is off by default; when on, map images load from
   OpenStreetMap, which then sees the areas you look at. All three are remembered in this
   browser.
+- **Athlete:**
+  - **Today:** FTP, weight, max and threshold heart rate in effect today. A threshold from your
+    rides names the [hard effort](figures.md#training-figures) it came from, linked to the
+    ride.
+  - **Values over time:** the history (FTP, weight in your units, max and threshold heart rate
+    from a date on) and the form to add or replace values.
+  - **Year of birth**, for estimating threshold heart rate.
+- **Goals:** the goals set, each with **Remove**, and **Set a goal**: each week or month;
+  riding time (in hours), distance (mi or km), climbing (ft or m), TSS or rides; and a target.
+  Setting a goal for the same period and measure replaces it.
 - **Time zone:** the library's default time zone, from a list or with **Use this computer's
   time zone**; saving says how many rides moved (see
   [Dates and time zones](figures.md#dates-and-time-zones)).
 - **Watched folders:** each with its state (watching, not found, can't be watched, or not
-  watched with `--no-watch`), the files found and **Stop watching**. Add a folder by its path
-  (`~` for home), or with one click when Zwift's Activities folder or a Garmin is found on
-  this computer. **Scan now**, and the latest files found that weren't already in the
-  library, linked to their rides. See [Watched folders](configuration.md#watched-folders).
-- **Athlete:** the history (FTP, weight in your units, max and threshold heart rate from a date
-  on) and the year of birth. Today's estimated threshold heart rate is shown when none is set.
-- **Goals:** the goals set, each with **Remove**, and **Set a goal**: each week or month;
-  riding time (in hours), distance (mi or km), climbing (ft or m), TSS or rides; and a target.
-  Setting a goal for the same period and measure replaces it.
+  watched with `--no-watch`), the files found and **Stop watching**. **Scan now**, and
+  **Latest files (n)**: the latest files found that weren't already in the library, linked to
+  their rides, folded away until clicked. **Add a folder** by its path (`~` for home), or with
+  one click when Zwift's Activities folder or a Garmin is found on this computer. See
+  [Watched folders](configuration.md#watched-folders).
 
 ## On every page
 

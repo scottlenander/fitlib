@@ -15,13 +15,28 @@ does. It's worked out from the seconds stored at each bpm. The threshold heart r
 first of:
 
 1. The one **set** in the athlete history on the ride's date.
-2. **From your rides:** the FTP on that day (set or estimated) times your heart rate per watt,
-   √(Σ seconds × HR² ÷ Σ seconds × NP²), over your rides with power and heart rate of 20
-   minutes or more in the 90 days up to it (at least 3 of them). This is the threshold at
-   which those rides' heart-rate TSS adds up to their power TSS, so rides with and without
-   power count on the same scale.
+2. **From your rides:** the heart rate through your hardest recent effort, as in Joe Friel's
+   field tests. Each ride with power and heart rate keeps its best 30, 45 and 60 minutes of
+   power (continuous riding, with heart rate for at least 90 % of it). An effort counts when,
+   against the FTP on its own day (set or estimated):
+   - **30 minutes all-out:** average power is at least 90 % of FTP. Its heart rate is the
+     average over the **last 20 minutes**, after heart rate has caught up.
+   - **45 to 60 minutes hard and steady:** NP is at least 85 % of FTP and power was even
+     (NP ÷ average power at most 1.05). Its heart rate is the average over the whole effort.
+
+   The highest such heart rate in the 90 days up to the day is used, since efforts short of
+   all-out read low. Easy riding never counts: heart rate doesn't fall in step with power, so
+   it would put the threshold too high.
+
+   **Safeguard:** a reading more than 10 % above the estimate from your age, or at or above
+   your max heart rate, is ignored (a strap fault, say); the next highest is used, else the
+   age estimate.
 3. **Estimated from your age** that year: 90 % of 208 − 0.7 × age (Tanaka's age-predicted
    maximum).
+
+Settings shows today's threshold and, when it's from your rides, which effort it came from.
+Older rides get these efforts when their figures are next brought up to date (the server does
+this itself after an update, or run `fitlib recompute`).
 
 The ride page says which ("from your rides", "estimated from age"), and a TSS from a threshold
 that wasn't set is starred. With none of them, the ride has no TSS. Rides with power always use
@@ -96,8 +111,8 @@ Dates and times are shown on the rider's clock. A ride's time zone comes from th
    saving comes out right, as each file has the clock it was ridden on.
 3. **The library's default time zone**, set on the Settings page or with `fitlib timezone`. It
    follows daylight saving for each ride's date. Changing it updates the rides that use it at
-   once; if a ride moves to another day, its default bike may differ ("Apply defaults to
-   existing rides" on the Bikes page brings it in line).
+   once; if a ride moves to another day, its default bike may differ ("Apply to existing
+   rides" on the Bikes page brings it in line).
 4. Otherwise UTC, marked "UTC".
 
 The ride page (and `fitlib show`) says which of these a ride's time came from, with a link to
