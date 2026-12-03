@@ -22,7 +22,7 @@ The page the app opens on (`/` leads here).
 - A range (6 weeks, 3 months, 6 months, 1 year, all, or From/To dates) and weeks or months,
   kept in the URL.
 - Summary figures: fitness, fatigue and form on the last day, TSS in the range, set and
-  estimated FTP.
+  estimated FTP. Hovering over or tabbing to a figure's name says how it's worked out.
 - **Fitness and fatigue** over daily TSS, with form below.
 - **Volume** bars: time, distance, climbing, TSS or rides.
 - **FTP**, set and estimated.

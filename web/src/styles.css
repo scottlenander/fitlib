@@ -294,6 +294,20 @@ caption {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+/* A card label with a tooltip saying how the figure is worked out. The tooltip is as wide as
+   the card and wraps, so a card at the screen's right edge keeps it on screen. */
+.stat dt.has-hint {
+  position: relative;
+  cursor: help;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}
+.stat dt.has-hint .tooltip {
+  left: 0;
+  right: 0;
+  transform: none;
+  white-space: normal;
+}
 .stat-note {
   font-size: 0.85rem;
   font-weight: 400;
@@ -581,7 +595,9 @@ textarea {
 .icon-button:hover .tooltip,
 .icon-button:focus-visible .tooltip,
 .switch:hover .tooltip,
-.switch:focus-visible .tooltip {
+.switch:focus-visible .tooltip,
+.has-hint:hover .tooltip,
+.has-hint:focus-visible .tooltip {
   opacity: 1;
   visibility: visible;
 }

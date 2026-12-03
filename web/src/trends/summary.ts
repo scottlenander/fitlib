@@ -12,11 +12,35 @@ export function trendSummary(days: FitnessDay[], ftp: Ftp['points']): Stat[] {
   const last = days[days.length - 1]
   const lastFtp = ftp[ftp.length - 1]
   return [
-    { label: 'Fitness', value: last ? last.fitness.toFixed(0) : f.DASH, note: 'CTL' },
-    { label: 'Fatigue', value: last ? last.fatigue.toFixed(0) : f.DASH, note: 'ATL' },
-    { label: 'Form', value: last ? signed(last.form) : f.DASH, note: 'TSB' },
-    { label: 'TSS', value: f.tss(days.reduce((sum, d) => sum + d.tss, 0)), note: 'in range' },
-    { label: 'FTP', value: f.watts(lastFtp?.ftp) },
-    { label: 'Estimated FTP', value: f.watts(lastFtp?.estimated) },
+    {
+      label: 'Fitness',
+      value: last ? last.fitness.toFixed(0) : f.DASH,
+      note: 'CTL',
+      hint: 'Daily TSS averaged over 42 days',
+    },
+    {
+      label: 'Fatigue',
+      value: last ? last.fatigue.toFixed(0) : f.DASH,
+      note: 'ATL',
+      hint: 'Daily TSS averaged over 7 days',
+    },
+    {
+      label: 'Form',
+      value: last ? signed(last.form) : f.DASH,
+      note: 'TSB',
+      hint: "Yesterday's fitness minus fatigue",
+    },
+    {
+      label: 'TSS',
+      value: f.tss(days.reduce((sum, d) => sum + d.tss, 0)),
+      note: 'in range',
+      hint: "Each ride's TSS, added up",
+    },
+    { label: 'FTP', value: f.watts(lastFtp?.ftp), hint: 'Set by you in Settings' },
+    {
+      label: 'Estimated FTP',
+      value: f.watts(lastFtp?.estimated),
+      hint: '95% of your best 20 min in 6 weeks',
+    },
   ]
 }

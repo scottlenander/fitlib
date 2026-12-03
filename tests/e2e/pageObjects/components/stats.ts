@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test'
 
-// A group of labelled figures shown as cards ("Distance 19.9 mi"), on the ride page.
+// A group of labelled figures shown as cards ("Distance 19.9 mi"), on the ride, Settings and
+// Trends pages.
 export class Stats {
   readonly page: Page
   readonly root: Locator
@@ -16,7 +17,20 @@ export class Stats {
   value(label: string): Locator {
     return this.root
       .getByTestId('stat')
-      .filter({ has: this.page.getByRole('term').filter({ hasText: new RegExp(`^${label}$`) }) })
+      .filter({ has: termFor(this.page.getByRole('term'), this.page, label) })
       .getByRole('definition')
   }
+
+  // A card's label; one with a tooltip has it as its description, shown on hover and focus.
+  label(label: string): Locator {
+    return termFor(this.labels, this.page, label)
+  }
+}
+
+// The labels among `terms` reading `label`. One with a tooltip holds the label text in its own
+// element beside the tooltip, so it's matched by that exact text.
+function termFor(terms: Locator, page: Page, label: string): Locator {
+  return terms
+    .filter({ has: page.getByText(label, { exact: true }) })
+    .or(terms.filter({ hasText: new RegExp(`^${label}$`) }))
 }

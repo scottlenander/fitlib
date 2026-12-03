@@ -20,6 +20,19 @@ const values = (stats: { label: string; value: string }[]) =>
   Object.fromEntries(stats.map((s) => [s.label, s.value]))
 
 describe('trendSummary', () => {
+  it('says how each figure is worked out', () => {
+    const hints = Object.fromEntries(trendSummary([], []).map((s) => [s.label, s.hint]))
+
+    expect(hints).toEqual({
+      Fitness: 'Daily TSS averaged over 42 days',
+      Fatigue: 'Daily TSS averaged over 7 days',
+      Form: "Yesterday's fitness minus fatigue",
+      TSS: "Each ride's TSS, added up",
+      FTP: 'Set by you in Settings',
+      'Estimated FTP': '95% of your best 20 min in 6 weeks',
+    })
+  })
+
   it('takes fitness, fatigue and form from the last day, and adds up TSS', () => {
     const days = [day('2025-08-01', 40, 50, -5, 80), day('2025-08-02', 42.4, 47.6, -10.2, 60)]
 

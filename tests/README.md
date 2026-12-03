@@ -350,7 +350,8 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
   in words; tag parsing; which theme applies (remembered choice, else the system); picking rides to
   compare or edit (up to 500, a whole page at once, stored selections read safely), what the bulk
   edit form sends, and the compare page's address; the trends summary (the last day's fitness,
-  fatigue and form, total TSS, FTP at the end, dashes with no data); what the athlete form saves
+  fatigue and form, total TSS, FTP at the end, dashes with no data, how each
+  figure is worked out); what the athlete form saves
   (blank fields left out, pounds to kilograms, a date and a value needed); the stacked charts'
   spacing and their time (minutes, shown as a clock) and distance axes; the trends page's URL state,
   preset and custom ranges, the comparison ranges for best efforts, the 28-day average, volume
@@ -390,7 +391,8 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
     two (figures side by side), by distance with the time gap, zoomed in and out, down to one;
     picks kept in the library until cleared; a link naming a ride gone since leaving it out.
   - *Trends* (`regression/trends/`): **reviewTraining**: 18 to 31 Aug 2025 (rides no other spec
-    changes): volume by week and month and by distance, FTP each Sunday, efficiency, opening a ride
+    changes): the summary cards saying how each figure is worked out (on hover and on keyboard
+    focus), volume by week and month and by distance, FTP each Sunday, efficiency, opening a ride
     from a table, fitness each Sunday, best power against the past year and the period before,
     heart rate, opening the rides behind the bests with the choices kept; and getting around: the
     app opening on Trends, first in the header, the app's name leading back, a preset ending today
