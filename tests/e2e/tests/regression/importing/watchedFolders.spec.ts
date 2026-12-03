@@ -65,9 +65,14 @@ test('watch a folder: a new ride is imported and announced, a scan finds the res
 
   await test.step('Drop a ride into it: it is imported once it settles', async () => {
     fs.copyFileSync(path.join(EXTRA_DIR, WATCHED.file), path.join(folder, WATCHED.file))
-    await expect(settings.latestFile(WATCHED.file)).toContainText('Imported', {
+    await expect(settings.latestFilesToggle).toHaveText('Latest files (1)', {
       timeout: IMPORT_TIMEOUT,
     })
+    await expect(settings.latestFiles, {
+      message: 'The latest files should stay folded until opened',
+    }).toBeHidden()
+    await settings.latestFilesToggle.click()
+    await expect(settings.latestFile(WATCHED.file)).toContainText('Imported')
     await expect(settings.watchedFolder(folder)).toContainText('1 file found')
   })
 
@@ -94,6 +99,7 @@ test('watch a folder: a new ride is imported and announced, a scan finds the res
       fs.copyFileSync(path.join(FIXTURES_DIR, file), path.join(folder, file))
       fs.utimesSync(path.join(folder, file), new Date(2025, 0, 1), new Date(2025, 0, 1))
     }
+    await settings.latestFilesToggle.click()
     await settings.scanNow.click()
     await expect(settings.scanResult).toHaveText('Looking for new rides in the watched folders…')
   })
