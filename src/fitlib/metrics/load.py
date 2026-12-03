@@ -8,14 +8,14 @@ effect everywhere at once.
 
 from __future__ import annotations
 
-import math
 from bisect import bisect_left, bisect_right
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
 from enum import StrEnum
 
-from fitlib.models import AthleteEntry, Histogram
+from fitlib.metrics.threshold import SHORT_EFFORT_S
+from fitlib.models import AthleteEntry, Histogram, ThresholdEffort
 
 # Estimated FTP: this share of the best 20-minute power in the recent past.
 EFTP_FACTOR = 0.95
@@ -25,11 +25,18 @@ EFTP_LOOKBACK_DAYS = 42
 TANAKA_INTERCEPT = 208.0
 TANAKA_SLOPE = 0.7
 THRESHOLD_SHARE_OF_MAX = 0.9
-# Threshold heart rate from your own rides: heart rate per watt over rides with power and
-# heart rate of at least this long, in this many days up to the day, once there are enough.
-CALIBRATION_DAYS = 90
-CALIBRATION_MIN_RIDES = 3
-CALIBRATION_MIN_S = 20 * 60
+# Threshold heart rate from your hard efforts, as in Joe Friel's field tests, over this many
+# days up to the day.
+THRESHOLD_LOOKBACK_DAYS = 90
+# A 30-minute effort is all-out when its average power is at least this share of FTP.
+MAX_EFFORT_SHARE = 0.90
+# A 45- or 60-minute effort is hard and steady when its NP is at least this share of FTP and
+# its power this even (NP / average power at most this).
+STEADY_EFFORT_SHARE = 0.85
+STEADY_MAX_VI = 1.05
+# Safeguard: a heart rate from an effort more than this share above the threshold estimated
+# from age, or at or above the max heart rate, is rejected (a strap fault, say).
+MAX_ABOVE_AGE_ESTIMATE = 0.10
 
 
 class TssSource(StrEnum):
@@ -44,70 +51,92 @@ class ThresholdSource(StrEnum):
 
     # Set in the athlete history.
     SET = "set"
-    # From your rides with power and heart rate, and the FTP on the day.
+    # From the heart rate through your hard efforts with power.
     RIDES = "rides"
     # Estimated from your age.
     AGE = "age"
 
 
 @dataclass(frozen=True)
-class CalibrationRide:
-    """What one ride with power and heart rate adds to the heart rate per watt.
+class ThresholdReading:
+    """The heart rate through one hard effort, a reading of threshold heart rate.
 
     Attributes:
         day: The ride's local date.
-        power_term: Riding seconds times NP squared (W² · s).
-        hr_term: Riding seconds times heart rate squared, summed (bpm² · s).
+        hr: The effort's heart rate (see ``ThresholdEffort.hr``).
+        ride_id: The ride it's from.
+        duration_s: The effort's length in seconds.
     """
 
     day: date
-    power_term: float
-    hr_term: float
+    hr: float
+    ride_id: str
+    duration_s: int
 
 
-def calibration_ride(
-    day: date, moving_s: int, np: float | None, hr_squared_s: float | None
-) -> CalibrationRide | None:
-    """A ride's part in the heart rate per watt, if it can have one.
+def is_threshold_effort(effort: ThresholdEffort, ftp: float | None) -> bool:
+    """Whether an effort was hard enough for its heart rate to show threshold.
 
     Args:
-        day: Its local date.
-        moving_s: Its riding time.
-        np: Its Normalized Power, if it has power.
-        hr_squared_s: Its riding seconds times heart rate squared, if it has heart rate.
+        effort: The effort.
+        ftp: The FTP on the ride's day (set or estimated), if any.
 
     Returns:
-        Its terms, or ``None`` without power or heart rate, or when shorter than
-        ``CALIBRATION_MIN_S``.
+        For 30 minutes: average power at least ``MAX_EFFORT_SHARE`` of FTP. For longer
+        efforts: NP at least ``STEADY_EFFORT_SHARE`` of FTP, with NP / average power at most
+        ``STEADY_MAX_VI``. Always false without an FTP.
     """
-    if not np or not hr_squared_s or moving_s < CALIBRATION_MIN_S:
-        return None
-    return CalibrationRide(day, moving_s * np * np, hr_squared_s)
+    if not ftp:
+        return False
+    if effort.duration_s <= SHORT_EFFORT_S:
+        return effort.avg_power >= MAX_EFFORT_SHARE * ftp
+    steady = effort.avg_power > 0 and effort.np / effort.avg_power <= STEADY_MAX_VI
+    return steady and effort.np >= STEADY_EFFORT_SHARE * ftp
 
 
-def hr_per_watt(rides: Sequence[CalibrationRide], day: date) -> float | None:
-    """Heart rate per watt of NP over recent rides, as TSS sees them.
-
-    With it, ``FTP x hr_per_watt`` is the threshold heart rate at which a ride's heart-rate
-    TSS adds up to its power TSS: power TSS is ``Σ s x NP² / FTP²`` and heart-rate TSS
-    ``Σ s x HR² / threshold²`` (both / 36), so over these rides
-    ``threshold = FTP x sqrt(Σ s·HR² / Σ s·NP²)``. It doesn't depend on FTP itself.
+def plausible_threshold(hr: float, age_estimate: int | None, max_hr: int | None) -> bool:
+    """Whether a threshold heart rate from an effort is believable.
 
     Args:
-        rides: Rides with power and heart rate, oldest first by day.
+        hr: The effort's heart rate.
+        age_estimate: The threshold estimated from age on the day, if the year of birth is
+            known.
+        max_hr: The max heart rate on the day, if set.
+
+    Returns:
+        False when more than ``MAX_ABOVE_AGE_ESTIMATE`` above the age estimate, or when it
+        rounds to the max heart rate or more; true otherwise (and with neither to check).
+    """
+    if age_estimate is not None and hr > age_estimate * (1 + MAX_ABOVE_AGE_ESTIMATE):
+        return False
+    return max_hr is None or round(hr) < max_hr
+
+
+def threshold_reading(
+    readings: Sequence[ThresholdReading],
+    day: date,
+    age_estimate: int | None = None,
+    max_hr: int | None = None,
+) -> ThresholdReading | None:
+    """The reading that gives the threshold heart rate on a day.
+
+    Readings from efforts short of all-out read low, so the highest believable one wins.
+
+    Args:
+        readings: Readings from hard efforts, oldest first by day.
         day: The day it's for.
+        age_estimate: The threshold estimated from age on the day, for the safeguard.
+        max_hr: The max heart rate on the day, for the safeguard.
 
     Returns:
-        ``sqrt(Σ hr_term / Σ power_term)`` over the rides in the ``CALIBRATION_DAYS`` days up
-        to ``day`` (included), or ``None`` with fewer than ``CALIBRATION_MIN_RIDES``.
+        The highest plausible reading in the ``THRESHOLD_LOOKBACK_DAYS`` days up to ``day``
+        (included), the latest if several tie; ``None`` if there is none.
     """
-    days = [r.day for r in rides]
-    lo = bisect_left(days, day - timedelta(days=CALIBRATION_DAYS - 1))
+    days = [r.day for r in readings]
+    lo = bisect_left(days, day - timedelta(days=THRESHOLD_LOOKBACK_DAYS - 1))
     hi = bisect_right(days, day)
-    window = rides[lo:hi]
-    if len(window) < CALIBRATION_MIN_RIDES:
-        return None
-    return math.sqrt(sum(r.hr_term for r in window) / sum(r.power_term for r in window))
+    believable = [r for r in readings[lo:hi] if plausible_threshold(r.hr, age_estimate, max_hr)]
+    return max(reversed(believable), key=lambda r: r.hr, default=None)
 
 
 @dataclass(frozen=True)

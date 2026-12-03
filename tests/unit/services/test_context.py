@@ -71,8 +71,8 @@ def test_a_list_loads_the_athlete_and_bikes_once(imported: ImportedLibrary):
     """Listing every ride loads the athlete's profile and the bikes once, not per ride.
 
     Given: The fixture library behind a catalog that counts calls.
-    Expect: One ``list_bikes`` and one full ``trend_rows`` (the profile's calibration rides)
-        for the whole page.
+    Expect: One ``list_bikes``, one full ``trend_rows`` (the profile's best efforts) and one
+        ``threshold_efforts`` for the whole page.
     """
     counting = CountingCatalog(imported.catalog)
     stores = Stores(counting, imported.blobs, imported.streams)
@@ -82,6 +82,7 @@ def test_a_list_loads_the_athlete_and_bikes_once(imported: ImportedLibrary):
     assert len(found.views) > 5
     assert counting.calls["list_bikes"] == 1, "The bikes should be loaded once"
     assert counting.calls["trend_rows"] == 1, "The athlete's profile should be loaded once"
+    assert counting.calls["threshold_efforts"] == 1, "Hard efforts should be read once"
 
 
 def test_a_view_names_the_bike_and_the_zwift_world(imported: ImportedLibrary):

@@ -7,7 +7,7 @@ from datetime import date
 import pytest
 
 from fitlib.metrics import load
-from fitlib.models import AthleteEntry
+from fitlib.models import AthleteEntry, ThresholdEffort
 
 
 def test_tss_of_an_hour_at_ftp_is_100():
@@ -172,34 +172,118 @@ def test_ride_tss_prefers_power(np, ftp, hr_squared_s, threshold, expected):
     )
 
 
-def test_hr_per_watt_over_the_window():
-    """Heart rate per watt adds up the rides in the 90 days up to the day, once there are 3.
+@pytest.mark.parametrize(
+    ("duration_s", "avg_power", "np", "expected"),
+    [
+        (1800, 180.0, 185.0, True),
+        (1800, 179.9, 200.0, False),
+        (2700, 165.0, 170.0, True),
+        (3600, 162.0, 169.9, False),
+        (3600, 162.0, 170.1, True),
+        (3600, 200.0, 210.0, True),
+        (3600, 200.0, 210.1, False),
+    ],
+    ids=[
+        "30-at-90-percent",
+        "30-just-under",
+        "45-steady",
+        "60-np-under-85-percent",
+        "60-np-at-85-percent",
+        "60-vi-1.05",
+        "60-vi-over-1.05",
+    ],
+)
+def test_which_efforts_show_threshold(duration_s, avg_power, np, expected):
+    """30 minutes all-out, or 45-60 minutes hard and steady, against an FTP of 200 W.
 
-    Given: rides on 1 May (old), 1, 2 and 3 Aug: hours at NP 200 W and 150 bpm, except 2 Aug
-    at 250 W and 150 bpm.
-    Expect: on 3 Aug, sqrt(3 x 150² / (2 x 200² + 250²)); on 2 Aug (two rides in the window,
-    1 May is outside), none.
+    Given: 30-minute efforts averaging 180 W (90 % of FTP) or just under, whatever their NP;
+    45- and 60-minute efforts with NP either side of 170 W (85 %) and NP / average power
+    either side of 1.05.
+    Expect: the 30-minute effort counts from 90 % of FTP by average power; longer ones from
+    85 % by NP, and only when power was even.
     """
+    effort = ThresholdEffort(duration_s, avg_power, np, 150.0)
 
-    def ride(day: date, np: float):
-        return load.calibration_ride(day, 3600, np, 150 * 150 * 3600)
+    assert load.is_threshold_effort(effort, 200.0) is expected
 
-    rides = [ride(date(2025, 5, 1), 200), ride(date(2025, 8, 1), 200),
-             ride(date(2025, 8, 2), 250), ride(date(2025, 8, 3), 200)]  # fmt: skip
 
-    expected = (3 * 150**2 / (2 * 200**2 + 250**2)) ** 0.5
-    assert load.hr_per_watt(rides, date(2025, 8, 3)) == pytest.approx(expected)
-    assert load.hr_per_watt(rides, date(2025, 8, 2)) is None
+def test_no_effort_shows_threshold_without_an_ftp():
+    """Without an FTP there's no telling how hard an effort was.
+
+    Given: a hard 30-minute effort and no FTP.
+    Expect: it doesn't count.
+    """
+    assert load.is_threshold_effort(ThresholdEffort(1800, 400.0, 400.0, 170.0), None) is False
+
+
+def reading(day: date, hr: float, ride_id: str = "r") -> load.ThresholdReading:
+    """A reading from a 30-minute effort.
+
+    Args:
+        day: The ride's date.
+        hr: Its heart rate.
+        ride_id: The ride's id.
+
+    Returns:
+        The reading.
+    """
+    return load.ThresholdReading(day, hr, ride_id, 1800)
+
+
+def test_the_highest_reading_in_90_days_gives_the_threshold():
+    """Efforts short of all-out read low, so the highest in the window wins.
+
+    Given: readings of 170 on 4 May (91 days before 2 Aug), 150 on 5 May (90 days, inclusive),
+    152 on 1 Aug (two rides), 151 on 2 Aug and 160 on 3 Aug.
+    Expect: on 2 Aug the later of the two 152s (4 May is too old and 3 Aug is after); on
+    4 May only that day's 170; before any reading, none.
+    """
+    readings = [
+        reading(date(2025, 5, 4), 170),
+        reading(date(2025, 5, 5), 150),
+        reading(date(2025, 8, 1), 152, "first"),
+        reading(date(2025, 8, 1), 152, "second"),
+        reading(date(2025, 8, 2), 151),
+        reading(date(2025, 8, 3), 160),
+    ]
+
+    chosen = load.threshold_reading(readings, date(2025, 8, 2))
+
+    assert chosen is not None
+    assert (chosen.hr, chosen.ride_id) == (152, "second")
+    assert load.threshold_reading(readings, date(2025, 5, 4)) == readings[0]
+    assert load.threshold_reading(readings, date(2025, 5, 3)) is None
 
 
 @pytest.mark.parametrize(
-    ("moving_s", "np", "hr"), [(1199, 200.0, 1e8), (3600, None, 1e8), (3600, 200.0, None)],
-    ids=["short", "no-power", "no-heart-rate"],
-)  # fmt: skip
-def test_only_rides_with_power_heart_rate_and_20_minutes_calibrate(moving_s, np, hr):
-    """Short rides, and rides without power or heart rate, don't count.
+    ("hr", "age_estimate", "max_hr", "expected"),
+    [
+        (165.0, 150, None, True),
+        (165.1, 150, None, False),
+        (175.4, None, 176, True),
+        (175.5, None, 176, False),
+        (202.0, None, None, True),
+    ],
+    ids=["10-percent-above-age", "more-than-10-percent", "under-max", "rounds-to-max", "no-check"],
+)
+def test_implausible_readings_are_rejected(hr, age_estimate, max_hr, expected):
+    """A reading more than 10 % above the age estimate, or at max heart rate, is rejected.
 
-    Given: 19:59 of riding; no power; no heart rate.
-    Expect: no calibration ride.
+    Given: readings against an age estimate of 150 bpm (165 is 10 % above it), against a max
+    heart rate of 176, and with neither known.
+    Expect: up to 165 passes, above it doesn't; 175 passes and 176 (rounded) doesn't; with
+    nothing to check against, it passes.
     """
-    assert load.calibration_ride(date(2025, 8, 1), moving_s, np, hr) is None
+    assert load.plausible_threshold(hr, age_estimate, max_hr) is expected
+
+
+def test_a_rejected_reading_leaves_the_next_highest():
+    """The safeguard drops readings one by one, so a believable one can still win.
+
+    Given: readings of 175 (a strap fault) and 152 in the window, an age estimate of 153.
+    Expect: 152; with only the 175, none (so the age estimate is used).
+    """
+    faulty, good = reading(date(2025, 8, 1), 175), reading(date(2025, 8, 2), 152)
+
+    assert load.threshold_reading([faulty, good], date(2025, 8, 2), 153) == good
+    assert load.threshold_reading([faulty], date(2025, 8, 2), 153) is None

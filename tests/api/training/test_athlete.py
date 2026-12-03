@@ -180,20 +180,21 @@ def test_a_ride_without_power_gets_tss_from_heart_rate(writer: Api):
 
 
 def test_your_rides_give_the_threshold_before_your_age(writer: Api):
-    """Without a set threshold, rides with power and heart rate give one, ahead of the age.
+    """Without a set threshold, your hard efforts give one, ahead of the age.
 
-    Given: born 1980; the fixture rides with power and heart rate from 2 to 12 Aug 2025, and
-    the 16 Aug ride without power.
-    Expect: that ride's threshold 145 bpm from your rides, and its TSS from it; today (no
-    rides in the last 90 days), the threshold from age.
+    Given: born 1980; the fixture rides with power and heart rate from 2 to 12 Aug 2025 (the
+    5 Aug intervals' best 30 minutes, 218 W at 147 bpm, is the hardest against the estimated
+    FTP), and the 16 Aug ride without power.
+    Expect: that ride's threshold 147 bpm from your rides, and its TSS from it; today (no
+    efforts in the last 90 days), the threshold from age with no effort named.
     """
     writer.client.put("/api/athlete/birth-year", json={"birth_year": 1980})
 
     training = writer.client.get(f"/api/rides/{writer.ids[HR_ONLY]}").json()["training"]
     athlete = writer.client.get("/api/athlete").json()
 
-    assert (training["threshold_hr"], training["threshold_hr_source"]) == (145, "rides")
-    assert training["tss"] == pytest.approx(75 * (132 / 145) ** 2)
+    assert (training["threshold_hr"], training["threshold_hr_source"]) == (147, "rides")
+    assert training["tss"] == pytest.approx(75 * (132 / 147) ** 2)
     age = date.today().year - 1980
     assert (athlete["threshold_hr_today"], athlete["threshold_hr_source_today"]) == (
         round(0.9 * (208 - 0.7 * age)),

@@ -9,10 +9,10 @@ from __future__ import annotations
 from bisect import bisect_left, bisect_right
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, time, timedelta
+from datetime import date, datetime, timedelta
 
 from fitlib.metrics import load, zones
-from fitlib.metrics.load import CalibrationRide, ThresholdSource, TssSource
+from fitlib.metrics.load import ThresholdReading, ThresholdSource, TssSource
 from fitlib.models import AthleteEntry, Ride, TrendRow
 from fitlib.store.interfaces import CatalogStore, SettingsStore
 from fitlib.store.settings import BIRTH_YEAR
@@ -75,22 +75,24 @@ class AthleteProfile:
     Attributes:
         history: The dated FTP, weight, max and threshold heart rate entries.
         birth_year: The year the rider was born, for estimating threshold heart rate.
-        calibration: Rides with power and heart rate, oldest first, for the threshold heart
-            rate from your rides.
+        readings: The heart rate through each hard effort, oldest first, for the threshold
+            heart rate from your rides.
         efforts: Every ride's best 20 minutes, for estimated FTPs.
     """
 
     history: tuple[AthleteEntry, ...] = ()
     birth_year: int | None = None
-    calibration: tuple[CalibrationRide, ...] = ()
+    readings: tuple[ThresholdReading, ...] = ()
     efforts: EffortHistory = EffortHistory()
 
 
 def athlete_profile(catalog: CatalogStore) -> AthleteProfile:
     """Read the athlete history, year of birth, and what estimates come from.
 
-    One pass over every ride's trend row gives the calibration rides and the best efforts
-    for estimated FTPs, so working out figures for any number of rides needs no more queries.
+    One pass over every ride's trend row gives the best efforts for estimated FTPs, and one
+    over the threshold efforts gives those hard enough to read threshold heart rate from,
+    each judged against the FTP on its own day. Working out figures for any number of rides
+    then needs no more queries.
 
     Args:
         catalog: The library's catalog.
@@ -99,18 +101,19 @@ def athlete_profile(catalog: CatalogStore) -> AthleteProfile:
         The profile (load it once when working through many rides).
     """
     year = BIRTH_YEAR.get(catalog)
-    rows = catalog.trend_rows(None, None)
-    rides = (
-        load.calibration_ride(row.local_date, row.moving_s, row.np, row.hr_squared_s)
-        for row in rows
-    )
-    calibration = sorted((r for r in rides if r is not None), key=lambda r: r.day)
-    return AthleteProfile(
-        tuple(catalog.athlete_history()),
-        year,
-        tuple(calibration),
-        EffortHistory.from_rows(rows),
-    )
+    history = tuple(catalog.athlete_history())
+    efforts = EffortHistory.from_rows(catalog.trend_rows(None, None))
+    readings = []
+    for dated in catalog.threshold_efforts():
+        day = dated.local_date
+        ftp: float | None = load.values_on(history, day).ftp
+        if ftp is None:
+            ftp = efforts.estimated_ftp(dated.start)
+        if load.is_threshold_effort(dated.effort, ftp):
+            effort = dated.effort
+            readings.append(ThresholdReading(day, effort.hr, dated.ride_id, effort.duration_s))
+    readings.sort(key=lambda r: r.day)
+    return AthleteProfile(history, year, tuple(readings), efforts)
 
 
 def set_birth_year(catalog: SettingsStore, year: int | None, today: date | None = None) -> None:
@@ -130,35 +133,46 @@ def set_birth_year(catalog: SettingsStore, year: int | None, today: date | None 
     BIRTH_YEAR.set(catalog, year)
 
 
-def threshold_hr_on(
-    athlete: AthleteProfile, day: date, ftp: float | None
-) -> tuple[int | None, ThresholdSource | None]:
+@dataclass(frozen=True)
+class Threshold:
+    """A day's threshold heart rate and where it came from.
+
+    Attributes:
+        hr: Beats per minute, or ``None`` when there's no way to tell.
+        source: Where ``hr`` came from, or ``None`` without one.
+        reading: The hard effort it came from, when the source is your rides.
+    """
+
+    hr: int | None = None
+    source: ThresholdSource | None = None
+    reading: ThresholdReading | None = None
+
+
+def threshold_hr_on(athlete: AthleteProfile, day: date) -> Threshold:
     """The threshold heart rate for a day, and where it came from.
 
-    The one set in the history; else from your rides: the FTP on the day times your heart
-    rate per watt over recent rides with power and heart rate; else estimated from age.
+    The one set in the history; else the heart rate through your hardest recent effort
+    (see ``load.threshold_reading``), unless it's implausibly high for your age or max heart
+    rate; else estimated from age.
 
     Args:
         athlete: The athlete's profile.
         day: The rider's local date.
-        ftp: The FTP on that day (set or estimated), if any.
 
     Returns:
-        The threshold heart rate in whole bpm and its source, or ``(None, None)``.
+        The threshold heart rate in whole bpm, its source and any effort it came from.
     """
-    set_value = load.values_on(athlete.history, day).threshold_hr
-    if set_value is not None:
-        return set_value, ThresholdSource.SET
-    per_watt = load.hr_per_watt(athlete.calibration, day)
-    if ftp and per_watt:
-        return round(ftp * per_watt), ThresholdSource.RIDES
+    values = load.values_on(athlete.history, day)
+    if values.threshold_hr is not None:
+        return Threshold(values.threshold_hr, ThresholdSource.SET)
     estimate = load.estimated_threshold_hr(athlete.birth_year, day)
-    return (estimate, ThresholdSource.AGE) if estimate is not None else (None, None)
+    reading = load.threshold_reading(athlete.readings, day, estimate, values.max_hr)
+    if reading is not None:
+        return Threshold(round(reading.hr), ThresholdSource.RIDES, reading)
+    return Threshold(estimate, ThresholdSource.AGE) if estimate is not None else Threshold()
 
 
-def threshold_today(
-    athlete: AthleteProfile, today: date | None = None
-) -> tuple[int | None, ThresholdSource | None]:
+def threshold_today(athlete: AthleteProfile, today: date | None = None) -> Threshold:
     """Today's threshold heart rate and where it comes from, as a ride today would use it.
 
     Args:
@@ -166,15 +180,9 @@ def threshold_today(
         today: The day (for tests); the real date by default.
 
     Returns:
-        The threshold heart rate and its source, or ``(None, None)``.
+        The threshold heart rate, its source and any effort it came from.
     """
-    day = today or date.today()
-    ftp: float | None = load.values_on(athlete.history, day).ftp
-    if ftp is None:
-        ftp = athlete.efforts.estimated_ftp(
-            datetime.combine(day + timedelta(days=1), time(), tzinfo=UTC)
-        )
-    return threshold_hr_on(athlete, day, ftp)
+    return threshold_hr_on(athlete, today or date.today())
 
 
 @dataclass(frozen=True)
@@ -236,9 +244,9 @@ def training(catalog: CatalogStore, ride: Ride, athlete: AthleteProfile | None =
 
     The FTP, weight, max and threshold heart rate are those in effect on the ride's local
     date. When no FTP had been set by then, it is estimated from recent rides; when no
-    threshold heart rate had, it comes from your rides with power and heart rate, or else
-    your age. TSS comes from power when the ride has
-    power and an FTP, else from heart rate.
+    threshold heart rate had, it comes from your hardest recent effort, or else your age
+    (see ``threshold_hr_on``). TSS comes from power when the ride has power and an FTP, else
+    from heart rate.
 
     Args:
         catalog: The library's catalog (for the athlete's profile, if not given).
@@ -267,13 +275,9 @@ def training(catalog: CatalogStore, ride: Ride, athlete: AthleteProfile | None =
     hr_zones = None
     if values.max_hr and s.hr_histogram:
         hr_zones = zones.zone_times(s.hr_histogram, values.max_hr, zones.HR_ZONE_BOUNDS)
-    # A ride without power still has an FTP on its day, for the threshold from your rides.
-    day_ftp = ftp
-    if day_ftp is None and athlete.calibration and load.hr_per_watt(athlete.calibration, day):
-        day_ftp = athlete.efforts.estimated_ftp(s.start)
-    threshold_hr, threshold_source = threshold_hr_on(athlete, day, day_ftp)
+    threshold = threshold_hr_on(athlete, day)
     tss, source = load.ride_tss(
-        s.moving_s, s.np, ftp, load.hr_squared_seconds(s.hr_histogram), threshold_hr
+        s.moving_s, s.np, ftp, load.hr_squared_seconds(s.hr_histogram), threshold.hr
     )
 
     return Training(
@@ -281,8 +285,8 @@ def training(catalog: CatalogStore, ride: Ride, athlete: AthleteProfile | None =
         ftp_estimated=ftp_estimated,
         weight_kg=values.weight_kg,
         max_hr=values.max_hr,
-        threshold_hr=threshold_hr,
-        threshold_hr_source=threshold_source,
+        threshold_hr=threshold.hr,
+        threshold_hr_source=threshold.source,
         intensity_factor=load.intensity_factor(s.np, ftp),
         tss=tss,
         tss_source=source,

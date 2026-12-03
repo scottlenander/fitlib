@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from datetime import UTC, date, datetime, timedelta
-from typing import Any
 
 import pytest
 
@@ -11,13 +10,14 @@ from fitlib.analysis.training import (
     AthleteProfile,
     BadBirthYear,
     EffortHistory,
+    Threshold,
     athlete_profile,
     set_birth_year,
     threshold_today,
     training,
 )
 from fitlib.metrics.load import ThresholdSource, TssSource
-from fitlib.models import AthleteEntry
+from fitlib.models import AthleteEntry, ThresholdEffort
 from fitlib.store.memory import MemoryCatalog
 from tests.unit.conftest import ImportedLibrary
 from tests.unit.factories import make_ride
@@ -200,29 +200,53 @@ def test_birth_year_can_be_cleared(imported: ImportedLibrary):
     assert (saved, athlete_profile(imported.catalog).birth_year) == (1980, None)
 
 
-# -- threshold heart rate from your rides ------------------------------------------------------
+# -- threshold heart rate from your hard efforts -----------------------------------------------
 
 FTP_240 = AthleteEntry(date(2025, 1, 1), ftp=240)
 
 
-def steady(day: int, *, np: float | None = 200.0, bpm: int = 150, minutes: int = 60, month=8):
-    """A ride of one steady heart rate (and power, unless ``np`` is ``None``) in 2025.
+def effort(minutes: int, power: float, bpm: float, np: float | None = None) -> ThresholdEffort:
+    """A threshold effort.
+
+    Args:
+        minutes: 30, 45 or 60.
+        power: Average power.
+        bpm: Heart rate through it.
+        np: Normalized Power; the average power (perfectly steady) by default.
+
+    Returns:
+        The effort.
+    """
+    return ThresholdEffort(minutes * 60, power, np or power, bpm)
+
+
+def ride_on(day: int, *efforts: ThresholdEffort, month: int = 8):
+    """A ride with power in 2025 with the given threshold efforts (and no others).
 
     Args:
         day: Day of the month.
-        np: Normalized Power, or ``None`` for a ride without power.
-        bpm: Its heart rate throughout.
-        minutes: Its riding time.
+        *efforts: Its threshold efforts.
         month: Its month.
 
     Returns:
         The ride.
     """
-    seconds = minutes * 60
-    power: dict[str, Any] = {} if np else {"has_power": False, "avg_power": None, "power_curve": (),
-                           "power_histogram": (), "kj": None}  # fmt: skip
-    return make_ride(start=datetime(2025, month, day, 8, tzinfo=UTC), moving_s=seconds, np=np,
-                     hr_histogram=((bpm, seconds),), **power)  # fmt: skip
+    return make_ride(start=datetime(2025, month, day, 8, tzinfo=UTC), threshold_efforts=efforts)
+
+
+def without_power(day: int, bpm: int = 150):
+    """An hour without power at one heart rate, in August 2025.
+
+    Args:
+        day: Day of the month.
+        bpm: Its heart rate throughout.
+
+    Returns:
+        The ride.
+    """
+    return make_ride(start=datetime(2025, 8, day, 8, tzinfo=UTC), moving_s=3600, np=None,
+                     has_power=False, avg_power=None, power_curve=(), power_histogram=(),
+                     kj=None, hr_histogram=((bpm, 3600),), threshold_efforts=())  # fmt: skip
 
 
 def library(*rides, entries=(FTP_240,)) -> MemoryCatalog:
@@ -243,45 +267,68 @@ def library(*rides, entries=(FTP_240,)) -> MemoryCatalog:
     return catalog
 
 
-def test_threshold_from_your_rides_matches_their_power_tss():
-    """Rides with power and heart rate give a threshold that makes the two TSS agree.
+def test_threshold_from_your_hardest_recent_effort():
+    """Hard efforts give the threshold; easy riding is left out.
 
-    Given: FTP 240; three hours at NP 200 W and 150 bpm (0.75 bpm per watt) on 1-3 Aug, then
-    an hour without power at 162 bpm on 4 Aug.
-    Expect: threshold 240 x 0.75 = 180 bpm, from your rides; TSS (162 / 180)² x 100 = 81.
-    A power ride's own heart-rate TSS at that threshold equals its power TSS, (200/240)² x 100.
+    Given: FTP 240. 1 Aug: 30 min all-out at 220 W (92 %) and 160 bpm. 2 Aug: 60 min steady at
+    NP 210 W (87.5 %) and 156 bpm. 3 Aug: an easy ride whose best 30 min was 140 W at
+    170 bpm. 4 Aug: an hour without power at 150 bpm.
+    Expect: 160 bpm from the 1 Aug effort, not the easy ride's 170; the 4 Aug ride's TSS
+    (150 / 160)² x 100.
     """
-    rides = [steady(1), steady(2), steady(3), steady(4, np=None, bpm=162)]
-    catalog = library(*rides)
+    hard = ride_on(1, effort(30, 220, 160))
+    steady = ride_on(2, effort(60, 205, 156, np=210))
+    easy = ride_on(3, effort(30, 140, 170))
+    ride = without_power(4)
+    catalog = library(hard, steady, easy, ride)
 
-    figures = training(catalog, rides[3])
-    power_ride = training(catalog, rides[2])
+    figures = training(catalog, ride)
+    today = threshold_today(athlete_profile(catalog), date(2025, 8, 4))
 
-    assert (figures.threshold_hr, figures.threshold_hr_source) == (180, ThresholdSource.RIDES)
-    assert figures.tss == pytest.approx(81)
-    assert power_ride.tss == pytest.approx(100 * (200 / 240) ** 2)
-    assert power_ride.tss == pytest.approx(100 * (150 / 180) ** 2), "the two TSS should agree"
+    assert (figures.threshold_hr, figures.threshold_hr_source) == (160, ThresholdSource.RIDES)
+    assert figures.tss == pytest.approx(100 * (150 / 160) ** 2)
+    assert today.reading is not None
+    assert (today.reading.ride_id, today.reading.duration_s) == (hard.id, 1800)
+
+
+def test_easy_rides_alone_fall_back_to_age():
+    """Easy riding never gives a threshold, however high its heart rate per watt.
+
+    Given: FTP 179, max heart rate 176, born 1971 (age estimate 153); a month of easy rides
+    whose best 30 minutes were at 100-115 W (56-64 % of FTP) and 125-140 bpm, then an hour
+    without power. The old calibration made this 202 bpm, above max heart rate.
+    Expect: 153 from age.
+    """
+    entries = (AthleteEntry(date(2025, 1, 1), ftp=179, max_hr=176),)
+    easy = [ride_on(day, effort(30, 100 + day / 2, 125 + day / 2)) for day in range(1, 29)]
+    ride = without_power(29)
+    catalog = library(*easy, ride, entries=entries)
+    set_birth_year(catalog, 1971)
+
+    figures = training(catalog, ride)
+
+    assert (figures.threshold_hr, figures.threshold_hr_source) == (153, ThresholdSource.AGE)
 
 
 @pytest.mark.parametrize(
-    "others",
+    "rides",
     [
-        [steady(1), steady(2)],
-        [steady(1), steady(2), steady(3, minutes=19)],
-        [steady(1, month=4), steady(2, month=4), steady(3)],
-        [steady(1), steady(2), steady(3, np=None)],
+        [ride_on(1, effort(30, 230, 158), month=4)],
+        [ride_on(1, effort(60, 200, 158, np=215))],
+        [without_power(1, bpm=170)],
     ],
-    ids=["two-rides", "one-too-short", "two-too-old", "one-without-power"],
+    ids=["too-old", "not-steady", "no-power"],
 )
-def test_threshold_from_your_rides_needs_three_recent_rides(others):
-    """It takes three rides with power and heart rate, of 20 minutes or more, in 90 days.
+def test_efforts_that_dont_count(rides):
+    """Only hard efforts with power in the 90 days up to the day count.
 
-    Given: born 1980; only two such rides (another under 20 minutes, two in April more than 90
-    days before, or one without power) before an hour without power on 4 Aug.
-    Expect: the threshold from age instead (159).
+    Given: born 1980 (age estimate 159); one candidate before an hour without power on
+    4 Aug: a hard effort in April (more than 90 days before), an hour at NP 215 W but
+    uneven (VI 1.075), or a ride without power.
+    Expect: the threshold from age instead.
     """
-    ride = steady(4, np=None, bpm=162)
-    catalog = library(*others, ride)
+    ride = without_power(4)
+    catalog = library(*rides, ride)
     set_birth_year(catalog, 1980)
 
     figures = training(catalog, ride)
@@ -289,30 +336,58 @@ def test_threshold_from_your_rides_needs_three_recent_rides(others):
     assert (figures.threshold_hr, figures.threshold_hr_source) == (159, ThresholdSource.AGE)
 
 
-def test_threshold_from_your_rides_uses_the_estimated_ftp():
-    """Without an FTP set, the day's estimated FTP gives the threshold.
+def test_each_effort_is_judged_by_the_ftp_on_its_day():
+    """An effort is hard or not for the FTP when it was ridden, set or estimated.
 
-    Given: no athlete history; three hours at NP 200 W and 150 bpm, whose best 20 minutes is
-    the factory's 250 W (estimated FTP 237.5), then a ride without power.
-    Expect: threshold round(237.5 x 0.75) = 178.
+    Given: no FTP before 3 Aug, then 300 W. 1 Aug: 30 min at 230 W and 158 bpm, where the
+    estimated FTP is 0.95 x the factory's best 20 min of 250 W = 237.5 (so 97 %). 3 Aug:
+    30 min at 250 W and 165 bpm, only 83 % of the new FTP.
+    Expect: 158 from 1 Aug on 4 Aug.
     """
-    rides = [steady(1), steady(2), steady(3), steady(4, np=None, bpm=162)]
-    catalog = library(*rides, entries=())
+    entries = (AthleteEntry(date(2025, 8, 3), ftp=300),)
+    first = ride_on(1, effort(30, 230, 158))
+    catalog = library(first, ride_on(3, effort(30, 250, 165)), entries=entries)
 
-    figures = training(catalog, rides[3])
+    threshold = threshold_today(athlete_profile(catalog), date(2025, 8, 4))
 
-    assert (figures.threshold_hr, figures.threshold_hr_source) == (178, ThresholdSource.RIDES)
+    assert (threshold.hr, threshold.source) == (158, ThresholdSource.RIDES)
+    assert threshold.reading is not None and threshold.reading.ride_id == first.id
+
+
+@pytest.mark.parametrize(
+    ("bpm", "max_hr", "expected"),
+    [
+        (174, None, (174, ThresholdSource.RIDES)),
+        (176, None, (159, ThresholdSource.AGE)),
+        (168, 168, (159, ThresholdSource.AGE)),
+    ],
+    ids=["within-10-percent-of-age", "over-10-percent", "at-max-hr"],
+)
+def test_implausible_efforts_fall_back_to_age(bpm, max_hr, expected):
+    """A reading far above the age estimate, or at max heart rate, is rejected.
+
+    Given: FTP 240, born 1980 (age estimate 159, so up to 174.9 is believable); one hard
+    effort at 174 or 176 bpm, or at 168 bpm with max heart rate 168.
+    Expect: 174 is used; 176 and 168 are rejected for the age estimate.
+    """
+    entries = (AthleteEntry(date(2025, 1, 1), ftp=240, max_hr=max_hr),)
+    catalog = library(ride_on(1, effort(30, 230, bpm)), entries=entries)
+    set_birth_year(catalog, 1980)
+
+    threshold = threshold_today(athlete_profile(catalog), date(2025, 8, 2))
+
+    assert (threshold.hr, threshold.source) == expected
 
 
 def test_a_set_threshold_wins_over_your_rides():
-    """A threshold set in the history is used rather than one from your rides.
+    """A threshold set in the history is used rather than one from your efforts.
 
-    Given: three calibrating rides and threshold HR 170 set from 1 Jan.
+    Given: a hard effort at 160 bpm and threshold HR 170 set from 2 Jan.
     Expect: 170, set.
     """
-    ride = steady(4, np=None, bpm=162)
+    ride = without_power(4)
     entries = (FTP_240, AthleteEntry(date(2025, 1, 2), threshold_hr=170))
-    catalog = library(steady(1), steady(2), steady(3), ride, entries=entries)
+    catalog = library(ride_on(1, effort(30, 230, 160)), ride, entries=entries)
 
     figures = training(catalog, ride)
 
@@ -322,15 +397,14 @@ def test_a_set_threshold_wins_over_your_rides():
 def test_threshold_today():
     """Today's threshold is worked out as a ride today would.
 
-    Given: FTP 240 and three calibrating rides on 1-3 Aug 2025; today 10 Aug, then 1 Dec.
-    Expect: 180 from your rides on 10 Aug; nothing on 1 Dec (no rides in 90 days, no year of
+    Given: FTP 240 and a hard effort at 160 bpm on 1 Aug 2025; today 10 Aug, then 1 Dec.
+    Expect: 160 from your rides on 10 Aug; nothing on 1 Dec (no effort in 90 days, no year of
     birth).
     """
-    catalog = library(steady(1), steady(2), steady(3))
-    athlete = athlete_profile(catalog)
+    athlete = athlete_profile(library(ride_on(1, effort(30, 230, 160))))
 
-    assert threshold_today(athlete, date(2025, 8, 10)) == (180, ThresholdSource.RIDES)
-    assert threshold_today(athlete, date(2025, 12, 1)) == (None, None)
+    assert threshold_today(athlete, date(2025, 8, 10)).hr == 160
+    assert threshold_today(athlete, date(2025, 12, 1)) == Threshold()
 
 
 AUG_1 = datetime(2025, 8, 1, 7, 0, tzinfo=UTC)
