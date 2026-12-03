@@ -1,5 +1,8 @@
 // A group of labelled figures ("Distance: 19.9 mi"), shown as cards.
-export type Stat = { label: string; value: string; note?: string }
+import type { ReactNode } from 'react'
+
+// A note can hold a link, e.g. to the ride a figure came from.
+export type Stat = { label: string; value: string; note?: ReactNode }
 
 export function Stats({ stats, testId }: { stats: Stat[]; testId: string }) {
   return (

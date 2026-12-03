@@ -32,19 +32,20 @@ export function AthleteSection() {
               {
                 label: 'Threshold heart rate',
                 value: f.bpm(athlete.data?.threshold_hr_today ?? null),
-                note: THRESHOLD_NOTES[athlete.data?.threshold_hr_source_today ?? 'set'],
+                // From your rides: the ride with the hard effort it came from, by its date.
+                note: effort ? (
+                  <>
+                    (from{' '}
+                    <span className="unbroken">
+                      <Link to={`/rides/${effort.ride_id}`}>{f.day(effort.date)}</Link>)
+                    </span>
+                  </>
+                ) : (
+                  THRESHOLD_NOTES[athlete.data?.threshold_hr_source_today ?? 'set']
+                ),
               },
             ]}
           />
-          {effort && (
-            <p className="hint" data-testid="threshold-effort">
-              Threshold heart rate from your{' '}
-              <Link to={`/rides/${effort.ride_id}`}>
-                {effort.duration_s / 60} min effort on {f.day(effort.date)}
-              </Link>
-              .
-            </p>
-          )}
         </Subsection>
       )}
       {athlete.data && (

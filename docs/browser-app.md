@@ -133,8 +133,8 @@ Sections, most-used first, each with its parts indented under it:
   browser.
 - **Athlete:**
   - **Today:** FTP, weight, max and threshold heart rate in effect today. A threshold from your
-    rides names the [hard effort](figures.md#training-figures) it came from, linked to the
-    ride.
+    rides gives the date of the ride with the [hard effort](figures.md#training-figures) it
+    came from, linked to it: "153 bpm (from Tue 10 Nov 2026)".
   - **Values over time:** the history (FTP, weight in your units, max and threshold heart rate
     from a date on) and the form to add or replace values.
   - **Year of birth**, for estimating threshold heart rate.

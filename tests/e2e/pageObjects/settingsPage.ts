@@ -54,8 +54,6 @@ export class SettingsPage {
   // "Latest files (2)": opens and closes the latest files table.
   readonly latestFilesToggle: Locator
   readonly latestFiles: Locator
-  // "Threshold heart rate from your 30 min effort on …", when it comes from your rides.
-  readonly thresholdEffort: Locator
   readonly today: Stats
   readonly history: Locator
   readonly form: Locator
@@ -119,7 +117,6 @@ export class SettingsPage {
     })
     this.latestFilesToggle = this.watched.getByText(/^Latest files \(\d+\)$/)
     this.today = new Stats(page, 'athlete-today')
-    this.thresholdEffort = page.getByTestId('threshold-effort')
     this.history = page.getByRole('table', { name: 'Athlete history' })
     this.form = page.getByTestId('athlete-form')
     this.from = this.form.getByLabel('From')
