@@ -89,3 +89,33 @@ def test_athlete_born_refuses_bad_input(config: Path, args: list[str], message: 
 
     assert message in result.output
     assert result.exit_code == EXIT_ERROR
+
+
+class Aug20(date):
+    """A ``date`` whose today is 20 Aug 2025, a few days after the fixture rides."""
+
+    @classmethod
+    def today(cls) -> date:
+        """Today, for the test.
+
+        Returns:
+            20 Aug 2025.
+        """
+        return date(2025, 8, 20)
+
+
+def test_athlete_show_names_the_effort_behind_the_threshold(
+    imported: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """``show`` says which hard effort today's threshold came from.
+
+    Given: the fixture library, today 20 Aug 2025, no threshold set; the 5 Aug intervals' best
+    30 minutes (147 bpm) is the hardest effort; an FTP entry so there's a history to show.
+    Expect: today's threshold 147 bpm, from the 30 min effort on 5 Aug.
+    """
+    monkeypatch.setattr("fitlib.services.athlete.date", Aug20)
+    run(imported, "athlete", "set", "--from", "2025-01-01", "--max-hr", "190")
+
+    shown = run(imported, "athlete", "show")
+
+    assert "threshold HR 147 bpm (from your 30 min effort on 2025-08-05)." in shown.output

@@ -13,7 +13,13 @@ from fastapi import APIRouter, HTTPException, Response
 
 from fitlib.analysis.training import set_birth_year
 from fitlib.api.deps import StoresDep
-from fitlib.api.schemas.athlete import Athlete, AthleteEntryOut, AthleteValuesIn, BirthYearIn
+from fitlib.api.schemas.athlete import (
+    Athlete,
+    AthleteEntryOut,
+    AthleteValuesIn,
+    BirthYearIn,
+    ThresholdEffortRef,
+)
 from fitlib.models import AthleteEntry
 from fitlib.services import athlete as athlete_service
 from fitlib.store.interfaces import CatalogStore
@@ -63,6 +69,11 @@ def _athlete(catalog: CatalogStore) -> Athlete:
         estimated_threshold_hr=now.estimated_threshold_hr,
         threshold_hr_today=now.threshold_hr,
         threshold_hr_source_today=now.threshold_source,
+        threshold_hr_effort_today=(
+            ThresholdEffortRef(ride_id=e.ride_id, date=e.day, duration_s=e.duration_s)
+            if (e := now.threshold_effort)
+            else None
+        ),
     )
 
 
