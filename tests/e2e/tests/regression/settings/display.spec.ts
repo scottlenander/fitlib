@@ -82,6 +82,11 @@ test('choose how fitlib looks: the theme, metric units and the street map', asyn
   await test.step('Turn on the street map: under outdoor routes, with its credit', async () => {
     await settings.goto()
     await expect(settings.streetMap).toHaveAttribute('aria-checked', 'false')
+    await expect(settings.streetMap).toHaveAccessibleDescription('Map images from OpenStreetMap')
+    await settings.streetMap.hover()
+    await expect(settings.streetMapHint, {
+      message: 'Hovering the switch should show where the map images come from',
+    }).toBeVisible()
     await settings.streetMap.click()
     await ride.goto(await testData.rideId(INTERVALS.file))
     await expect(ride.map.map).toHaveAttribute('data-street-map', 'on')

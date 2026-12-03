@@ -29,6 +29,8 @@ export class SettingsPage {
   readonly metricUnits: Locator
   // Off by default: routes on a plain background, nothing loaded from OpenStreetMap.
   readonly streetMap: Locator
+  // The street map switch's tooltip, shown on hover and keyboard focus.
+  readonly streetMapHint: Locator
   readonly timeZoneForm: Locator
   // The default time zone list: "None (show UTC)" or an IANA name such as America/New_York.
   readonly timeZone: Locator
@@ -94,6 +96,7 @@ export class SettingsPage {
     this.theme = this.display.getByRole('button', { name: THEME_NAME })
     this.metricUnits = this.display.getByRole('switch', { name: 'Metric units' })
     this.streetMap = this.display.getByRole('switch', { name: 'Street map under outdoor routes' })
+    this.streetMapHint = this.display.getByText('Map images from OpenStreetMap', { exact: true })
     this.timeZoneForm = page.getByTestId('timezone-form')
     this.timeZone = this.timeZoneForm.getByLabel('Default time zone')
     this.useComputersZone = this.timeZoneForm.getByRole('button', {

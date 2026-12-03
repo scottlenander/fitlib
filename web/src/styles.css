@@ -366,12 +366,18 @@ caption {
 
 /* An on/off switch: a button with role="switch" and a sliding knob. */
 .switch {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   border: none;
   background: none;
   padding: 0.2rem 0;
+}
+/* A switch sits at the left of its row, so its hint lines up with its left side. */
+.switch .tooltip {
+  left: 0;
+  transform: none;
 }
 .switch .track {
   position: relative;
@@ -569,7 +575,9 @@ textarea {
   z-index: 20;
 }
 .icon-button:hover .tooltip,
-.icon-button:focus-visible .tooltip {
+.icon-button:focus-visible .tooltip,
+.switch:hover .tooltip,
+.switch:focus-visible .tooltip {
   opacity: 1;
   visibility: visible;
 }

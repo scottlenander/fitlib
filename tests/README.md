@@ -409,7 +409,8 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
     stopping watching keeps the ride.
   - *Settings* (`regression/settings/`): **display**: the theme following the system, chosen,
     kept across a reload and pages, winning over the system; metric units for a ride (after a
-    reload) and the library, set in Settings only; the street map under an outdoor route with its
+    reload) and the library, set in Settings only; the street map switch's tooltip (shown on hover,
+    read as its description); the street map under an outdoor route with its
     credit and map images, not under a Zwift route, off again after a reload. **athleteAndBikes**:
     athlete values from March (weight in lb), a new FTP from June with weight carried forward,
     June replaced, kg in metric, June removed; a year of birth estimating threshold heart rate; a
