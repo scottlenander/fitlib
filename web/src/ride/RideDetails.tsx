@@ -19,15 +19,7 @@ export function RideDetails({ ride }: { ride: RideDetail }) {
   const meta = ride.meta
 
   const details: Stat[] = [
-    ...(meta.bike
-      ? [
-          {
-            label: 'Bike',
-            value: meta.bike.name,
-            note: meta.bike_from_default ? '(default)' : undefined,
-          },
-        ]
-      : []),
+    ...(meta.bike ? [{ label: 'Bike', value: meta.bike.name }] : []),
     ...(meta.rpe !== null ? [{ label: 'Effort', value: `${meta.rpe}/10` }] : []),
     ...(meta.tags.length ? [{ label: 'Tags', value: meta.tags.join(', ') }] : []),
   ]
@@ -54,7 +46,7 @@ export function RideDetails({ ride }: { ride: RideDetail }) {
           {details.length === 0 && !meta.notes && (
             <p className="hint">No bike, effort, tags or notes yet.</p>
           )}
-          <div className="button-row">
+          <div className="button-row details-actions">
             <button
               type="button"
               onClick={() => {

@@ -46,7 +46,9 @@ test('rides without power, real places or GPS show only what they have', async (
     await expect(ride.subtitle).toHaveText(
       'Sat 02 Aug 2025, 08:30 · Zwift · Watopia · Zwift · Indoor',
     )
-    await expect(ride.timeZoneNote).toHaveText('Local time from the file name.')
+    await expect(ride.timeZoneNote, {
+      message: 'The file name gave the local time, so there should be no note about it',
+    }).toBeHidden()
     // Zwift writes the odometer on only a few records; distance is added up from speed.
     await expect(ride.summary.value('Distance')).toHaveText('20.8 mi')
     await expect(ride.map.map).toHaveAttribute('data-routes', '1')

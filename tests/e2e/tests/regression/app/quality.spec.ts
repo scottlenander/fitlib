@@ -209,6 +209,7 @@ test.describe('on a phone', () => {
     await test.step('A ride with zones, laps and similar rides', async () => {
       await ride.goto(await testData.rideId(INTERVALS.file))
       await expect(ride.similar.routeTable).toBeVisible()
+      await ride.showLaps.click()
       await expect(ride.laps).toBeVisible()
       expect(await pageScrollsSideways(page), 'the ride page should fit the screen').toBe(false)
       await expectNoViolations(page)

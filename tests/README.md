@@ -376,7 +376,8 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
     and when deleting, with nothing changed and the dialog asking again; both deleted. **export**:
     Export CSV of every ride matching the filters, across pages, in miles and in km.
   - *Ride* (`regression/ride/`): **studyARide** (the interval ride, from the library): its figures
-    with an estimated FTP, zones, best efforts with record marks, laps; its four power records and
+    with an estimated FTP and their tooltips, zones, best efforts with record marks, laps folded
+    away until opened; its four power records and
     the Zwift ride they beat (the longest); Ride Stats by time and distance; the map following the
     pointer and the zoom, with no map images loaded; similar rides by route (newest first) and, by
     the arrow keys, by effort; progress on the route, oldest first, then by power; comparing it with

@@ -3,8 +3,6 @@ import { expect, test } from 'vitest'
 import { timeZoneNote } from './timeZone'
 
 test.each([
-  ['device', null, 'Local time from the device.', null],
-  ['file_name', null, 'Local time from the file name.', null],
   [
     'default',
     'America/New_York',
@@ -19,4 +17,8 @@ test.each([
   ],
 ] as const)('%s', (source, zone, text, settings) => {
   expect(timeZoneNote(source, zone)).toEqual({ text, settings })
+})
+
+test.each(['device', 'file_name'] as const)('%s: nothing to say', (source) => {
+  expect(timeZoneNote(source, 'Europe/London')).toBeNull()
 })
