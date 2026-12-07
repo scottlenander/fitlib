@@ -10,11 +10,11 @@ import { RideMapSection } from '../map/RideMapSection'
 import { RouteProgress } from './RouteProgress'
 import { ScrollBox } from '../shared/ScrollBox'
 import { SimilarRides } from './SimilarRides'
-import { Stats, type Stat } from '../shared/Stats'
+import { StatGroups, Stats } from '../shared/Stats'
+import { rideSummary, rideTraining } from './summary'
 import { ZoneTable } from './ZoneTable'
 import * as f from '../shared/format'
 import { timeZoneNote } from './timeZone'
-import { THRESHOLD_NOTES } from '../shared/tss'
 import { useUnits } from '../shared/units'
 import { usePageTitle } from '../app/usePageTitle'
 
@@ -48,67 +48,8 @@ export function RidePage() {
 function Ride({ ride }: { ride: RideDetail }) {
   const { units } = useUnits()
   const records = useRideRecords(ride.id).data?.items ?? []
-  const t = ride.training
   const where = ride.indoor ? 'Indoor' : 'Outdoor'
-
-  const summary: Stat[] = [
-    { label: 'Moving time', value: f.duration(ride.moving_s) },
-    { label: 'Elapsed time', value: f.duration(ride.elapsed_s) },
-    { label: 'Distance', value: f.distance(ride.distance_m, units) },
-    { label: 'Climbing', value: f.elevation(ride.ascent_m, units) },
-    { label: 'Avg speed', value: f.speed(ride.avg_speed_mps, units) },
-    { label: 'Max speed', value: f.speed(ride.max_speed_mps, units) },
-    ...(ride.has_power
-      ? [
-          { label: 'Avg power', value: f.watts(ride.avg_power) },
-          { label: 'Max power', value: f.watts(ride.max_power) },
-          { label: 'NP', value: f.watts(ride.np) },
-          { label: 'Work', value: f.kilojoules(ride.kj) },
-        ]
-      : []),
-    ...(ride.has_hr
-      ? [
-          { label: 'Avg heart rate', value: f.bpm(ride.avg_hr) },
-          { label: 'Max heart rate', value: f.bpm(ride.max_hr) },
-        ]
-      : []),
-    ...(ride.avg_cadence !== null ? [{ label: 'Cadence', value: f.rpm(ride.avg_cadence) }] : []),
-  ]
-
-  const training: Stat[] = [
-    // FTP-based figures only mean something for rides with power.
-    ...(ride.has_power && t.ftp !== null
-      ? [
-          {
-            label: 'FTP',
-            value: f.watts(t.ftp),
-            note: t.ftp_estimated ? '(estimated)' : undefined,
-          },
-        ]
-      : []),
-    ...(ride.has_power
-      ? [
-          { label: 'IF', value: f.ratio(t.intensity_factor) },
-          { label: 'TSS', value: f.tss(t.tss) },
-          { label: 'VI', value: f.ratio(ride.vi) },
-        ]
-      : []),
-    // Without power, TSS comes from heart rate against the threshold heart rate.
-    ...(!ride.has_power && t.tss_source === 'hr'
-      ? [
-          { label: 'TSS', value: f.tss(t.tss), note: '(from heart rate)' },
-          {
-            label: 'Threshold HR',
-            value: f.bpm(t.threshold_hr),
-            note: THRESHOLD_NOTES[t.threshold_hr_source ?? 'set'],
-          },
-        ]
-      : []),
-    ...(t.watts_per_kg !== null ? [{ label: 'W/kg', value: f.wattsPerKg(t.watts_per_kg) }] : []),
-    ...(ride.decoupling_pct !== null
-      ? [{ label: 'Decoupling', value: f.signedPercent(ride.decoupling_pct) }]
-      : []),
-  ]
+  const training = rideTraining(ride)
 
   return (
     <article className="ride">
@@ -124,7 +65,7 @@ function Ride({ ride }: { ride: RideDetail }) {
 
       <section aria-labelledby="summary-heading">
         <h2 id="summary-heading">Summary</h2>
-        <Stats stats={summary} testId="summary-stats" />
+        <StatGroups groups={rideSummary(ride, units)} testId="summary-stats" />
       </section>
 
       <RideRecords ride={ride} records={records} />
@@ -164,51 +105,54 @@ function Ride({ ride }: { ride: RideDetail }) {
       {ride.laps.length > 1 && (
         <section aria-labelledby="laps-heading">
           <h2 id="laps-heading">Laps</h2>
-          <ScrollBox label="Laps">
-            <table data-testid="laps-table">
-              <caption className="visually-hidden">Laps</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Lap</th>
-                  <th scope="col" className="num">
-                    Start
-                  </th>
-                  <th scope="col" className="num">
-                    Time
-                  </th>
-                  <th scope="col" className="num">
-                    Distance
-                  </th>
-                  <th scope="col" className="num">
-                    Avg power
-                  </th>
-                  <th scope="col" className="num">
-                    Max power
-                  </th>
-                  <th scope="col" className="num">
-                    Avg HR
-                  </th>
-                  <th scope="col" className="num">
-                    Max HR
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {ride.laps.map((lap) => (
-                  <tr key={lap.index}>
-                    <th scope="row">{lap.index + 1}</th>
-                    <td className="num">{f.duration(lap.start_offset_s)}</td>
-                    <td className="num">{f.duration(lap.elapsed_s)}</td>
-                    <td className="num">{f.distance(lap.distance_m, units)}</td>
-                    <td className="num">{f.watts(lap.avg_power)}</td>
-                    <td className="num">{f.watts(lap.max_power)}</td>
-                    <td className="num">{f.bpm(lap.avg_hr)}</td>
-                    <td className="num">{f.bpm(lap.max_hr)}</td>
+          <details className="show-table">
+            <summary>Show laps ({ride.laps.length})</summary>
+            <ScrollBox label="Laps">
+              <table data-testid="laps-table">
+                <caption className="visually-hidden">Laps</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Lap</th>
+                    <th scope="col" className="num">
+                      Start
+                    </th>
+                    <th scope="col" className="num">
+                      Time
+                    </th>
+                    <th scope="col" className="num">
+                      Distance
+                    </th>
+                    <th scope="col" className="num">
+                      Avg power
+                    </th>
+                    <th scope="col" className="num">
+                      Max power
+                    </th>
+                    <th scope="col" className="num">
+                      Avg HR
+                    </th>
+                    <th scope="col" className="num">
+                      Max HR
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </ScrollBox>
+                </thead>
+                <tbody>
+                  {ride.laps.map((lap) => (
+                    <tr key={lap.index}>
+                      <th scope="row">{lap.index + 1}</th>
+                      <td className="num">{f.duration(lap.start_offset_s)}</td>
+                      <td className="num">{f.duration(lap.elapsed_s)}</td>
+                      <td className="num">{f.distance(lap.distance_m, units)}</td>
+                      <td className="num">{f.watts(lap.avg_power)}</td>
+                      <td className="num">{f.watts(lap.max_power)}</td>
+                      <td className="num">{f.bpm(lap.avg_hr)}</td>
+                      <td className="num">{f.bpm(lap.max_hr)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </ScrollBox>
+          </details>
         </section>
       )}
 
@@ -218,20 +162,15 @@ function Ride({ ride }: { ride: RideDetail }) {
   )
 }
 
-// Where the start time's time zone came from, with a way to Settings when it's the default
-// (or there's none).
+// When the start time's time zone isn't from the file, where it came from (the default, or
+// none), with a way to Settings.
 function TimeZoneNote({ ride }: { ride: RideDetail }) {
   const settings = useSettings()
   const note = timeZoneNote(ride.time_zone_source, settings.data?.timezone)
+  if (!note) return null
   return (
     <p className="hint" data-testid="time-zone-note">
-      {note.text}
-      {note.settings && (
-        <>
-          {' '}
-          {note.settings} <Link to="/settings">Settings</Link>.
-        </>
-      )}
+      {note.text} {note.settings} <Link to="/settings">Settings</Link>.
     </p>
   )
 }

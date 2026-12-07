@@ -26,7 +26,9 @@ test('study a ride: its figures, records, charts, map, similar rides and progres
     await expect(ride.subtitle).toHaveText(
       'Tue 05 Aug 2025, 19:00 · Garmin · Garmin Edge 540 · Outdoor',
     )
-    await expect(ride.timeZoneNote).toHaveText('Local time from the device.')
+    await expect(ride.timeZoneNote, {
+      message: 'The device gave the local time, so there should be no note about it',
+    }).toBeHidden()
   })
 
   await test.step('Its summary and training figures, with an estimated FTP', async () => {
@@ -36,6 +38,10 @@ test('study a ride: its figures, records, charts, map, similar rides and progres
     await expect(ride.training.value('FTP')).toHaveText('217 W (estimated)')
     await expect(ride.training.value('TSS')).toHaveText('113')
     await expect(ride.training.value('Decoupling')).toHaveText('+3.6 %')
+    await expect(ride.summary.label('NP')).toHaveAccessibleDescription('Normalized Power')
+    await expect(ride.training.label('FTP')).toHaveAccessibleDescription(
+      '95% of your best 20 min in 6 weeks',
+    )
   })
 
   await test.step('Zones, best efforts with their records marked, and laps', async () => {
@@ -46,6 +52,9 @@ test('study a ride: its figures, records, charts, map, similar rides and progres
     await expect(ride.curveChart).toBeVisible()
     await expect(ride.effort('20 min')).toContainText('228 W')
     await expect(ride.efforts.getByRole('row', { name: '20 min' })).toContainText('Best ever')
+    await expect(ride.laps, { message: 'Laps should be folded away until asked for' }).toBeHidden()
+    await expect(ride.showLaps).toHaveText('Show laps (12)')
+    await ride.showLaps.click()
     await expect(ride.lapRows()).toHaveCount(12)
   })
 

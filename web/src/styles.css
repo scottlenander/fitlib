@@ -279,6 +279,10 @@ caption {
   gap: 0.5rem;
   margin: 0;
 }
+.stat-groups {
+  display: grid;
+  gap: 1rem;
+}
 .stat {
   background: var(--surface);
   border-radius: 8px;
@@ -322,7 +326,9 @@ caption {
 
 .zones-section {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  /* Columns wide enough for a whole zone table (about 25rem), so it doesn't scroll when there's
+     room; never wider than the section, on a phone. */
+  grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr));
   gap: 0 2rem;
   /* Each table keeps its own size: stretched, the shorter one's rows grew taller and the
      extra width went to the Share column. */
@@ -519,6 +525,10 @@ h3 {
 .button-row {
   display: flex;
   gap: 0.5rem;
+}
+/* The ride's Edit and Delete buttons, clear of the cards and notes above them. */
+.details-actions {
+  margin-top: 1rem;
 }
 .checkbox {
   display: inline-flex;
@@ -866,6 +876,19 @@ div.notice {
     position: sticky;
     top: 1rem;
   }
+}
+
+/* The ride page: what's under each section heading sits in from it, in line with the charts'
+   axes. The charts (and their zoom controls) are drawn with their own inset, so they, like the
+   headings, are pulled back out. Padding rather than a margin on each part, so parts that are
+   as wide as the section (scrolling tables) stay within it. */
+.ride section {
+  padding-left: 2rem;
+}
+.ride section > h2,
+.ride section > [role='img'],
+.ride section > .zoom-controls {
+  margin-left: -2rem;
 }
 
 /* A ride's records, one per line. */

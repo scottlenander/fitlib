@@ -16,8 +16,8 @@ export class RidePage {
   readonly heading: Locator
   // "Tue 05 Aug 2025, 19:00 · Garmin · Garmin Edge 540 · Outdoor"
   readonly subtitle: Locator
-  // Under the subtitle: where the start time's time zone came from ("Local time from the
-  // device.", or the default or UTC, with a link to Settings).
+  // Under the subtitle, only when the file didn't give the local time: the default time zone
+  // or UTC was used, with a link to Settings.
   readonly timeZoneNote: Locator
   readonly summary: Stats
   // Records the ride holds, one line each: "Best ever 5 s power: 300 W, up from 200 W (...)".
@@ -36,6 +36,8 @@ export class RidePage {
   readonly hrZones: Locator
   readonly curveChart: Locator
   readonly efforts: Locator
+  // Laps are folded away under "Show laps (N)" until opened.
+  readonly showLaps: Locator
   readonly laps: Locator
   readonly notes: Locator
   readonly editButton: Locator
@@ -83,6 +85,7 @@ export class RidePage {
     this.hrZones = page.getByRole('table', { name: 'Heart-rate zones' })
     this.curveChart = page.getByTestId('curve-chart')
     this.efforts = page.getByRole('table', { name: 'Best efforts' })
+    this.showLaps = page.getByText(/^Show laps/)
     this.laps = page.getByRole('table', { name: 'Laps' })
     this.notes = page.getByTestId('ride-notes')
     this.editButton = page.getByRole('button', { name: 'Edit details' })

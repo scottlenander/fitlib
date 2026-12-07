@@ -165,9 +165,9 @@ test('set up a bike: add, rename, retire, bring back, and make it a default', as
     await expect(bikes.backfillResult).toContainText('Changed 1 ride:')
   })
 
-  await test.step('The indoor ride has the bike, marked as a default', async () => {
+  await test.step('The indoor ride has the default bike', async () => {
     await ride.goto(await new TestData(request).rideId(INDOOR_RIDE.file))
-    await expect(ride.details.value('Bike')).toHaveText(`${trainer} (default)`)
+    await expect(ride.details.value('Bike')).toHaveText(trainer)
   })
 
   await test.step('Applying again changes nothing; the bike totals its ride', async () => {

@@ -5,12 +5,15 @@ import type { Locator, Page } from '@playwright/test'
 export class Stats {
   readonly page: Page
   readonly root: Locator
+  readonly terms: Locator
+  // The label texts alone, without any tooltip.
   readonly labels: Locator
 
   constructor(page: Page, testId: string) {
     this.page = page
     this.root = page.getByTestId(testId)
-    this.labels = this.root.getByRole('term')
+    this.terms = this.root.getByRole('term')
+    this.labels = this.root.getByTestId('stat-label')
   }
 
   // The value shown for a label, e.g. value('Distance') → "19.9 mi".
@@ -23,7 +26,7 @@ export class Stats {
 
   // A card's label; one with a tooltip has it as its description, shown on hover and focus.
   label(label: string): Locator {
-    return termFor(this.labels, this.page, label)
+    return termFor(this.terms, this.page, label)
   }
 }
 
