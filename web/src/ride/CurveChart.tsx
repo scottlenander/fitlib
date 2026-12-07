@@ -4,6 +4,7 @@ import type { CurvePoint } from '../api/rides'
 import * as f from '../shared/format'
 import { recordMark } from '../shared/records'
 import { EChart, type ChartOption } from '../charts/EChart'
+import { ScrollBox } from '../shared/ScrollBox'
 
 // Durations shown in the best-efforts table, as in `fitlib show`.
 const SHOWN = [5, 60, 300, 1200, 3600]
@@ -26,33 +27,38 @@ export function BestEfforts({ power, hr, records = [] }: Props) {
         height={260}
         testId="curve-chart"
       />
-      <table data-testid="efforts-table">
-        <caption className="visually-hidden">Best efforts</caption>
-        <thead>
-          <tr>
-            <th scope="col">Best</th>
-            {power.length > 0 && (
+      {/* Scrolls sideways on a narrow screen rather than widening the page. */}
+      <ScrollBox label="Best efforts">
+        <table data-testid="efforts-table">
+          <caption className="visually-hidden">Best efforts</caption>
+          <thead>
+            <tr>
+              <th scope="col">Best</th>
+              {power.length > 0 && (
+                <th scope="col" className="num">
+                  Power
+                </th>
+              )}
               <th scope="col" className="num">
-                Power
+                Heart rate
               </th>
-            )}
-            <th scope="col" className="num">
-              Heart rate
-            </th>
-            {records.length > 0 && <th scope="col">Record</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((seconds) => (
-            <tr key={seconds}>
-              <th scope="row">{f.shortDuration(seconds)}</th>
-              {power.length > 0 && <td className="num">{f.watts(at(power, seconds))}</td>}
-              <td className="num">{f.bpm(at(hr, seconds))}</td>
-              {records.length > 0 && <td>{record(seconds) ? recordMark(record(seconds)!) : ''}</td>}
+              {records.length > 0 && <th scope="col">Record</th>}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((seconds) => (
+              <tr key={seconds}>
+                <th scope="row">{f.shortDuration(seconds)}</th>
+                {power.length > 0 && <td className="num">{f.watts(at(power, seconds))}</td>}
+                <td className="num">{f.bpm(at(hr, seconds))}</td>
+                {records.length > 0 && (
+                  <td>{record(seconds) ? recordMark(record(seconds)!) : ''}</td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </ScrollBox>
     </>
   )
 }
