@@ -32,6 +32,12 @@ updates:
     groups:
       web:
         update-types: [minor, patch]
+    ignore:
+      # openapi-typescript (api:types) accepts only TypeScript 5, and typescript-eslint not yet
+      # 7: TypeScript 7.0 drops the JavaScript compiler API that both use. Lift once both
+      # support a newer TypeScript, and bump them together.
+      - dependency-name: typescript
+        versions: [">=6"]
 
   - package-ecosystem: npm
     directory: /tests/e2e
@@ -46,6 +52,11 @@ updates:
     groups:
       e2e:
         update-types: [minor, patch]
+    ignore:
+      # typescript-eslint (type-checked lint) supports TypeScript up to 6.0: 7.0 drops the
+      # JavaScript compiler API it uses. Lift once it supports 7, and bump them together.
+      - dependency-name: typescript
+        versions: [">=7"]
 
   - package-ecosystem: github-actions
     directory: /
