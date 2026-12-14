@@ -350,7 +350,7 @@ caption {
   opacity: 1;
   visibility: visible;
 }
-.with-about:has(:popover-open) .tooltip {
+.stat dt.with-about:has(:popover-open) .tooltip {
   opacity: 0;
   visibility: hidden;
 }

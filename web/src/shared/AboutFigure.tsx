@@ -1,4 +1,4 @@
-import { useId, useRef, type ToggleEvent } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import type { FigureGuide } from './figureGuide'
 
 const GAP = 6
@@ -21,36 +21,56 @@ export function AboutFigure({
   const button = useRef<HTMLButtonElement>(null)
   const popover = useRef<HTMLDivElement>(null)
 
-  // Under the button, kept inside the window; above it when there's no room below.
-  function place() {
-    const anchor = button.current?.getBoundingClientRect()
+  // React doesn't pass a popover's toggle events on, so they're listened for here. It's placed
+  // once shown (its size is known only then), hidden until then so it never flashes elsewhere.
+  useEffect(() => {
     const panel = popover.current
-    if (!anchor || !panel) return
-    const { width, height } = panel.getBoundingClientRect()
-    const left = Math.min(Math.max(anchor.left, EDGE), window.innerWidth - width - EDGE)
-    const below = anchor.bottom + GAP
-    const top =
-      below + height > window.innerHeight - EDGE && anchor.top - GAP - height >= EDGE
-        ? anchor.top - GAP - height
-        : below
-    panel.style.left = `${Math.max(left, EDGE)}px`
-    panel.style.top = `${top}px`
-  }
+    if (!panel) return
 
-  function onToggle(event: ToggleEvent<HTMLDivElement>) {
-    if (event.newState === 'open') {
-      place()
-      popover.current?.focus()
-      window.addEventListener('scroll', place, true)
-      window.addEventListener('resize', place)
-    } else {
+    // Under the button, kept inside the window; above it when there's no room below.
+    function place() {
+      const anchor = button.current?.getBoundingClientRect()
+      if (!anchor || !panel) return
+      const { width, height } = panel.getBoundingClientRect()
+      const left = Math.min(Math.max(anchor.left, EDGE), window.innerWidth - width - EDGE)
+      const below = anchor.bottom + GAP
+      const top =
+        below + height > window.innerHeight - EDGE && anchor.top - GAP - height >= EDGE
+          ? anchor.top - GAP - height
+          : below
+      panel.style.left = `${Math.max(left, EDGE)}px`
+      panel.style.top = `${Math.max(top, EDGE)}px`
+    }
+
+    function beforeToggle(event: Event) {
+      if ((event as ToggleEvent).newState === 'open') panel!.style.visibility = 'hidden'
+    }
+
+    function toggle(event: Event) {
+      if ((event as ToggleEvent).newState === 'open') {
+        place()
+        panel!.style.visibility = ''
+        panel!.focus()
+        window.addEventListener('scroll', place, true)
+        window.addEventListener('resize', place)
+      } else {
+        window.removeEventListener('scroll', place, true)
+        window.removeEventListener('resize', place)
+        // Back to the button when the focus was in the popover (closed with Escape, say).
+        const active = document.activeElement
+        if (active === document.body || panel!.contains(active)) button.current?.focus()
+      }
+    }
+
+    panel.addEventListener('beforetoggle', beforeToggle)
+    panel.addEventListener('toggle', toggle)
+    return () => {
+      panel.removeEventListener('beforetoggle', beforeToggle)
+      panel.removeEventListener('toggle', toggle)
       window.removeEventListener('scroll', place, true)
       window.removeEventListener('resize', place)
-      // Back to the button when the focus was in the popover (closed with Escape, say).
-      const active = document.activeElement
-      if (active === document.body || popover.current?.contains(active)) button.current?.focus()
     }
-  }
+  }, [])
 
   return (
     <>
@@ -62,7 +82,9 @@ export function AboutFigure({
         aria-label={`About ${label}`}
         aria-describedby={hint ? `${id}-hint` : undefined}
       >
-        <span aria-hidden="true">i</span>
+        <span className="about-i" aria-hidden="true">
+          i
+        </span>
         {hint && (
           // Hidden from the button's name; still its description.
           <span id={`${id}-hint`} className="tooltip" aria-hidden="true">
@@ -78,7 +100,6 @@ export function AboutFigure({
         aria-labelledby={`${id}-title`}
         className="about-figure"
         tabIndex={-1}
-        onToggle={onToggle}
         data-testid="figure-about"
       >
         {/* Not a heading: the popover sits inside the card's <dt>, where headings aren't allowed. */}
