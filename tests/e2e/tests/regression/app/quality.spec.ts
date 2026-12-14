@@ -68,6 +68,13 @@ for (const theme of THEMES) {
       await expectNoViolations(page)
     })
 
+    await test.step('Ride with a figure’s popover open', async () => {
+      await ride.training.about('TSS').click()
+      await expect(ride.training.popover('TSS (Training Stress Score)')).toBeVisible()
+      await expectNoViolations(page)
+      await page.keyboard.press('Escape')
+    })
+
     await test.step('Ride with its similar efforts tab open', async () => {
       await ride.similar.effortTab.click()
       await expect(ride.similar.effortTable).toBeVisible()
@@ -239,6 +246,19 @@ test.describe('on a phone', () => {
       await expect(trends.volumeTable).toBeVisible()
       expect(await pageScrollsSideways(page), 'the trends page should fit the screen').toBe(false)
       await expectNoViolations(page)
+    })
+
+    await test.step('A figure’s popover stays inside the screen', async () => {
+      await trends.summary.about('FTP').click()
+      const about = trends.summary.popover('FTP: set / estimated')
+      await expect(about).toBeVisible()
+      const box = (await about.boundingBox())!
+      const width = page.viewportSize()!.width
+      expect(box.x, 'the popover should start inside the screen').toBeGreaterThanOrEqual(0)
+      expect(box.x + box.width, 'the popover should end inside the screen').toBeLessThanOrEqual(
+        width,
+      )
+      await page.keyboard.press('Escape')
     })
   })
 })

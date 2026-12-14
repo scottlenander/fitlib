@@ -53,8 +53,8 @@ uv run fitlib export --since 2025-01-01 --source zwift --units metric > zwift.cs
   from an estimated FTP or threshold heart rate.
 - **show** prints one ride: local start time (and where it came from), device, times, distance,
   climbing, speed, power, heart rate and cadence. Then:
-  - a **Training** block: NP, IF, TSS, VI, work, W/kg and decoupling; or, for a ride without
-    power, its TSS from heart rate and the threshold heart rate used
+  - a **Training** block: NP, IF, TSS, TSS/hr, VI, work, W/kg and decoupling; or, for a ride
+    without power, its TSS and TSS/hr from heart rate and the threshold heart rate used
   - time in **power zones** (7 Coggan zones) and **heart-rate zones** (5 zones by % of max HR)
   - **best efforts** (5 s to 60 min) and laps
   - **records** the ride holds, with what they beat (see [Records](figures.md#records))

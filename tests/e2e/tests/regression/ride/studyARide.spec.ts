@@ -37,11 +37,39 @@ test('study a ride: its figures, records, charts, map, similar rides and progres
     await expect(ride.summary.value('NP')).toHaveText('230 W')
     await expect(ride.training.value('FTP')).toHaveText('217 W (estimated)')
     await expect(ride.training.value('TSS')).toHaveText('113')
+    await expect(ride.training.value('TSS/hr'), {
+      message: 'An hour long, so TSS per hour should equal its TSS',
+    }).toHaveText('113')
     await expect(ride.training.value('Decoupling')).toHaveText('+3.6 %')
     await expect(ride.summary.label('NP')).toHaveAccessibleDescription('Normalized Power')
-    await expect(ride.training.label('FTP')).toHaveAccessibleDescription(
+    await expect(ride.training.about('FTP')).toHaveAccessibleDescription(
       '95% of your best 20 min in 6 weeks',
     )
+  })
+
+  await test.step('IF explained in its popover, with this ride’s numbers', async () => {
+    await ride.training.about('IF').click()
+    const about = ride.training.popover('IF (Intensity Factor)')
+    await expect(about).toBeVisible()
+    await expect(about).toContainText('230 W ÷ 217 W = 1.06')
+    await expect(ride.training.currentRange(about)).toHaveText(
+      '1.05 and upA hard effort shorter than an hour (this one)',
+    )
+    await page.keyboard.press('Escape')
+    await expect(about).toBeHidden()
+    await expect(ride.training.about('IF'), {
+      message: 'Closing with Escape should put the focus back on the button',
+    }).toBeFocused()
+  })
+
+  await test.step('By keyboard: VI’s popover opens with Enter', async () => {
+    await ride.training.about('VI').focus()
+    await page.keyboard.press('Enter')
+    const about = ride.training.popover('VI (Variability Index)')
+    await expect(about).toBeVisible()
+    await expect(about).toContainText('NP ÷ average power')
+    await page.keyboard.press('Escape')
+    await expect(about).toBeHidden()
   })
 
   await test.step('Zones, best efforts with their records marked, and laps', async () => {

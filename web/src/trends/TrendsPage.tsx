@@ -22,6 +22,7 @@ import {
   againstRange,
   localToday,
   resolveRange,
+  addDays,
   type DateRange,
   type TrendsState,
 } from './trendsQuery'
@@ -78,6 +79,8 @@ type TrendsProps = {
 
 function Trends({ state, range, first, onChange }: TrendsProps) {
   const fitness = useFitness(range, true)
+  // The 5 weeks up to the range's end, for the weekly TSS card, whatever the range's length.
+  const recent = useFitness({ since: addDays(range.until, -34), until: range.until }, true)
   const volume = useVolume(range, state.period, true)
   const ftp = useFtp(range, state.period, true)
   const efficiency = useEfficiency(range, true)
@@ -86,7 +89,7 @@ function Trends({ state, range, first, onChange }: TrendsProps) {
   const againstCurve = useBestCurve(against, state.curve, true)
 
   const days = fitness.data?.days ?? []
-  const summary = trendSummary(days, ftp.data?.points ?? [])
+  const summary = trendSummary(days, recent.data?.days ?? [], ftp.data?.points ?? [], range.until)
 
   return (
     <>

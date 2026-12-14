@@ -21,8 +21,10 @@ The page the app opens on (`/` leads here).
   weeks or months (filled: met), and its streak. See [Goals](figures.md#goals).
 - A range (6 weeks, 3 months, 6 months, 1 year, all, or From/To dates) and weeks or months,
   kept in the URL.
-- Summary figures: fitness, fatigue and form on the last day, TSS in the range, set and
-  estimated FTP. Hovering over or tabbing to a figure's name says how it's worked out.
+- Summary figures: fitness, fatigue and form on the last day (form named by its band, e.g.
+  "fresh"), the last 7 days' TSS against the 4 weeks before (up, down or steady), and FTP as
+  set / estimated ("179 / 178 W"). Hovering over a figure's name says how it's worked out; its
+  **ⓘ** button explains how to read it (see [Figure explanations](#figure-explanations)).
 - **Fitness and fatigue** over daily TSS, with form below.
 - **Volume** bars: time, distance, climbing, TSS or rides.
 - **FTP**, set and estimated.
@@ -62,7 +64,7 @@ Older links to the library at `/` with a search or filters in them still open it
 The CSV has one row per ride: date and start time on your clock and in UTC, name, source,
 Zwift world, indoor or outdoor, device, moving and elapsed time (`h:mm:ss`), distance,
 climbing and speeds in your units (named in each header, e.g. "Distance (mi)"), power, NP, IF,
-TSS and where it came from, the FTP used, W/kg, work, VI, heart rate, cadence, decoupling,
+TSS and where it came from, TSS/hr, the FTP used, W/kg, work, VI, heart rate, cadence, decoupling,
 bike, tags, effort, notes, the ride id and its file. Cells are plain numbers, missing values
 are empty, and the file is UTF-8 with a byte-order mark so Excel shows accents. Text you typed
 that starts like a formula (`=`, `+`, `-`, `@`) gets a leading `'`, so a spreadsheet never
@@ -70,7 +72,9 @@ runs it.
 
 ## Ride (`/rides/<id>`)
 
-- Summary and training figures; time in power and heart-rate zones; best efforts; laps.
+- Summary and training figures; time in power and heart-rate zones; best efforts; laps. The
+  training figures include **TSS/hr** (TSS per hour of riding), and FTP, IF, TSS, TSS/hr, VI and
+  Decoupling have an **ⓘ** button (see [Figure explanations](#figure-explanations)).
 - **Records** (when the ride holds any): its best power, longest distance or fastest time on
   its route, each with the ride it beat or the ride that has beaten it since (a link). Best
   efforts marks the power records. [Records](figures.md#records) explains what counts.
@@ -90,6 +94,15 @@ runs it.
   closest.
 - **Progress on this route** charts every ride on the route by date (average speed by default,
   or power, heart rate or moving time), this ride marked, with their table.
+
+## Figure explanations
+
+Hovering over or tabbing to a figure's name shows a one-line hint. Figures that need more have an
+**ⓘ** button beside the name: clicking, tapping or pressing Enter opens a panel with what the
+figure means, a table of how to read it (with the range this value falls in marked), its formula
+worked out with this ride's or this range's numbers, and how to use it. Escape, a click outside or
+the button again closes it. The ranges are the usual rough guides; [Reading the
+figures](figures.md#reading-the-figures) lists them.
 
 ## Compare (`/compare?ids=a,b,c`)
 

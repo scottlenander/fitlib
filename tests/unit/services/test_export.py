@@ -67,7 +67,7 @@ def test_a_rides_row(imported: ImportedLibrary):
 
     Given: the 5 Aug intervals ride (19:00 CEST, an hour at 187 W, no FTP set).
     Expect: its date and local time, UTC start, name, device, h:mm:ss times, distance,
-    power figures, TSS from power with the estimated FTP, heart rate and file.
+    power figures, TSS (and TSS/hr) from power with the estimated FTP, heart rate and file.
     """
     row = next(r for r in exported(imported) if r["File"] == INTERVALS)
 
@@ -88,6 +88,7 @@ def test_a_rides_row(imported: ImportedLibrary):
         "IF": "1.06",
         "TSS": "113",
         "TSS from": "power",
+        "TSS/hr": "113",
         "FTP (W)": "217",
         "FTP estimated": "yes",
         "Avg HR (bpm)": "137",

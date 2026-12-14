@@ -314,6 +314,104 @@ caption {
   transform: none;
   white-space: normal;
 }
+/* A card label with an ⓘ button opening a popover about the figure. */
+.stat dt.with-about {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.stat dt.with-about > span[data-testid='stat-label'] {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}
+.about-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--muted);
+  background: none;
+  color: var(--muted);
+  font:
+    italic 600 0.75rem/1 Georgia,
+    'Times New Roman',
+    serif;
+  cursor: pointer;
+}
+.about-button:hover,
+.about-button:focus-visible {
+  color: var(--text);
+  border-color: var(--text);
+}
+.about-button:focus-visible .tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+.stat dt.with-about:has(:popover-open) .tooltip {
+  opacity: 0;
+  visibility: hidden;
+}
+/* The popover: placed by script under its button (fixed, in the top layer). */
+.about-figure {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: min(24rem, calc(100vw - 1rem));
+  max-height: calc(100vh - 1rem);
+  overflow: auto;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  cursor: auto;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
+}
+.about-figure p {
+  margin: 0 0 0.5rem;
+}
+.about-figure .about-title {
+  font-weight: 600;
+  font-size: 1rem;
+}
+.about-figure table {
+  width: 100%;
+  margin: 0 0 0.5rem;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.about-figure caption {
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: 0.2rem;
+}
+.about-figure th,
+.about-figure td {
+  text-align: left;
+  padding: 0.15rem 0.4rem;
+  vertical-align: top;
+}
+.about-figure th {
+  white-space: nowrap;
+  font-weight: 400;
+  color: var(--muted);
+}
+.about-figure tr.current {
+  background: var(--surface);
+  font-weight: 600;
+}
+.about-figure tr.current th {
+  color: var(--text);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.about-figure .worked {
+  font-variant-numeric: tabular-nums;
+}
 .stat-note {
   font-size: 0.85rem;
   font-weight: 400;

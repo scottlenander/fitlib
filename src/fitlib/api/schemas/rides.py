@@ -195,6 +195,7 @@ class TrainingOut(BaseModel):
         intensity_factor: NP / FTP.
         tss: Training Stress Score.
         tss_source: ``"power"`` or ``"hr"`` (heart rate, for rides without power TSS).
+        tss_per_hour: TSS per hour of moving time.
         watts_per_kg: Average power per kilogram.
         np_per_kg: Normalized Power per kilogram.
     """
@@ -209,6 +210,7 @@ class TrainingOut(BaseModel):
     intensity_factor: float | None
     tss: float | None
     tss_source: TssSource | None
+    tss_per_hour: float | None
     watts_per_kg: float | None
     np_per_kg: float | None
 
@@ -501,6 +503,7 @@ def ride_detail(view: RideView) -> RideDetail:
             intensity_factor=figures.intensity_factor,
             tss=figures.tss,
             tss_source=figures.tss_source,
+            tss_per_hour=figures.tss_per_hour,
             watts_per_kg=figures.watts_per_kg,
             np_per_kg=figures.np_per_kg,
         ),

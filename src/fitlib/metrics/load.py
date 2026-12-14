@@ -276,6 +276,23 @@ def training_stress_score(duration_s: int, np: float | None, ftp: float | None) 
     return duration_s * np * intensity / (ftp * 3600) * 100
 
 
+def tss_per_hour(tss: float | None, moving_s: int) -> float | None:
+    """TSS for each hour of riding: how hard a ride was, whatever its length.
+
+    With TSS from power this is 100 × IF²; it's on the same scale for heart-rate TSS.
+
+    Args:
+        tss: The ride's TSS.
+        moving_s: Its moving time in seconds.
+
+    Returns:
+        ``TSS ÷ moving hours``, or ``None`` without a TSS or moving time.
+    """
+    if tss is None or moving_s <= 0:
+        return None
+    return tss / (moving_s / 3600)
+
+
 def watts_per_kg(watts: float | None, weight_kg: float | None) -> float | None:
     """Power relative to body weight.
 

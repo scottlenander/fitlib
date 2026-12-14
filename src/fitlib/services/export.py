@@ -135,6 +135,7 @@ def columns(units: Units) -> list[Column]:
         Column("IF", lambda v: _round(v.figures.intensity_factor, 2)),
         Column("TSS", lambda v: _round(v.figures.tss, 0)),
         Column("TSS from", _tss_from),
+        Column("TSS/hr", lambda v: _round(v.figures.tss_per_hour, 0)),
         Column("FTP (W)", lambda v: _round(v.figures.ftp, 0)),
         Column(
             "FTP estimated",

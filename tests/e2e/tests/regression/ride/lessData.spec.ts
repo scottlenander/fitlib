@@ -29,8 +29,13 @@ test('rides without power, real places or GPS show only what they have', async (
     await expect(ride.heading).toHaveText(HR_ONLY.name)
     await expect(ride.summary.value('Avg heart rate')).toHaveText('132 bpm')
     await expect(ride.summary.labels).not.toContainText(['NP'])
-    await expect(ride.training.labels).toHaveText(['TSS', 'Threshold HR'])
+    await expect(ride.training.labels).toHaveText(['TSS', 'TSS/hr', 'Threshold HR'])
     await expect(ride.training.value('TSS')).toContainText('(from heart rate)')
+    await ride.training.about('TSS').click()
+    await expect(ride.training.popover('TSS (Training Stress Score)'), {
+      message: 'The TSS popover should give the heart-rate formula',
+    }).toContainText('heart rate ÷ threshold heart rate')
+    await page.keyboard.press('Escape')
     await expect(ride.training.value('Threshold HR')).toContainText('(from your rides)')
     await expect(ride.powerZones, { message: 'No power, so no power zones' }).toBeHidden()
     await expect(ride.effort('20 min')).toContainText('132 bpm')

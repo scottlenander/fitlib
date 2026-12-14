@@ -42,8 +42,9 @@ def test_detail_has_training_zones_and_curves(reader: Api):
     """A ride with power has its FTP-based figures, power zones and power curve.
 
     Given: the interval ride (an hour, with power and heart rate) and no athlete history.
-    Expect: an estimated FTP with IF and TSS, 7 power zones covering the moving time, no HR
-    zones (no max heart rate set) and a power curve up to 60 minutes.
+    Expect: an estimated FTP with IF, TSS and TSS/hr (TSS over moving hours), 7 power zones
+    covering the moving time, no HR zones (no max heart rate set) and a power curve up to
+    60 minutes.
     """
     response = reader.client.get(f"/api/rides/{reader.ids[INTERVALS]}")
 
@@ -51,6 +52,7 @@ def test_detail_has_training_zones_and_curves(reader: Api):
     training = ride["training"]
     assert training["ftp_estimated"] and training["tss"] is not None
     assert training["intensity_factor"] is not None
+    assert training["tss_per_hour"] == pytest.approx(training["tss"] / (ride["moving_s"] / 3600))
     assert [z["zone"] for z in ride["power_zones"]] == [1, 2, 3, 4, 5, 6, 7]
     assert sum(z["seconds"] for z in ride["power_zones"]) == ride["moving_s"], (
         "zone times should add up to the moving time"
