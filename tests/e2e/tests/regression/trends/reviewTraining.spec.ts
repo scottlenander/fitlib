@@ -31,23 +31,41 @@ test('review a fortnight: volume, FTP, efficiency, fitness and best efforts', as
     await expect(trends.preset('Custom')).toBeChecked()
     await expect(trends.from).toHaveValue(RANGE.since)
     await expect(trends.rangeText).toContainText('Mon 18 Aug 2025 to Sun 31 Aug 2025')
-    await expect(trends.summary.value('Estimated FTP')).toHaveText('217 W')
     await expect(trends.summary.value('FTP'), {
-      message: 'No FTP is set in the fixture library',
-    }).toHaveText('–')
+      message: 'No FTP is set in the fixture library, so only the estimate is shown',
+    }).toHaveText('– / 217 W set / estimated')
   })
 
   await test.step('The cards say how their figures are worked out', async () => {
-    const estimated = trends.summary.label('Estimated FTP')
-    await expect(estimated).toHaveAccessibleDescription('95% of your best 20 min in 6 weeks')
-    await estimated.hover()
+    const ftp = trends.summary.about('FTP')
+    await expect(ftp).toHaveAccessibleDescription('Set by you, and estimated from your rides')
+    await trends.summary.label('FTP').hover()
     await expect(
-      page.getByText('95% of your best 20 min in 6 weeks', { exact: true }),
+      page.getByText('Set by you, and estimated from your rides', { exact: true }),
     ).toBeVisible()
-    await trends.summary.label('Fitness').focus()
+    await trends.summary.about('Fitness').focus()
     await expect(page.getByText('Daily TSS averaged over 42 days', { exact: true }), {
       message: 'Keyboard focus should show the tooltip too',
     }).toBeVisible()
+  })
+
+  // The 4 weeks before the range hold rides other specs change, so the average isn't checked.
+  await test.step('The last 7 days had no rides: TSS down on the weeks before', async () => {
+    await expect(trends.summary.value('TSS, last 7 days')).toContainText('0 ↓ 100 % below')
+    await trends.summary.about('TSS, last 7 days').click()
+    const about = trends.summary.popover('TSS, last 7 days')
+    await expect(trends.summary.currentRange(about)).toHaveText('25 Aug to 31 Aug0 (this one)')
+    await page.keyboard.press('Escape')
+  })
+
+  await test.step('Form says how to read it', async () => {
+    await trends.summary.about('Form').click()
+    const about = trends.summary.popover('Form (TSB, Training Stress Balance)')
+    await expect(about).toContainText('Yesterday’s fitness − yesterday’s fatigue')
+    await expect(trends.summary.currentRange(about), {
+      message: 'The range today’s form falls in should be marked',
+    }).toHaveCount(1)
+    await page.keyboard.press('Escape')
   })
 
   await test.step('Volume by week, as a table', async () => {

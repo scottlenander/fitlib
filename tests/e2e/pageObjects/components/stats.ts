@@ -28,6 +28,22 @@ export class Stats {
   label(label: string): Locator {
     return termFor(this.terms, this.page, label)
   }
+
+  // A card's ⓘ button ("About IF"), opening its popover. It carries the card's tooltip as its
+  // description.
+  about(label: string): Locator {
+    return this.root.getByRole('button', { name: `About ${label}`, exact: true })
+  }
+
+  // The open popover about a figure, named by its title, e.g. "IF (Intensity Factor)".
+  popover(title: string): Locator {
+    return this.page.getByRole('dialog', { name: title, exact: true })
+  }
+
+  // The popover table's row for the range the figure falls in.
+  currentRange(popover: Locator): Locator {
+    return popover.locator('tr[aria-current="true"]')
+  }
 }
 
 // The labels among `terms` reading `label`. One with a tooltip holds the label text in its own
