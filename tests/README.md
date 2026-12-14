@@ -138,15 +138,14 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
   (short gaps filled, pauses kept, duplicate timestamps).
 - **Metrics** (`tests/unit/metrics/`): elapsed and moving time, distance, speed, climbing, power,
   heart rate, cadence, location box and laps; NP (against a step-by-step reference), kJ, VI, best
-  efforts (incl. never across a pause), decoupling, histograms, zone boundaries, IF/TSS, TSS from
-  heart rate (an hour at threshold scoring 100, mixed rides summing their parts, power preferred),
-  threshold efforts (the best 30, 45 and 60 minutes with the heart rate through them, the last 20
-  minutes for 30, too little heart rate or a pause leaving none), which efforts are hard enough
-  (each limit both sides), the highest reading in 90 days, the safeguard (10 % above the age
+  efforts (incl. never across a pause), decoupling, histograms, zone boundaries, IF/TSS, TSS/hr, TSS
+  from heart rate (an hour at threshold scoring 100, mixed rides summing their parts, power
+  preferred), threshold efforts (the best 30, 45 and 60 minutes with the heart rate through them,
+  the last 20 minutes for 30, too little heart rate or a pause leaving none), which efforts are hard
+  enough (each limit both sides), the highest reading in 90 days, the safeguard (10 % above the age
   estimate, max heart rate), threshold heart rate estimated from age, estimated FTP and athlete
-  values carrying forward.
-  Expected values are worked out from the specs (e.g. 200 W for an hour at FTP 250 → IF 0.80, TSS
-  64).
+  values carrying forward. Expected values are worked out from the specs (e.g. 200 W for an hour at
+  FTP 250 → IF 0.80, TSS 64).
 - **Default time zone** (`tests/unit/analysis/test_timezone.py`): only rides without their own
   follow it, with daylight saving; changing and clearing it; an unknown zone changing nothing; rides
   moved to another day with a default bike counted.
@@ -343,23 +342,26 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
 ### Browser app unit tests
 
 - **Browser app unit tests** (`web/src/**/*.test.ts`): durations, long totals in whole hours,
-  distances, speeds, heights (thousands grouped) and weights in both unit systems, and weights
-  typed in either; local versus UTC start times; the
-  library's URL state (reading, writing, defaults, every filter, turning it into an API query, the
-  World filter dropping another source and the other way round); where a ride's time zone came from,
-  in words; tag parsing; which theme applies (remembered choice, else the system); picking rides to
-  compare or edit (up to 500, a whole page at once, stored selections read safely), what the bulk
-  edit form sends, and the compare page's address; the trends summary (the last day's fitness,
-  fatigue and form, total TSS, FTP at the end, dashes with no data, how each
-  figure is worked out); what the athlete form saves
-  (blank fields left out, pounds to kilograms, a date and a value needed); the stacked charts'
-  spacing and their time (minutes, shown as a clock) and distance axes; the trends page's URL state,
-  preset and custom ranges, the comparison ranges for best efforts, the 28-day average, volume
-  figures in both unit systems, and date labels; moments shown on this computer's clock; records in
-  words (titles, values in both unit systems, what each beat or was beaten by, the new-bests
-  notice); goals in words (names, amounts in both unit systems, progress, the record of past
-  periods) and targets as typed (hours, mi or km, ft or m; zero, negative, unreadable and part
-  rides refused); the library's export link (filters, sort and units, no paging).
+  distances, speeds, heights (thousands grouped) and weights in both unit systems, and weights typed
+  in either; local versus UTC start times; the library's URL state (reading, writing, defaults,
+  every filter, turning it into an API query, the World filter dropping another source and the other
+  way round); where a ride's time zone came from, in words; tag parsing; which theme applies
+  (remembered choice, else the system); picking rides to compare or edit (up to 500, a whole page at
+  once, stored selections read safely), what the bulk edit form sends, and the compare page's
+  address; the trends summary (the last day's fitness, fatigue and form, form's band, the last 7
+  days' TSS against up to 4 weeks before (up, down, steady, weeks before the first ride left out),
+  FTP as set / estimated, dashes with no data, how each figure is worked out and read); the figure
+  guides (the range a value falls in, edges going up, formulas worked out with the numbers or left
+  out when one is missing, TSS from heart rate); the ride's training cards (TSS/hr after TSS, left
+  out without TSS, the guides); what the athlete form saves (blank fields left out, pounds to
+  kilograms, a date and a value needed); the stacked charts' spacing and their time (minutes, shown
+  as a clock) and distance axes; the trends page's URL state, preset and custom ranges, the
+  comparison ranges for best efforts, the 28-day average, volume figures in both unit systems, and
+  date labels; moments shown on this computer's clock; records in words (titles, values in both unit
+  systems, what each beat or was beaten by, the new-bests notice); goals in words (names, amounts in
+  both unit systems, progress, the record of past periods) and targets as typed (hours, mi or km, ft
+  or m; zero, negative, unreadable and part rides refused); the library's export link (filters, sort
+  and units, no paging).
 
 ### Browser tests
 
@@ -376,16 +378,18 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
     and when deleting, with nothing changed and the dialog asking again; both deleted. **export**:
     Export CSV of every ride matching the filters, across pages, in miles and in km.
   - *Ride* (`regression/ride/`): **studyARide** (the interval ride, from the library): its figures
-    with an estimated FTP and their tooltips, zones, best efforts with record marks, laps folded
-    away until opened; its four power records and
-    the Zwift ride they beat (the longest); Ride Stats by time and distance; the map following the
-    pointer and the zoom, with no map images loaded; similar rides by route (newest first) and, by
-    the arrow keys, by effort; progress on the route, oldest first, then by power; comparing it with
-    one ride and with its 3 closest. **lessData**: a ride without power (heart rate only, TSS and
-    threshold from heart rate, no records), the Zwift ride (dated by its file name, in Watopia, on a
-    plain map, alone on its route, no progress), the indoor ride (no map, no route), a ride that
-    doesn't exist. **editARide** (the 12 Aug ride): every detail edited, kept after a reload, found
-    by name, tag, bike and effort; effort and tags cleared; a change cancelled.
+    with an estimated FTP and their tooltips, TSS/hr, IF's popover (its numbers, its range marked,
+    Escape back to the button) and VI's opened by keyboard, zones, best efforts with record marks,
+    laps folded away until opened; its four power records and the Zwift ride they beat (the
+    longest); Ride Stats by time and distance; the map following the pointer and the zoom, with no
+    map images loaded; similar rides by route (newest first) and, by the arrow keys, by effort;
+    progress on the route, oldest first, then by power; comparing it with one ride and with its 3
+    closest. **lessData**: a ride without power (heart rate only, TSS, TSS/hr and threshold from
+    heart rate, the heart-rate formula in TSS's popover, no records), the Zwift ride (dated by its
+    file name, in Watopia, on a plain map, alone on its route, no progress), the indoor ride (no
+    map, no route), a ride that doesn't exist. **editARide** (the 12 Aug ride): every detail edited,
+    kept after a reload, found by name, tag, bike and effort; effort and tags cleared; a change
+    cancelled.
   - *Compare* (`regression/compare/compareRides`): four rides picked, a fifth selectable but not
     comparable, picks kept while filtering; the outdoor routes on one map and the others listed;
     lined up by time with smoothing off, kept in the address; rides removed down to the outdoor
@@ -393,13 +397,14 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
     picks kept in the library until cleared; a link naming a ride gone since leaving it out.
   - *Trends* (`regression/trends/`): **reviewTraining**: 18 to 31 Aug 2025 (rides no other spec
     changes): the summary cards saying how each figure is worked out (on hover and on keyboard
-    focus), volume by week and month and by distance, FTP each Sunday, efficiency, opening a ride
-    from a table, fitness each Sunday, best power against the past year and the period before,
-    heart rate, opening the rides behind the bests with the choices kept; and getting around: the
-    app opening on Trends, first in the header, the app's name leading back, a preset ending today
-    kept across a reload, a backwards range refused, an old library link with a search.
-    **goals** (owns the goals): set in Settings, replaced, a second in miles, shown on Trends with
-    named bars, removed; accessibility scans with goals.
+    focus), FTP as set / estimated, the last 7 days' TSS down on the weeks before, Form's popover,
+    volume by week and month and by distance, FTP each Sunday, efficiency, opening a ride from a
+    table, fitness each Sunday, best power against the past year and the period before, heart rate,
+    opening the rides behind the bests with the choices kept; and getting around: the app opening on
+    Trends, first in the header, the app's name leading back, a preset ending today kept across a
+    reload, a backwards range refused, an old library link with a search. **goals** (owns the
+    goals): set in Settings, replaced, a second in miles, shown on Trends with named bars, removed;
+    accessibility scans with goals.
   - *Importing* (`regression/importing/`): **importRides** (the 9 Aug ride): uploaded with a copy, a
     run, an overlapping recording and a broken file, each listed with why; a new best; its page
     saying what it beat; deleting it (Cancel focused, Cancel and Escape keep it), the notice shown
@@ -422,12 +427,12 @@ In e2e mode, only folders inside the temp folder can be watched, and no folders 
     to apply, the bike totalling its ride as "30 min". **timeZone**: a ride without a time zone in UTC, marked in the library, moved by a
     default (New York) and back; on a computer in Tokyo, the computer's zone in one click.
   - *App* (`regression/app/`): **quality**: axe WCAG 2.2 AA scans of every page (including the
-    selection bar with the edit form, a ride's delete and details forms, both Similar rides tabs,
-    route progress, compare by distance and by time and with too few rides, Trends with every
-    table and with a backwards range, Import before and after, Bikes, Settings, the Quit dialog,
-    not-found pages) in light mode, dark mode from the system, and dark mode chosen in the app; the
-    library, ride, compare and trends pages fitting a 390 px screen; Quit asking first, with Cancel
-    focused, Cancel and Escape keeping fitlib running. **security**: the app working under its
-    Content-Security-Policy with no violations, a remembered theme applied before the app's code
-    runs, and a page on another site unable to upload to the import (403, read from the browser's
-    network log).
+    selection bar with the edit form, a ride's delete and details forms, both Similar rides tabs, a
+    figure's popover, route progress, compare by distance and by time and with too few rides, Trends
+    with every table and with a backwards range, Import before and after, Bikes, Settings, the Quit
+    dialog, not-found pages) in light mode, dark mode from the system, and dark mode chosen in the
+    app; the library, ride, compare and trends pages fitting a 390 px screen, a figure's popover
+    inside it; Quit asking first, with Cancel focused, Cancel and Escape keeping fitlib running.
+    **security**: the app working under its Content-Security-Policy with no violations, a remembered
+    theme applied before the app's code runs, and a page on another site unable to upload to the
+    import (403, read from the browser's network log).

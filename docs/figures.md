@@ -42,6 +42,30 @@ The ride page says which ("from your rides", "estimated from age"), and a TSS fr
 that wasn't set is starred. With none of them, the ride has no TSS. Rides with power always use
 power TSS; heart rate is used only when there's no FTP to compare with.
 
+**TSS/hr** is a ride's TSS divided by its moving time in hours: how hard the ride was, whatever
+its length. With TSS from power it equals 100 × IF²; rides scored by heart rate are on the same
+scale. It's shown per ride only, never added up in Trends or goals.
+
+## Reading the figures
+
+Rough guides, as in the ride and Trends pages' **ⓘ** panels (after Coggan and Friel). A value on a
+boundary belongs to the higher range.
+
+| Figure | Ranges |
+|---|---|
+| **IF** (NP ÷ FTP) | under 0.75 recovery or easy endurance; 0.75–0.85 endurance or tempo; 0.85–0.95 sweet spot or threshold intervals; 0.95–1.05 a hard hour (time trial, race); 1.05 and up a hard effort under an hour |
+| **TSS** | under 150 recovered by the next day; 150–300 some fatigue the next day; 300–450 tired for about two days; 450 and up several days |
+| **TSS/hr** | under 50 easy; 50–70 endurance; 70–85 tempo or sweet spot; 85–100 threshold; 100 and up above threshold |
+| **VI** (NP ÷ average power) | 1.00–1.05 steady (trainer, time trial, ERG); 1.05–1.15 rolling roads or a group ride; 1.15 and up surgy (crits, mountain biking) |
+| **Decoupling** | below 0 % usually a warm-up effect; 0–5 % good aerobic endurance at that length and pace; 5–10 % near your limit; 10 % and up not yet durable. Meaningful on steady rides of an hour or more |
+| **Fitness** (CTL) | under 30 casual riding; 30–60 riding regularly; 60–90 well trained; 90 and up heavy training. A ramp of 3–7 a week is sustainable; above about 8 risks illness or injury |
+| **Fatigue** (ATL) | read against fitness: well below (more than 5 under) recovering or tapering; close (within 5) holding steady; above building, and carrying fatigue |
+| **Form** (TSB) | below −30 overreaching; −30 to −10 productive training; −10 to +5 neutral; +5 to +25 fresh, ready to race; +25 and up very fresh (fitness fades if it stays there) |
+
+**TSS, last 7 days** (Trends): the TSS of the 7 days up to the range's last day, against the
+average of the 4 blocks of 7 days before it (fewer when your rides start later). Within 10 % of
+the average is steady. A rolling week, so a Monday doesn't always read low against full weeks.
+
 ## Trends
 
 Trends use the figures stored per ride, never the 1 Hz samples, so they're quick over years of
