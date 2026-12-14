@@ -33,8 +33,8 @@ def test_set_ftp_gives_if_tss_zones_and_w_per_kg(imported: ImportedLibrary):
 
     Given: FTP 250 W, 75 kg and max HR 190 from 10 Aug; the 12 Aug ride, 30 min at 180 W and
     135 bpm.
-    Expect: FTP 250 (not estimated), IF 0.72, TSS 0.5 h × 0.72² × 100 = 25.9, 2.40 W/kg, all
-    1800 s in power Z2 (72 %) and HR Z3 (71 %).
+    Expect: FTP 250 (not estimated), IF 0.72, TSS 0.5 h × 0.72² × 100 = 25.9, TSS/hr 51.8,
+    2.40 W/kg, all 1800 s in power Z2 (72 %) and HR Z3 (71 %).
     """
     imported.catalog.set_athlete_entry(
         AthleteEntry(date(2025, 8, 10), ftp=250, weight_kg=75.0, max_hr=190)
@@ -45,6 +45,7 @@ def test_set_ftp_gives_if_tss_zones_and_w_per_kg(imported: ImportedLibrary):
     assert (figures.ftp, figures.ftp_estimated) == (250, False)
     assert figures.intensity_factor == pytest.approx(0.72)
     assert figures.tss == pytest.approx(25.92)
+    assert figures.tss_per_hour == pytest.approx(51.84)
     assert figures.watts_per_kg == pytest.approx(180 / 75)
     assert figures.power_zones == (0, 1800, 0, 0, 0, 0, 0)
     assert figures.hr_zones == (0, 0, 1800, 0, 0)
@@ -120,13 +121,14 @@ def test_ride_without_power_gets_tss_from_heart_rate(imported: ImportedLibrary):
 
     Given: threshold HR 165 from 1 Aug; the 16 Aug ride, 45 min at 132 bpm, no power.
     Expect: TSS 0.75 h x (132 / 165)² x 100 = 48, from heart rate, threshold not estimated;
-    still no IF.
+    TSS/hr 64; still no IF.
     """
     imported.catalog.set_athlete_entry(AthleteEntry(date(2025, 8, 1), threshold_hr=165))
 
     figures = training(imported.catalog, imported.ride(NO_POWER))
 
     assert figures.tss == pytest.approx(48)
+    assert figures.tss_per_hour == pytest.approx(64)
     assert figures.tss_source is TssSource.HEART_RATE
     assert (figures.threshold_hr, figures.threshold_hr_estimated) == (165, False)
     assert figures.intensity_factor is None, "IF is a power figure"

@@ -22,6 +22,19 @@ def test_tss_of_an_hour_at_ftp_is_100():
     assert load.training_stress_score(3600, 200, 250) == pytest.approx(64)
 
 
+def test_tss_per_hour_is_tss_over_moving_hours():
+    """TSS/hr is TSS divided by moving hours: 100 × IF² with power TSS.
+
+    Given: TSS 64 over 3600 s (IF 0.80); TSS 48 over 2700 s; no TSS; no moving time.
+    Expect: 64; 64; ``None``; ``None``.
+    """
+    tss = load.training_stress_score(3600, 200, 250)
+    assert load.tss_per_hour(tss, 3600) == pytest.approx(100 * 0.8**2)
+    assert load.tss_per_hour(48, 2700) == pytest.approx(64)
+    assert load.tss_per_hour(None, 3600) is None
+    assert load.tss_per_hour(50, 0) is None
+
+
 def test_training_figures_need_their_inputs():
     """Without NP, FTP or weight, the figures that need them are missing.
 

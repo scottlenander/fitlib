@@ -2860,6 +2860,7 @@ export interface components {
      *         intensity_factor: NP / FTP.
      *         tss: Training Stress Score.
      *         tss_source: ``"power"`` or ``"hr"`` (heart rate, for rides without power TSS).
+     *         tss_per_hour: TSS per hour of moving time.
      *         watts_per_kg: Average power per kilogram.
      *         np_per_kg: Normalized Power per kilogram.
      */
@@ -2881,6 +2882,8 @@ export interface components {
       threshold_hr_source: components['schemas']['ThresholdSource'] | null
       /** Tss */
       tss: number | null
+      /** Tss Per Hour */
+      tss_per_hour: number | null
       tss_source: components['schemas']['TssSource'] | null
       /** Watts Per Kg */
       watts_per_kg: number | null

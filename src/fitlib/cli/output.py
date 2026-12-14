@@ -165,6 +165,7 @@ def print_training(ride: Ride, figures: Training) -> None:
     if figures.tss_source is TssSource.HEART_RATE:
         source = display.threshold_source(figures.threshold_hr_source)
         table.add_row("", f"from heart rate: threshold {display.bpm(figures.threshold_hr)}{source}")
+    table.add_row("TSS/hr", display.tss(figures.tss_per_hour))
     table.add_row("Variability Index", display.ratio(r.vi))
     table.add_row("Work", display.kilojoules(r.kj))
     if figures.weight_kg is not None:
@@ -187,6 +188,7 @@ def print_hr_training(figures: Training) -> None:
     source = display.threshold_source(figures.threshold_hr_source)
     table = Table(show_header=False, box=None)
     table.add_row("TSS", display.tss(figures.tss))
+    table.add_row("TSS/hr", display.tss(figures.tss_per_hour))
     table.add_row("Threshold heart rate", f"{display.bpm(figures.threshold_hr)}{source}")
     section("Training (from heart rate, no power)")
     out.print(table)

@@ -102,7 +102,7 @@ def test_show_prints_training_zones_and_best_efforts(imported: Path):
     """``fitlib show`` adds training figures, zones and best efforts once an FTP is set.
 
     Given: FTP 250 W, 165 lb and max HR 190 from 10 Aug; the 12 Aug ride (30 min, 180 W).
-    Expect: "Training (FTP 250 W)", NP 180 W, IF 0.72, TSS 26, W/kg, power and heart-rate
+    Expect: "Training (FTP 250 W)", NP 180 W, IF 0.72, TSS 26, TSS/hr 52, W/kg, power and heart-rate
     zone tables, and best efforts.
     """
     run(imported, "athlete", "set", "--from", "2025-08-10", "--ftp", "250", "--weight", "165",
@@ -114,6 +114,7 @@ def test_show_prints_training_zones_and_best_efforts(imported: Path):
     assert re.search(r"Normalized Power\s+180 W", result.output)
     assert re.search(r"Intensity Factor\s+0.72", result.output)
     assert re.search(r"TSS\s+26\b", result.output)
+    assert re.search(r"TSS/hr\s+52\b", result.output)
     assert "W/kg" in result.output
     assert "Power zones" in result.output and "Heart-rate zones" in result.output
     assert re.search(r"20 min\s+180 W", result.output), "best 20 min should be 180 W"
@@ -172,7 +173,7 @@ def test_rides_without_power_show_tss_from_heart_rate(imported: Path):
     Given: born 1980, no threshold set; the 16 Aug ride (no power, 45 min at 132 bpm), after
     hard efforts that give a threshold of 147 bpm (ahead of the age's 159).
     Expect: ``list`` shows "60 HR*" (0.75 x (132 / 147)² x 100 = 60.5) with the note;
-    ``show`` gives the threshold 147 bpm, from your rides.
+    ``show`` gives TSS/hr 81 (60.5 / 0.75 h) and the threshold 147 bpm, from your rides.
     """
     run(imported, "athlete", "born", "1980")
 
@@ -185,6 +186,7 @@ def test_rides_without_power_show_tss_from_heart_rate(imported: Path):
         "from your rides or your age)." in listed.output
     )
     assert re.search(r"TSS\s+60\b", shown.output)
+    assert re.search(r"TSS/hr\s+81\b", shown.output)
     assert "Training (from heart rate, no power)" in shown.output
     assert re.search(r"Threshold heart rate\s+147 bpm \(from your rides\)", shown.output)
 

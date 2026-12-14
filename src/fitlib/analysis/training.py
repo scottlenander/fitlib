@@ -200,6 +200,7 @@ class Training:
         intensity_factor: NP / FTP, or ``None``.
         tss: Training Stress Score, or ``None``.
         tss_source: Whether ``tss`` came from power or heart rate, or ``None`` without one.
+        tss_per_hour: TSS per hour of moving time, or ``None`` without a TSS.
         watts_per_kg: Average power per kilogram, or ``None``.
         np_per_kg: Normalized Power per kilogram, or ``None``.
         power_zones: Seconds in each of the 7 power zones, or ``None`` without power or FTP.
@@ -216,6 +217,7 @@ class Training:
     intensity_factor: float | None
     tss: float | None
     tss_source: TssSource | None
+    tss_per_hour: float | None
     watts_per_kg: float | None
     np_per_kg: float | None
     power_zones: tuple[int, ...] | None
@@ -290,6 +292,7 @@ def training(catalog: CatalogStore, ride: Ride, athlete: AthleteProfile | None =
         intensity_factor=load.intensity_factor(s.np, ftp),
         tss=tss,
         tss_source=source,
+        tss_per_hour=load.tss_per_hour(tss, s.moving_s),
         watts_per_kg=load.watts_per_kg(s.avg_power, values.weight_kg),
         np_per_kg=load.watts_per_kg(s.np, values.weight_kg),
         power_zones=power_zones,
