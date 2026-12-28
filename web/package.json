@@ -15,7 +15,7 @@
     "api:types": "uv run --project .. python ../scripts/dump_openapi.py > openapi.json && openapi-typescript openapi.json -o src/api/schema.d.ts && prettier --write src/api/schema.d.ts"
   },
   "dependencies": {
-    "@tanstack/react-query": "^5.108.8",
+    "@tanstack/react-query": "^5.108.9",
     "echarts": "^6.1.0",
     "leaflet": "1.9.4",
     "react": "^19.3.1",
@@ -31,12 +31,12 @@
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "openapi-typescript": "^7.13.0",
     "prettier": "^3.10.3",
     "typescript": "~5.9",
-    "typescript-eslint": "^8.75.0",
-    "vite": "^8.4.4",
+    "typescript-eslint": "^8.76.0",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   }
 }
